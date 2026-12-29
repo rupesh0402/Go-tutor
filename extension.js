@@ -5,7 +5,18 @@ const { window: ui, workspace: ws } = vscode
 const { selected, lessons, inspect, guidance, check } = require('./engine')
 
 exports.activate = (context) => {
-  const store = context.workspaceState
+  const root = '/home/coder/practice'
+  const container =
+    process.env.GO_TUTOR_BROWSER === '1' &&
+    ws.workspaceFolders?.length === 1 &&
+    ws.workspaceFolders[0].uri.fsPath === root
+  const store = container
+    ? require('./checkpoint')(
+        context.workspaceState,
+        '/home/coder/state/go-tutor.json',
+        root,
+      )
+    : context.workspaceState
   let idle,
     busy = false
   let session = store.get('session'),
@@ -463,7 +474,7 @@ exports.activate = (context) => {
   refresh()
   // Only the dedicated container starts a first lesson automatically.
   if (
-    process.env.GO_TUTOR_BROWSER === '1' &&
+    container &&
     !session &&
     !store.get('welcomed') &&
     ws.workspaceFolders?.[0]?.uri.fsPath === '/home/coder/practice'
@@ -471,7 +482,7 @@ exports.activate = (context) => {
     const uri = vscode.Uri.joinPath(ws.workspaceFolders[0].uri, 'main.go')
     ws.openTextDocument(uri)
       .then(async (doc) => {
-        if (session || doc.getText().trim()) return
+        if (session) return
         session = {
           id: 'hello',
           mode: 'Guided',
@@ -487,12 +498,7 @@ exports.activate = (context) => {
       })
       .catch((error) => log.appendLine(error.message))
   }
-  if (
-    session &&
-    !session.paused &&
-    !session.complete &&
-    process.env.GO_TUTOR_BROWSER === '1'
-  ) {
+  if (session && !session.paused && !session.complete && container) {
     if (session.checked) advance(session)
     else openSaved()
   }

@@ -1,0 +1,67 @@
+#!/bin/sh
+set -eu
+action=${1:-start}
+case "$action" in
+  start|stop|status|update) ;;
+  *) echo 'Usage: go-tutor [start|stop|status|update]' >&2; exit 2 ;;
+esac
+# Resolve a local installation symlink. A standalone copy uses the public Compose project.
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case "$link" in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+root=$(cd "$(dirname "$self")" && pwd)
+source=https://github.com/rupesh0402/Go-tutor.git
+if [ -f "$root/compose.yaml" ] && [ -f "$root/inspect.go" ]; then source=$root/compose.yaml; fi
+name=go-tutor-tutor-1
+require() { command -v "$1" >/dev/null || { echo "Install $1 and add it to PATH first." >&2; exit 1; }; }
+require docker
+if ! docker info >/dev/null 2>&1; then
+  case "$action" in status|stop) echo 'Docker is not running.'; exit 1;; esac
+  docker desktop start --timeout 120 || { echo 'Start Docker and retry.' >&2; exit 1; }
+fi
+case "$action" in
+  status) exec docker inspect --format '{{.State.Status}}' "$name" ;;
+  stop) exec docker stop "$name" ;;
+esac
+require code
+profile=${GO_TUTOR_HOME:-"$HOME/.go-tutor"}
+mkdir -p "$profile/data/User" "$profile/extensions"
+editor() { code --user-data-dir "$profile/data" --extensions-dir "$profile/extensions" "$@"; }
+settings="$profile/data/User/settings.json"
+if [ ! -e "$settings" ]; then
+  cat > "$settings" <<'JSON'
+{
+  "window.title": "Go Tutor — ${activeEditorShort}",
+  "workbench.startupEditor": "none",
+  "workbench.tips.enabled": false,
+  "telemetry.telemetryLevel": "off",
+  "chat.disableAIFeatures": true,
+  "remote.autoForwardPorts": false,
+  "dev.containers.copyGitConfig": false,
+  "dev.containers.gitCredentialHelperConfigLocation": "none",
+  "dev.containers.dockerCredentialHelper": false,
+  "editor.wordWrap": "on"
+}
+JSON
+fi
+if ! editor --list-extensions | grep -iqx ms-vscode-remote.remote-containers; then
+  editor --install-extension ms-vscode-remote.remote-containers
+fi
+if [ "$action" = update ] || ! docker inspect "$name" >/dev/null 2>&1; then
+  docker compose -p go-tutor -f "$source" up -d --build
+else
+  project=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$name")
+  [ "$project" = go-tutor ] || { echo 'Unexpected Docker container name collision.' >&2; exit 1; }
+  docker start "$name" >/dev/null
+fi
+docker exec "$name" sh -ec '
+  test -f /opt/coach/localcoach.go-drill-coach/package.json
+  mkdir -p "$HOME/.vscode-server/extensions"
+  dest="$HOME/.vscode-server/extensions/localcoach.go-drill-coach"
+  if [ ! -e "$dest" ]; then ln -s /opt/coach/localcoach.go-drill-coach "$dest"; fi
+'
+authority=$(printf '{"containerName":"/%s"}' "$name" | od -An -v -tx1 | tr -d ' \n')
+editor --folder-uri "vscode-remote://attached-container+$authority/home/coder/practice"
+echo 'Opening Go Tutor. On first use, review the workspace trust prompt for /home/coder/practice.'

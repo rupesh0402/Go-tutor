@@ -14,6 +14,27 @@ Go Drill Coach is a VS Code extension for learning Go while writing it. The lear
 
 A guided exercise records practice. An unseen exercise completed without hints demonstrates independent skill.
 
+## One-command desktop workspace
+
+On macOS or Linux, install Docker with Compose and VS Code with the `code` command on PATH. Run this from a clone of the repository.
+
+```sh
+./go-tutor start
+```
+
+For a shortcut anywhere, put a symlink to the script in a directory on your PATH. A standalone copy uses the public Compose project and requires Compose with remote Git support.
+
+The first launch installs Microsoft Dev Containers into a dedicated VS Code instance under `~/.go-tutor`, downloads VS Code Server, and opens `/home/coder/practice` inside Docker. Review any first-use trust prompt. The first launch needs internet access. Subsequent launches reuse the container and editor data. No host Go installation is required.
+
+- `go-tutor start` opens the practice workspace. Use **F1 → Go Drill Coach: Continue Course** to reopen a closed lesson.
+- `go-tutor status` reports the Docker container state.
+- `go-tutor stop` stops both interfaces. Save files and close the tutor window first.
+- `go-tutor update` rebuilds from the local checkout or remote source. Update your checkout first if using a clone. Keep personal files in the practice folder. Container rebuilds retain practice and state volumes, but other container files can be lost.
+
+The browser and desktop share saved practice files and course progress. Use one editor at a time. Save, close, and reopen before switching. The dedicated profile disables copying Git configuration and setting up Docker and Git credential helpers. The profile separates editor settings and extensions. It is not a security sandbox. Only run trusted code.
+
+If attachment fails, use **Dev Containers: Attach to Running Container** in the dedicated window and select `go-tutor-tutor-1`, then open `/home/coder/practice`.
+
 ## Start in a browser
 
 Install and start Docker Desktop with Docker Compose v5. Run this command in a terminal. Docker downloads the public project, builds the editor with Go and the coach, and starts it locally.
