@@ -3,8 +3,9 @@ FROM codercom/code-server@sha256:b38b1610d4571f3d63ef45ee6382ec5737fc333224f3e2e
 COPY --from=tools /usr/local/go /usr/local/go
 ENV PATH="/usr/local/go/bin:${PATH}"
 USER root
+RUN ln -s /usr/local/go/bin/go /usr/local/bin/go && ln -s /usr/local/go/bin/gofmt /usr/local/bin/gofmt
 RUN mkdir -p /home/coder/practice /home/coder/state && mkdir -p /opt/coach && chown coder:coder /opt/coach /home/coder/practice /home/coder/state
-COPY --chown=coder:coder package.json extension.js lesson.js engine.js inspect.go README.md /opt/coach/localcoach.go-drill-coach/
+COPY --chown=coder:coder package.json extension.js course.js lesson.js engine.js inspect.go README.md /opt/coach/localcoach.go-drill-coach/
 COPY start.sh /opt/start.sh
 USER coder
 ENV GO_TUTOR_BROWSER=1

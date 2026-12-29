@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 out="$PWD/go-coach.vsix"
 stage=$(mktemp -d)
 mkdir "$stage/extension"
-cp package.json extension.js lesson.js README.md "$stage/extension/"
+cp package.json extension.js course.js lesson.js README.md "$stage/extension/"
 for f in engine.js inspect.go; do
   if test -f "$f"; then cp "$f" "$stage/extension/"; fi
 done

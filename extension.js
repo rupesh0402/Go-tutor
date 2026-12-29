@@ -1,9 +1,13 @@
+const course = require('./course')
+const path = require('node:path')
 const vscode = require('vscode')
 const { window: ui, workspace: ws } = vscode
 const { selected, lessons, inspect, guidance, check } = require('./engine')
 
 exports.activate = (context) => {
   const store = context.workspaceState
+  let idle,
+    busy = false
   let session = store.get('session'),
     timer,
     revision = 0
@@ -60,10 +64,14 @@ exports.activate = (context) => {
   }
   function refresh() {
     const token = ++revision
+    clearTimeout(idle)
     clearTimeout(timer)
     draw('')
     if (!active()) return
     const doc = current()
+    if (session.complete)
+      return draw('Course complete. Use Progress to review your work.')
+    if (busy) return draw('Checking your work…')
     if (passedVersion === doc.version && passedDoc === doc)
       return draw('Passed! Start Lesson to choose another exercise.')
     if (session.deadline) {
@@ -77,11 +85,33 @@ exports.activate = (context) => {
       )
     }
     if (session.mode === 'Challenge') return draw(lesson().task)
+    const run = session
+    if ((run.autoHints || 0) < 2) {
+      idle = setTimeout(async () => {
+        if (
+          token !== revision ||
+          session !== run ||
+          !active() ||
+          !ui.state.focused
+        )
+          return
+        const level = run.autoHints || 0
+        run.autoHints = level + 1
+        run.hints = Math.max(run.hints, level + 1)
+        draw(lesson().hints[level])
+        await save()
+        await record('hints')
+      }, course.delay(run))
+    }
     timer = setTimeout(async () => {
       const src = doc.getText()
       try {
         const info = await inspect(src)
-        if (token === revision) draw(guidance(session.id, src, info))
+        if (token === revision) {
+          const message = guidance(session.id, src, info)
+          draw(message)
+          if (message.includes('Run and Check')) clearTimeout(idle)
+        }
       } catch (error) {
         if (token === revision)
           draw('Check Go installation. ' + error.message.split('\n')[0])
@@ -94,6 +124,101 @@ exports.activate = (context) => {
       vscode.commands.registerCommand('goDrill.' + name, fn),
     )
   }
+
+  async function openSaved(fresh = false) {
+    const target = session
+    if (!target) return
+    try {
+      const doc = await ws.openTextDocument(vscode.Uri.parse(target.uri))
+      if (target !== session) return
+      const end = doc.lineAt(doc.lineCount - 1).range.end
+      await ui.showTextDocument(doc, {
+        preview: false,
+        selection: fresh ? new vscode.Range(end, end) : undefined,
+      })
+      target.paused = false
+      await save()
+      refresh()
+    } catch (e) {
+      ui.showErrorMessage(
+        'Unable to reopen the lesson. Use Continue Course to retry or Start Lesson to choose another file. ' +
+          e.message,
+      )
+    }
+  }
+  async function begin(l, root, previous) {
+    const file = await course.create(root, l)
+    if (session !== previous) return
+    const duration = previous?.started
+      ? (Date.now() - previous.started) / 1000
+      : 180
+    const pace = previous?.failures ? 35 : duration < 90 ? 90 : 60
+    const mode = l.id === 'pair' ? 'Interview' : 'Guided'
+    session = {
+      id: l.id,
+      uri: vscode.Uri.file(file).toString(),
+      mode,
+      hints: 0,
+      root,
+      pace,
+      started: Date.now(),
+      continuous: true,
+    }
+    if (mode === 'Interview') session.deadline = Date.now() + 1200000
+    passedDoc = undefined
+    await save()
+    await openSaved(true)
+  }
+  async function advance(run) {
+    const l = course.next(run.id, history())
+    if (!l) {
+      const unfinished = lessons.find((item) => !history()[item.id]?.passes)
+      if (unfinished) {
+        return begin(
+          unfinished,
+          run.root || path.dirname(vscode.Uri.parse(run.uri).fsPath),
+          run,
+        )
+      }
+      run.complete = true
+      await save()
+      refresh()
+      return ui.showInformationMessage(
+        'Course complete. Review Progress and explain the runtime and memory use of your final solution.',
+      )
+    }
+    try {
+      await begin(
+        l,
+        run.root || path.dirname(vscode.Uri.parse(run.uri).fsPath),
+        run,
+      )
+      ui.setStatusBarMessage('Passed ' + run.id + ' · ' + l.name, 5000)
+    } catch (e) {
+      ui.showErrorMessage(
+        'Your pass is recorded. Retry with Continue Course. ' + e.message,
+      )
+    }
+  }
+  command('continue', async () => {
+    if (busy || !ws.isTrusted) return
+    if (session?.continuous || session?.mode === 'Guided') {
+      if (session.checked && !session.complete) return advance(session)
+      return openSaved()
+    }
+    const root = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')?.uri
+      .fsPath
+    if (!root)
+      return ui.showInformationMessage(
+        'Open a trusted local practice folder first.',
+      )
+    const l = lessons.find((item) => !history()[item.id]?.passes)
+    if (!l)
+      return ui.showInformationMessage(
+        'All exercises passed. Start Lesson lets you revisit one.',
+      )
+    await begin(l, root, session)
+  })
   command('start', async () => {
     const doc = current()
     if (doc?.languageId !== 'go' || doc.uri.scheme !== 'file')
@@ -111,7 +236,14 @@ exports.activate = (context) => {
           })
     if (!mode || current() !== doc) return
     passedDoc = undefined
-    session = { id: choice.id, mode, uri: doc.uri.toString(), hints: 0 }
+    session = {
+      id: choice.id,
+      mode,
+      uri: doc.uri.toString(),
+      hints: 0,
+      started: Date.now(),
+      continuous: mode === 'Guided',
+    }
     if (mode === 'Interview') session.deadline = Date.now() + 1200000
     await save()
     refresh()
@@ -119,14 +251,14 @@ exports.activate = (context) => {
   })
   command('toggle', async () => {
     if (!session) return vscode.commands.executeCommand('goDrill.start')
-    session.paused = !session.paused
+    if (session.paused) return openSaved()
+    session.paused = true
     await save()
     refresh()
-    ui.showInformationMessage(
-      session.paused ? 'Lesson stopped.' : 'Resumed ' + lesson().name,
-    )
+    ui.showInformationMessage('Lesson stopped.')
   })
   command('check', async () => {
+    if (busy || session?.complete) return
     if (!active() || !ws.isTrusted)
       return ui.showInformationMessage(
         'Start or resume a lesson in a trusted workspace first.',
@@ -140,37 +272,79 @@ exports.activate = (context) => {
       active() &&
       current() === doc &&
       doc.version === version
-    const late = run.deadline && remaining() === 0
-    const ok = await ui.showWarningMessage(
-      'Run the current buffer with your user permissions? Only run code you trust.',
-      { modal: true },
-      'Run',
-    )
-    if (!ok || !same()) return
-    await record('attempts')
+    if (run.checked) return advance(run)
+    busy = true
     try {
-      await check(run.id, source)
-    } catch (error) {
-      if (!same()) return
-      log.appendLine(error.message)
-      log.show(true)
-      return ui.showErrorMessage(
-        error.message.split('\n').slice(0, 2).join(' ').slice(0, 200),
+      const ok = await ui.showWarningMessage(
+        'Run this buffer with your permissions? Guided passes save the file and open the next lesson. Only run trusted code.',
+        { modal: true },
+        'Run',
       )
+      if (!ok || !same()) return
+      const late = run.deadline && remaining() === 0
+      refresh()
+      await record('attempts')
+      try {
+        await check(run.id, source)
+      } catch (error) {
+        if (!same()) return
+        run.failures = (run.failures || 0) + 1
+        await save()
+        if (!same()) return
+        const clue =
+          run.mode === 'Guided'
+            ? course.feedback(error.message, lesson(), run.failures)
+            : ''
+        if (clue) log.appendLine('Hint: ' + clue)
+        log.appendLine(error.message)
+        log.show(true)
+        return ui.showErrorMessage(
+          (clue ? clue + ' · ' : '') +
+            error.message.split('\n').slice(0, 2).join(' ').slice(0, 200),
+        )
+      }
+      if (!same()) return
+      if (run.continuous || run.mode === 'Guided') {
+        if (doc.isDirty) {
+          if (!(await doc.save()))
+            return ui.showWarningMessage('Save your attempt before continuing.')
+          if (doc.getText() !== source)
+            return ui.showInformationMessage(
+              'Saving changed the program. Run and Check again to verify the saved version.',
+            )
+          if (
+            !same() &&
+            (run !== session ||
+              current() !== doc ||
+              doc.getText() !== source ||
+              !active())
+          )
+            return
+        }
+      }
+      passedDoc = doc
+      passedVersion = version
+      refresh()
+      await record('passes')
+      if (session === run && run.mode !== 'Guided' && !run.hints && !late)
+        await record('independent')
+      if (session !== run || !active() || doc.getText() !== source) return
+      if (run.continuous || run.mode === 'Guided') {
+        run.checked = true
+        await save()
+        if (session === run) await advance(run)
+        return
+      }
+      ui.showInformationMessage(
+        (late ? 'Passed after time. ' : 'Checks passed. ') +
+          (run.deadline
+            ? 'Explain time and space complexity.'
+            : 'Choose Start Lesson when ready.'),
+      )
+    } finally {
+      busy = false
+      refresh()
     }
-    if (!same()) return
-    passedDoc = doc
-    passedVersion = version
-    refresh()
-    await record('passes')
-    if (session === run && run.mode !== 'Guided' && !run.hints && !late)
-      await record('independent')
-    ui.showInformationMessage(
-      (late ? 'Passed after time. ' : 'Checks passed. ') +
-        (run.deadline
-          ? 'Explain time and space complexity.'
-          : 'Choose Start Lesson when ready.'),
-    )
   })
   command('help', async () => {
     if (!active()) return ui.showInformationMessage('Start a lesson first.')
@@ -238,7 +412,15 @@ exports.activate = (context) => {
     log.show(true)
   })
   command('progress', () => {
-    log.appendLine('Workspace progress')
+    log.appendLine(
+      'Course · ' +
+        lessons.filter((l) => history()[l.id]?.passes).length +
+        ' / ' +
+        lessons.length +
+        ' passed',
+    )
+    if (session)
+      log.appendLine('Current: ' + lesson().name + ' · ' + session.mode)
     for (const l of lessons)
       log.appendLine(
         l.name + ' ' + JSON.stringify(history()[l.id] || 'No attempts'),
@@ -268,6 +450,7 @@ exports.activate = (context) => {
     {
       dispose() {
         clearInterval(clock)
+        clearTimeout(idle)
         clearTimeout(timer)
       },
     },
@@ -289,13 +472,29 @@ exports.activate = (context) => {
     ws.openTextDocument(uri)
       .then(async (doc) => {
         if (session || doc.getText().trim()) return
-        session = { id: 'hello', mode: 'Guided', uri: uri.toString(), hints: 0 }
+        session = {
+          id: 'hello',
+          mode: 'Guided',
+          uri: uri.toString(),
+          hints: 0,
+          started: Date.now(),
+          continuous: true,
+        }
         await save()
         await store.update('welcomed', true)
         await ui.showTextDocument(doc)
         refresh()
       })
       .catch((error) => log.appendLine(error.message))
+  }
+  if (
+    session &&
+    !session.paused &&
+    !session.complete &&
+    process.env.GO_TUTOR_BROWSER === '1'
+  ) {
+    if (session.checked) advance(session)
+    else openSaved()
   }
   return { active }
 }

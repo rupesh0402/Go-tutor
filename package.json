@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -41,6 +41,18 @@
       {
         "command": "goDrill.reset",
         "title": "Go Drill Coach: Reset Progress"
+      },
+      {
+        "command": "goDrill.continue",
+        "title": "Go Drill Coach: Continue Course"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "goDrill.check",
+        "key": "ctrl+alt+enter",
+        "mac": "cmd+alt+enter",
+        "when": "editorLangId == go"
       }
     ]
   }

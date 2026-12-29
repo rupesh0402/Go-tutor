@@ -7,7 +7,15 @@ function selected(session, uri) {
   return Boolean(session && !session.paused && session.uri === uri)
 }
 
-function go(args, cwd, input, timeout, executable = 'go') {
+function go(
+  args,
+  cwd,
+  input,
+  timeout,
+  executable = process.env.GO_TUTOR_BROWSER === '1'
+    ? '/usr/local/go/bin/go'
+    : 'go',
+) {
   return new Promise((resolve, reject) => {
     const child = execFile(
       executable,
@@ -67,27 +75,57 @@ function guidance(id, src, info) {
       ? 'Put double quotes around "fmt".'
       : 'Import "fmt" for printing.'
   if (info.error) return info.error.split('\n')[0]
-  const fn = { hello: 'main', project: 'health', count: 'counts' }[id] || id
+  const fn = lesson.fn
   const size = info['func:' + fn]
   if (size === undefined && id === 'hello')
     return 'Add func main() {}. Go starts here.'
+  if (size === undefined) return 'Declare ' + lesson.signature + ' { }'
   if (!size)
     return id === 'hello'
       ? 'Inside main, type fmt.Println("Hello, Go!")'
-      : lesson.task
-  return 'Run Go Drill Coach: Run and Check to verify. ' + lesson.task
+      : lesson.goal
+  return 'Click the book below or use Run and Check to verify.'
 }
-const tests = {
-  add: 'for _,c:=range [][3]int{{3,4,7},{-2,5,3},{0,0,0},{-3,-4,-7}} {if add(c[0],c[1])!=c[2]{t.Fatal(c)}}',
-  count:
-    'm:=counts([]string{"a","b","a"}); if len(m)!=2 || m["a"]!=2 || m["b"]!=1 || len(counts(nil))!=0 {t.Fatal(m)}',
-  project:
-    'for _,method:=range []string{"GET","POST","DELETE"} {w:=httptest.NewRecorder(); health(w,httptest.NewRequest(method,"/health",nil)); if method=="GET" {if w.Code!=200 || w.Body.String()!="ok"{t.Fatal(w.Code,w.Body.String())}} else if w.Code!=405 {t.Fatal(method,w.Code)}}',
-  pair: 'for _,c:=range []struct{n []int;target,a,b int}{{[]int{3,3},6,0,1},{[]int{4,-1,7},6,1,2},{[]int{2},4,-1,-1},{nil,0,-1,-1}} {a,b:=pair(c.n,c.target);if a!=c.a || b!=c.b{t.Fatal(c,a,b)}}',
+async function checkTests(dir, src) {
+  await fs.writeFile(path.join(dir, 'age_test.go'), src)
+  const args = [
+    'test',
+    '-v',
+    '-run',
+    '^TestAllowed$',
+    '-timeout=5s',
+    '-count=1',
+    'age.go',
+    'age_test.go',
+  ]
+  const write = (expr) =>
+    fs.writeFile(
+      path.join(dir, 'age.go'),
+      'package main\nfunc allowed(age int)bool{return ' + expr + '}\n',
+    )
+  await write('age>=18')
+  const report = await go(args, dir, '', 60000)
+  if (!report.includes('--- PASS: TestAllowed '))
+    throw Error('Define and run TestAllowed without skipping it.')
+  for (const age of [17, 18, 19]) {
+    await write('(age>=18)!=(age==' + age + ')')
+    try {
+      await go(args, dir, '', 60000)
+    } catch (error) {
+      if (
+        error.message.includes('--- FAIL: TestAllowed ') &&
+        !error.message.includes('panic:')
+      )
+        continue
+      throw error
+    }
+    throw Error('Your test missed an incorrect result at age ' + age)
+  }
 }
 async function check(id, src) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'go-drill-'))
   try {
+    if (id === 'table') return await checkTests(dir, src)
     await fs.writeFile(path.join(dir, 'main.go'), src)
     if (id === 'hello') {
       const executable = path.join(
@@ -103,14 +141,19 @@ async function check(id, src) {
         )
       return
     }
-    if (!tests[id]) throw Error('Unknown lesson')
-    const imports = id === 'project' ? 'import "net/http/httptest"' : ''
+    const lesson = lessons.find((l) => l.id === id)
+    if (!lesson?.test) throw Error('Unknown lesson')
+    const imports = lesson.imports
+      .map((p) => 'import ' + JSON.stringify(p))
+      .join('\n')
     const suite =
       'package main\nimport "testing"\n' +
       imports +
       '\nfunc TestCoach(t *testing.T){' +
-      tests[id] +
-      '}\n'
+      lesson.test +
+      '}\n' +
+      lesson.support +
+      '\n'
     await fs.writeFile(path.join(dir, 'coach_test.go'), suite)
     const report = await go(
       ['test', '-timeout=5s', '-count=1', 'main.go', 'coach_test.go'],

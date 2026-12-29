@@ -25,7 +25,7 @@ docker compose -f https://github.com/rupesh0402/Go-tutor.git up --build
 1. Wait for the first build. Open [the local editor](http://127.0.0.1:8787) and enter the temporary password printed in the terminal. Keep the terminal open and keep its logs private.
 2. If the editor shows **Restricted Mode**, click **Manage → Trust** for the new, empty practice folder. Only trust folders whose contents you know. On a fresh workspace the coach opens an empty `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
 3. Click the book in the status bar to run the current buffer. Review the confirmation before running. Read failures in **Output → Go Drill Coach**.
-4. For your next exercise, create a new file such as `add.go`. Press F1 and choose **Go Drill Coach: Start Lesson**. Pick **02 · Functions** and **Guided**. The coach only checks the selected file.
+4. After a guided pass, the coach saves the file and opens a fresh exercise. Keep typing below the comments. Save unfinished attempts before closing the window. On return, the browser reopens the active lesson. Use **F1 → Go Drill Coach: Continue Course** if needed.
 5. Stop with Ctrl+C. Repeat the command to restart. Docker volumes retain your files and progress. The password changes at each startup.
 
 If the editor is already running in the background, retrieve its current temporary password locally with `docker logs go-tutor-tutor-1`. Avoid sharing this output. If the first prompt is missing, open `main.go`, press F1 and select **Go Drill Coach: Start Lesson → 01 · Hello, Go! → Guided**.
@@ -42,13 +42,28 @@ With Go 1.22+, VS Code 1.85+, Node.js 22+, a POSIX shell and zip installed, run 
 sh build.sh && code --install-extension ./go-coach.vsix
 ```
 
-Reload the window, open a local Go file in a trusted folder, and use **Go Drill Coach: Start Lesson**. The desktop extension never auto-selects a file. Desktop runs use your local account permissions.
+Reload the window, open a trusted local practice folder, and use **F1 → Go Drill Coach: Continue Course**. For a specific exercise, open a Go file and use **Start Lesson**. The desktop extension never auto-selects a file. Desktop runs use your local account permissions.
+
+## Continuous course
+
+The course contains 30 independently checked exercises. Each generated guided file starts with a concept, an example, and a task. A new directory keeps each solution separate. No chat prompts or model access are required. The learner chooses when to execute code by clicking the book or pressing Ctrl+Alt+Enter (Cmd+Option+Enter on macOS) and confirming **Run**.
+
+| Lessons | Practice |
+| --- | --- |
+| 01–08 | Output, functions, variables, conversions, booleans, conditions, switch, loops |
+| 09–14 | Slices, filtering, aliasing, Unicode, maps and multiple results |
+| 15–19 | Pointers, methods, interfaces, typed nils and wrapped errors |
+| 20–24 | CLI arguments, table-driven tests, writers, HTTP handlers and JSON |
+| 25–28 | Channels, goroutines, cancellation and mutexes |
+| 29–30 | Binary search and a timed two-sum interview |
+
+The table-driven testing exercise runs your test against a correct implementation and three implementations with boundary mistakes. Other drills check sample behavior. They cannot prove race freedom, code quality, or asymptotic complexity. Production projects and advanced interviews need further independent practice.
 
 ## Available today
 
-- **Guided** updates prompts after a 350 ms pause. The Go parser reads the current buffer without running it. **Hint** gives two levels of local help.
+- **Guided** updates prompts after a 350 ms pause. The Go parser reads the current buffer without running it. After inactivity, two local clues become available progressively. The wait changes with the previous completion time and failed checks. Use **Hint** for immediate help. A failing submission also shows compiler or test output.
 - **Challenge** shows the target without coaching. **Interview** starts a 20-minute two-sum exercise. Stopping guidance does not pause the timer. Late submissions receive feedback.
-- **Run and Check** copies one buffer to a temporary folder and runs Go with standard-library exercises. The greeting checks exact output. Functions, word counting, the HTTP handler, and two sum use sample tests. Passing does not prove complexity or full correctness.
+- **Run and Check** copies one buffer to a temporary folder and runs Go with standard-library exercises. The greeting checks exact output. Most other lessons run Go tests. Passing does not prove complexity or full correctness.
 - **Stop or Resume**, **Progress**, and **Reset Progress** manage workspace state. Progress counts attempts, hints, passes, and unassisted challenge or on-time interview passes.
 - **Ask AI** is optional after a hint. It needs a compatible VS Code model provider, which the container does not bundle. Select text to limit context. Review the prompt, provider, and estimated input tokens before sending. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
 
@@ -96,6 +111,7 @@ The curriculum moves from functions and control flow through slices, maps, error
 ## Developer guide
 
 - `extension.js` manages editor commands, decorations, local session state, and optional model requests.
+- `course.js` creates exercise files, selects the next lesson and adjusts hint timing.
 - `lesson.js` defines exercises. `engine.js` manages prompts and checks. `inspect.go` reads syntax with the Go parser.
 - `Dockerfile`, `start.sh`, and `compose.yaml` package the browser workspace. The base image digests are pinned. Review and refresh them periodically.
 - `build.sh` builds a desktop VSIX. The JavaScript tests use Node's built-in test runner.
@@ -113,4 +129,4 @@ The host test opens an isolated VS Code profile and checks activation, commands,
 
 ## Next contributions
 
-The first six milestones have a working starting point. Add more negative test cases, coverage for saved sessions, and graduated feedback for later exercises. Larger goals include concurrency debugging, complete CLI and service projects, progress export, and interview review. Additional language support is undecided.
+The first six milestones have a working starting point. Add race-detector exercises, more negative test cases, and deeper feedback for later exercises. Larger goals include concurrency debugging, complete CLI and service projects, progress export, and interview review. Additional language support is undecided.
