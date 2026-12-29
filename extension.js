@@ -1,4 +1,5 @@
 const course = require('./course')
+const instructor = require('./instructor')
 const path = require('node:path')
 const vscode = require('vscode')
 const { window: ui, workspace: ws } = vscode
@@ -49,12 +50,30 @@ exports.activate = (context) => {
     row[key]++
     await store.update('history', all)
   }
-  function draw(text) {
+  const updateInstructor = instructor.register(vscode, context)
+  const highlight = ui.createTextEditorDecorationType({
+    isWholeLine: true,
+    backgroundColor: new vscode.ThemeColor('editorError.background'),
+    borderWidth: '0 0 0 3px',
+    borderStyle: 'solid',
+    borderColor: new vscode.ThemeColor('editorError.foreground'),
+  })
+  context.subscriptions.push(highlight)
+  function draw(text, line) {
+    updateInstructor(
+      instructor.model(session, history(), active(), text, line, busy),
+    )
     status.hide()
     for (const editor of ui.visibleTextEditors) {
       const doc = editor.document
       const end = doc.lineAt(doc.lineCount - 1).range.end
       const show = text && selected(session, doc.uri.toString())
+      editor.setDecorations(
+        highlight,
+        show && session.mode === 'Guided' && line && line <= doc.lineCount
+          ? [doc.lineAt(line - 1).range]
+          : [],
+      )
       editor.setDecorations(
         note,
         show
@@ -120,7 +139,7 @@ exports.activate = (context) => {
         const info = await inspect(src)
         if (token === revision) {
           const message = guidance(session.id, src, info)
-          draw(message)
+          draw(message, instructor.location(info.error, doc))
           if (message.includes('Run and Check')) clearTimeout(idle)
         }
       } catch (error) {
@@ -211,6 +230,12 @@ exports.activate = (context) => {
       )
     }
   }
+  command('show', () =>
+    vscode.commands.executeCommand('goDrill.instructor.focus', {
+      preserveFocus: true,
+    }),
+  )
+  command('return', () => session && openSaved())
   command('terminal', async () => {
     if (!active() || !ws.isTrusted)
       return ui.showInformationMessage(
@@ -302,6 +327,7 @@ exports.activate = (context) => {
       current() === doc &&
       doc.version === version
     if (run.checked) return advance(run)
+    let failure
     busy = true
     try {
       const ok = await ui.showWarningMessage(
@@ -324,6 +350,16 @@ exports.activate = (context) => {
           run.mode === 'Guided'
             ? course.feedback(error.message, lesson(), run.failures)
             : ''
+        if (clue)
+          failure = {
+            text:
+              clue +
+              ' ' +
+              (
+                error.message.split('\n').find((x) => x.includes('.go:')) || ''
+              ).slice(0, 160),
+            line: instructor.location(error.message, doc),
+          }
         if (clue) log.appendLine('Hint: ' + clue)
         log.appendLine(error.message)
         log.show(true)
@@ -372,7 +408,11 @@ exports.activate = (context) => {
       )
     } finally {
       busy = false
-      refresh()
+      if (failure && same()) {
+        refresh()
+        clearTimeout(timer)
+        draw(failure.text, failure.line)
+      } else refresh()
     }
   })
   command('help', async () => {
@@ -384,6 +424,8 @@ exports.activate = (context) => {
       version = doc.version
     const hints = lesson().hints
     const message = hints[Math.min(run.hints++, hints.length - 1)]
+    clearTimeout(timer)
+    draw(message)
     await save()
     await record('hints')
     const action = await ui.showInformationMessage(message, 'Ask AI')
@@ -519,6 +561,12 @@ exports.activate = (context) => {
   if (session && !session.paused && !session.complete && container) {
     if (session.checked) advance(session)
     else openSaved()
+  }
+  if (container && !context.workspaceState.get('instructorIntroduced')) {
+    vscode.commands.executeCommand('goDrill.show').then(
+      () => context.workspaceState.update('instructorIntroduced', true),
+      (e) => log.appendLine(e.message),
+    )
   }
   return { active }
 }

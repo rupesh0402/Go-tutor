@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -50,6 +50,11 @@
         "command": "goDrill.terminal",
         "title": "Go Drill Coach: Open Lesson Terminal",
         "icon": "$(terminal)"
+      },
+      {
+        "command": "goDrill.show",
+        "title": "Go Drill Coach: Show Instructor",
+        "icon": "$(book)"
       }
     ],
     "keybindings": [
@@ -66,6 +71,29 @@
           "command": "goDrill.terminal",
           "when": "editorLangId == go",
           "group": "navigation@1"
+        },
+        {
+          "command": "goDrill.show",
+          "when": "editorLangId == go",
+          "group": "navigation@0"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "goTutor",
+          "title": "Go Tutor",
+          "icon": "instructor.svg"
+        }
+      ]
+    },
+    "views": {
+      "goTutor": [
+        {
+          "id": "goDrill.instructor",
+          "type": "webview",
+          "name": "Live Instructor"
         }
       ]
     }

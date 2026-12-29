@@ -37,6 +37,17 @@ The browser and desktop share saved practice files and course progress. Use one 
 
 If attachment fails, use **Dev Containers: Attach to Running Container** in the dedicated window and select `go-tutor-tutor-1`, then open `/home/coder/practice`.
 
+## Live instructor
+
+Click the **Go Tutor** book icon in the activity bar or press F1 and choose **Go Drill Coach: Show Instructor**. On first use in the dedicated Docker workspace the sidebar opens automatically. Close it with the same activity bar icon. Inline coaching continues independently.
+
+- **Next step** updates as you edit the active exercise. A line number and highlight point to a parser or compiler error when its location is available.
+- In Guided mode, read the concept and example, or choose **Hint**. Challenge and Interview modes hide explanations, examples and hints.
+- **Terminal** opens the lesson folder for hands-on commands. Save your work first. **Run and Check** asks for confirmation, grades the current buffer and advances on a guided pass.
+- **Stop** suspends coaching. **Resume** reopens the exercise. The interview timer keeps running. Press Tab to navigate buttons and Enter to activate one.
+
+The panel shares course progress with inline coaching. It uses local checks and does not call a model. After upgrading an active session, save your work and run **Developer: Reload Window** to load the new view.
+
 ## Practice real Go commands
 
 Save your file first. In the editor, press **F1 → Go Drill Coach: Open Lesson Terminal** or click the terminal icon above the Go file. Each new terminal starts in that exercise's folder. Open another after switching lessons.
@@ -159,11 +170,12 @@ Keep the editor responsible for display and the lesson engine responsible for de
 
 ## Roadmap
 
-The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, starting with the live instructor sidebar. Use its acceptance walkthroughs when contributing.
+The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, with adaptive teaching next. Use its acceptance walkthroughs when contributing.
 
 ## Developer guide
 
 - `extension.js` manages editor commands, decorations, local session state, and optional model requests.
+- `instructor.js` renders the sidebar and filters guidance by mode.
 - `course.js` creates exercise files, selects the next lesson and adjusts hint timing.
 - `lesson.js` defines exercises. `engine.js` manages prompts and checks. `inspect.go` reads syntax with the Go parser.
 - `Dockerfile`, `start.sh`, and `compose.yaml` package the browser workspace. The base image digests are pinned. Review and refresh them periodically.

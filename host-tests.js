@@ -13,5 +13,8 @@ exports.run = async () => {
   })
   await vscode.window.showTextDocument(doc)
   assert.equal(api.active(), false)
+  await vscode.commands.executeCommand('goDrill.show')
+  await vscode.commands.executeCommand('workbench.action.closeSidebar')
+  assert.equal(api.active(), false)
   console.log('GO_COACH_HOST_OK')
 }

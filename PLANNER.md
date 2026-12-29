@@ -1,8 +1,8 @@
 # Go Tutor product planner
 
-**Baseline** · v0.5.0 · Reviewed 29 December 2026
+**Baseline** · v0.6.0 · Reviewed 29 December 2026
 
-**Next milestone** · Live instructor sidebar · Planned
+**Next milestone** · Adaptive teaching · Planned
 
 Use this document to choose and track work. The [README](README.md) covers installation, daily use and development. The priority order below is a proposal. No delivery dates are committed.
 
@@ -19,13 +19,13 @@ A beginner opens the editor, learns one idea at a time, writes the code, gets us
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.5.0
+## Available in v0.6.0
 
 | Area | What works | Current limit |
 | --- | --- | --- |
 | Workspace | Desktop launcher, dedicated VS Code profile, Docker browser editor and local VSIX | The launcher targets macOS and Linux. Windows needs a supported setup and verification. |
 | Terminal practice | [Native Go commands](README.md#practice-real-go-commands), per-lesson modules, visible test files and Docker launcher shortcuts | Save first. Terminal practice and graded submission are separate. |
-| Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels and timing adjusted by prior performance | No instructor sidebar, follow-up questions or long-term skill model. |
+| Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels and timing adjusted by prior performance | The sidebar uses local rules. Follow-up questions and a long-term skill model remain open. |
 | Validation | Local Go parser after a 350 ms pause. Confirmed Run and Check compiles or tests the current buffer. One lesson tests learner-written tests against faulty implementations. | Single-file checks sample behavior. They cannot establish race freedom, complexity or overall design quality. |
 | Progress | Guided passes open fresh exercises. History counts attempts, hints, passes and independent passes. Docker editors share saved work and checkpoints. | Use one editor at a time. No progress export, revision queue or visual dashboard. |
 | Curriculum | 30 exercises across language basics, errors, testing, CLI arguments, HTTP, concurrency and algorithms | Includes a timed two-sum interview. Full service projects and comprehensive interview tracks remain open. |
@@ -35,15 +35,15 @@ Implementation references include [lessons](lesson.js), [course flow](course.js)
 
 ## Prioritized roadmap
 
-### 1. Live instructor sidebar — next
+### 1. Live instructor sidebar — shipped in v0.6.0
 
 **Learner experience** · A learner who makes a mistake can see the current task, why it matters and one useful next action without leaving the editor.
 
-- [ ] Add a collapsible, keyboard-accessible view using the current lesson and session. Keep inline guidance available when the view is closed.
-- [ ] Show the lesson title, progress, short explanation, related example and one current task. Provide Hint, Run and Check, and Stop or Resume controls using existing commands.
-- [ ] Highlight the relevant line when a diagnostic provides a reliable location. Clear stale highlights after editing or switching files.
-- [ ] Hide examples and hints during challenges and timed interviews. Keep unrelated files free of coaching.
-- [ ] Verify desktop and browser behavior, including narrow windows, light and dark themes, reload and course completion.
+- [x] Add a collapsible, keyboard-accessible view using the current lesson and session. Keep inline guidance available when the view is closed.
+- [x] Show the lesson title, progress, short explanation, related example and one current task. Provide Hint, Run and Check, and Stop or Resume controls using existing commands.
+- [x] Highlight the relevant line when a diagnostic provides a reliable location. Clear stale highlights after editing or switching files.
+- [x] Hide examples and hints during challenges and timed interviews. Keep unrelated files free of coaching.
+- [x] Verify desktop and browser behavior, including narrow windows, light and dark themes, reload and course completion.
 
 **Acceptance walkthrough** · Start Hello, Go! and type an unquoted import. The sidebar identifies the problem. Correct it and verify that the guidance changes. Pass the exercise, start Functions, save a draft and reload. The same task and draft return. Repeat with the sidebar closed. No model calls occur.
 
@@ -116,5 +116,6 @@ These are total targets including existing lessons once mapped. They are plannin
 
 | Version | Evidence | Still unverified |
 | --- | --- | --- |
+| v0.6.0 | 53 automated tests passed. Desktop host opened and closed the view. Browser walkthrough covered line feedback, controls, advancement, reload and theme rendering. | Full-course walkthrough with a learner and screen reader testing |
 | v0.5.0 | Real Go run, build, test, vet and argument forwarding checked. Existing generated folders received missing files. | Windows and automatic grading from terminal commands |
 | [v0.4.0](https://github.com/rupesh0402/Go-tutor/commit/49a74ef) | 46 automated tests passed. Desktop attachment, coach activation and checkpoint persistence were checked on macOS with Docker. | Long-session learner outcomes, Windows support and mastery across the proposed curriculum |

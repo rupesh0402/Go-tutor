@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 out="$PWD/go-coach.vsix"
 stage=$(mktemp -d)
 mkdir "$stage/extension"
-cp package.json extension.js checkpoint.js course.js lesson.js README.md "$stage/extension/"
+cp package.json extension.js instructor.js instructor.svg checkpoint.js course.js lesson.js README.md "$stage/extension/"
 for f in engine.js inspect.go; do
   if test -f "$f"; then cp "$f" "$stage/extension/"; fi
 done
@@ -23,6 +23,7 @@ cat > '[Content_Types].xml' <<'XML'
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="json" ContentType="application/json"/>
 <Default Extension="js" ContentType="application/javascript"/>
+<Default Extension="svg" ContentType="image/svg+xml"/>
 <Default Extension="go" ContentType="text/plain"/>
 <Default Extension="md" ContentType="text/markdown"/>
 <Default Extension="vsixmanifest" ContentType="text/xml"/>
