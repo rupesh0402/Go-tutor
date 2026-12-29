@@ -133,6 +133,17 @@ The course contains 30 independently checked exercises. Each generated guided fi
 
 The table-driven testing exercise runs your test against a correct implementation and three implementations with boundary mistakes. Other drills check sample behavior. They cannot prove race freedom, code quality, or asymptotic complexity. Production projects and advanced interviews need further independent practice.
 
+## Adaptive teaching
+
+Run and Check uses submitted compiler, runtime and test results. Typing pauses can trigger hints. They never count as errors.
+
+1. On the first failure in a category, the instructor asks a question. A repeat brings a more direct clue, then an example. Syntax, types, missing returns, bounds, nils, slice aliasing and failed behavior checks are tracked separately.
+2. Two failures in one category during a guided exercise queue independent practice once you pass. Expect a short prediction or reflection. Escape skips it. An incorrect prediction does not undo a passing solution.
+3. After one more distinct lesson passes, the coach opens a new file with help hidden. At the end of the course, outstanding reviews run immediately. Passing returns you to the course.
+4. Functions, averages, parity, slice copies, word counts and pointer updates have alternate tasks. Other topics repeat the task in a clean file. Passing a challenge or review reduces scaffolding on guided replays. Choose **Hint** to restore it.
+
+**Progress** lists pending reviews and categorized mistakes. The local history stores counts, review scheduling and prediction outcomes. It does not store raw error logs, submitted source or reflection text. Your source files remain in the practice folder. **Reset Progress** clears this learning history.
+
 ## Available today
 
 - **Guided** updates prompts after a 350 ms pause. The Go parser reads the current buffer without running it. After inactivity, two local clues become available progressively. The wait changes with the previous completion time and failed checks. Use **Hint** for immediate help. A failing submission also shows compiler or test output.
@@ -171,7 +182,7 @@ Keep the editor responsible for display and the lesson engine responsible for de
 
 ## Roadmap
 
-The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, with adaptive teaching next. Use its acceptance walkthroughs when contributing.
+The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, with optional automatic validation next. Use its acceptance walkthroughs when contributing.
 
 ## Developer guide
 

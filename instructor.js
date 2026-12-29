@@ -35,13 +35,14 @@ function model(session, history, active, text, line, busy) {
       step: 'Open a lesson to begin.',
       actions: [session ? 'return' : 'continue', 'progress'],
     }
-  const l = lessons.find((l) => l.id === session.id)
-  const guided = session.mode === 'Guided'
+  const base = lessons.find((l) => l.id === session.id)
+  const l = session.review ? require('./lessons/adaptive').review(base) : base
+  const guided = session.mode === 'Guided' && !session.reduced
   const hello = l.id === 'hello'
   return {
     ...common,
     title: l.name,
-    mode: session.mode,
+    mode: session.review ? 'Independent review' : session.mode,
     task: l.task,
     step: text || (guided ? 'Reading your code…' : l.task),
     line: guided ? line : undefined,
@@ -58,7 +59,12 @@ function model(session, history, active, text, line, busy) {
         ? 'Run your test against the supplied implementation. Submit to check whether it catches faulty versions.'
         : 'Run the package tests and see each result. This exercise defines a function, so it needs no main entry point.',
     busy,
-    actions: ['check', 'terminal', ...(guided ? ['help'] : []), 'toggle'],
+    actions: [
+      'check',
+      'terminal',
+      ...(session.mode === 'Guided' ? ['help'] : []),
+      'toggle',
+    ],
   }
 }
 function markup() {

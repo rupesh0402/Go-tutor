@@ -1,4 +1,5 @@
 const course = require('./course')
+const adaptive = require('./lessons/adaptive')
 const instructor = require('./instructor')
 const path = require('node:path')
 const vscode = require('vscode')
@@ -34,7 +35,10 @@ exports.activate = (context) => {
   status.command = 'goDrill.check'
   const current = () => ui.activeTextEditor?.document
   const active = () => selected(session, current()?.uri.toString())
-  const lesson = () => lessons.find((l) => l.id === session?.id)
+  const lesson = () => {
+    const base = lessons.find((l) => l.id === session?.id)
+    return session?.review ? adaptive.review(base) : base
+  }
   const save = () => store.update('session', session)
   const history = () => store.get('history', {})
   const remaining = () =>
@@ -92,6 +96,7 @@ exports.activate = (context) => {
       }
     }
   }
+  let lastFeedback
   function refresh() {
     const token = ++revision
     clearTimeout(idle)
@@ -102,6 +107,12 @@ exports.activate = (context) => {
     if (session.complete)
       return draw('Course complete. Use Progress to review your work.')
     if (busy) return draw('Checking your work…')
+    if (
+      lastFeedback?.run === session &&
+      lastFeedback.doc === doc &&
+      lastFeedback.version === doc.version
+    )
+      return draw(lastFeedback.text, lastFeedback.line)
     if (passedVersion === doc.version && passedDoc === doc)
       return draw('Passed! Start Lesson to choose another exercise.')
     if (session.deadline) {
@@ -114,7 +125,8 @@ exports.activate = (context) => {
           lesson().task,
       )
     }
-    if (session.mode === 'Challenge') return draw(lesson().task)
+    if (session.mode === 'Challenge' || session.reduced)
+      return draw(lesson().task)
     const run = session
     if ((run.autoHints || 0) < 2) {
       idle = setTimeout(async () => {
@@ -183,9 +195,15 @@ exports.activate = (context) => {
       ? (Date.now() - previous.started) / 1000
       : 180
     const pace = previous?.failures ? 35 : duration < 90 ? 90 : 60
-    const mode = l.id === 'pair' ? 'Interview' : 'Guided'
+    const mode = l.review
+      ? 'Challenge'
+      : l.id === 'pair'
+        ? 'Interview'
+        : 'Guided'
     session = {
       id: l.id,
+      review: !!l.review,
+      resumeAfter: l.review ? previous?.resumeAfter || previous?.id : undefined,
       uri: vscode.Uri.file(file).toString(),
       mode,
       hints: 0,
@@ -200,7 +218,11 @@ exports.activate = (context) => {
     await openSaved(true)
   }
   async function advance(run) {
-    const l = course.next(run.id, history())
+    const all = history()
+    const due = adaptive.due(all, lessons)
+    const l = due
+      ? adaptive.review(due)
+      : course.next(run.resumeAfter || run.id, all)
     if (!l) {
       const unfinished = lessons.find((item) => !history()[item.id]?.passes)
       if (unfinished) {
@@ -266,7 +288,10 @@ exports.activate = (context) => {
       return ui.showInformationMessage(
         'Open a trusted local practice folder first.',
       )
-    const l = lessons.find((item) => !history()[item.id]?.passes)
+    const due = adaptive.due(history(), lessons)
+    const l = due
+      ? adaptive.review(due)
+      : lessons.find((item) => !history()[item.id]?.passes)
     if (!l)
       return ui.showInformationMessage(
         'All exercises passed. Start Lesson lets you revisit one.',
@@ -292,6 +317,7 @@ exports.activate = (context) => {
     passedDoc = undefined
     session = {
       id: choice.id,
+      reduced: mode === 'Guided' && !!history()[choice.id]?.independent,
       mode,
       uri: doc.uri.toString(),
       hints: 0,
@@ -336,20 +362,27 @@ exports.activate = (context) => {
         'Run',
       )
       if (!ok || !same()) return
+      lastFeedback = undefined
       const late = run.deadline && remaining() === 0
       refresh()
       await record('attempts')
       try {
-        await check(run.id, source)
+        await check(run.id, source, run.review)
       } catch (error) {
         if (!same()) return
-        run.failures = (run.failures || 0) + 1
+        const all = history()
+        const feedback = adaptive.miss(
+          run,
+          all[run.id],
+          lesson(),
+          error.message,
+        )
+        run.reduced = false
+        await store.update('history', all)
+        if (!same()) return
         await save()
         if (!same()) return
-        const clue =
-          run.mode === 'Guided'
-            ? course.feedback(error.message, lesson(), run.failures)
-            : ''
+        const clue = run.mode === 'Guided' ? feedback : ''
         if (clue)
           failure = {
             text:
@@ -360,6 +393,7 @@ exports.activate = (context) => {
               ).slice(0, 160),
             line: instructor.location(error.message, doc),
           }
+        if (failure) lastFeedback = { run, doc, version, ...failure }
         if (clue) log.appendLine('Hint: ' + clue)
         log.appendLine(error.message)
         log.show(true)
@@ -390,14 +424,46 @@ exports.activate = (context) => {
       passedDoc = doc
       passedVersion = version
       refresh()
-      await record('passes')
-      if (session === run && run.mode !== 'Guided' && !run.hints && !late)
-        await record('independent')
+      const all = history()
+      const row = all[run.id]
+      if (!run.review) row.passes++
+      if (run.mode !== 'Guided' && !run.hints && !late) row.independent++
+      adaptive.schedule(all, lessons, run)
+      await store.update('history', all)
       if (session !== run || !active() || doc.getText() !== source) return
       if (run.continuous || run.mode === 'Guided') {
         run.checked = true
         await save()
-        if (session === run) await advance(run)
+        if (run.needsReview && session === run) {
+          const [prompt, correct, wrong, why] = adaptive.question(lesson())
+          if (correct) {
+            const options = [correct, wrong].sort()
+            const answer = await ui.showQuickPick(options, {
+              title: 'Quick prediction · ' + lesson().title,
+              placeHolder: prompt,
+            })
+            if (answer !== undefined && session === run) {
+              const score = history()
+              score[run.id].lastPrediction =
+                answer === correct ? 'correct' : 'retry'
+              await store.update('history', score)
+              ui.showInformationMessage(
+                (answer === correct
+                  ? 'Correct. '
+                  : 'Answer: ' + correct + '. ') +
+                  why +
+                  ' Independent review queued.',
+              )
+            }
+          } else {
+            await ui.showInputBox({
+              title: 'Quick reflection · ' + lesson().title,
+              prompt,
+              placeHolder: 'For your own practice. Your answer is not stored.',
+            })
+          }
+        }
+        if (session === run && !run.paused) await advance(run)
         return
       }
       ui.showInformationMessage(
@@ -422,9 +488,11 @@ exports.activate = (context) => {
     const run = session,
       doc = current(),
       version = doc.version
+    run.reduced = false
     const hints = lesson().hints
     const message = hints[Math.min(run.hints++, hints.length - 1)]
     clearTimeout(timer)
+    lastFeedback = { run, doc, version, text: message }
     draw(message)
     await save()
     await record('hints')
@@ -498,10 +566,33 @@ exports.activate = (context) => {
     )
     if (session)
       log.appendLine('Current: ' + lesson().name + ' · ' + session.mode)
-    for (const l of lessons)
+    const all = history()
+    const pending = lessons.filter((l) => all[l.id]?.reviewDue != null)
+    log.appendLine(
+      'Independent reviews · ' +
+        (pending.map((l) => l.title).join(', ') || 'none queued'),
+    )
+    for (const l of lessons) {
+      const row = all[l.id]
+      if (!row) continue
+      const mistakes = Object.entries(row.mistakes || {})
+        .map(([name, n]) => name + ' × ' + n)
+        .join(', ')
       log.appendLine(
-        l.name + ' ' + JSON.stringify(history()[l.id] || 'No attempts'),
+        l.name +
+          ' — ' +
+          row.attempts +
+          ' attempts · ' +
+          row.hints +
+          ' hints · ' +
+          row.passes +
+          ' passes · ' +
+          row.independent +
+          ' independent' +
+          (mistakes ? ' · ' + mistakes : '') +
+          (row.lastPrediction ? ' · Prediction: ' + row.lastPrediction : ''),
       )
+    }
     log.show(true)
   })
   command('reset', async () => {

@@ -4,13 +4,16 @@ const fs = require('node:fs/promises')
 const os = require('node:os')
 const path = require('node:path')
 const { lessons, check } = require('../engine')
-const { create, next, delay, feedback, starter } = require('../course')
+const { create, next, delay, starter } = require('../course')
 test('progress skips prior passes and stays complete', () => {
   assert.equal(next('hello', { add: { passes: 1 } }).id, 'bill')
   assert.equal(next('pair', {}), undefined)
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length)
   assert.ok(delay({ failures: 2 }) < delay({}))
-  assert.match(feedback('missing return', lessons[1], 1), /path/)
+  assert.match(
+    require('../lessons/adaptive').miss({}, {}, lessons[1], 'missing return'),
+    /path/,
+  )
 })
 test('no overwritten practice files', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tutor-check-'))

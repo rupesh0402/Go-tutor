@@ -1,8 +1,8 @@
 # Go Tutor product planner
 
-**Baseline** · v0.7.0 · Reviewed 29 December 2026
+**Baseline** · v0.8.0 · Reviewed 29 December 2026
 
-**Next milestone** · Adaptive teaching · Planned
+**Next milestone** · Optional automatic validation · Planned
 
 Use this document to choose and track work. The [README](README.md) covers installation, daily use and development. The priority order below is a proposal. No delivery dates are committed.
 
@@ -19,15 +19,15 @@ A beginner opens the editor, learns one idea at a time, writes the code, gets us
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.7.0
+## Available in v0.8.0
 
 | Area | What works | Current limit |
 | --- | --- | --- |
 | Workspace | Desktop launcher, dedicated VS Code profile, Docker browser editor and local VSIX | The launcher targets macOS and Linux. Windows needs a supported setup and verification. |
 | Terminal practice | [Native Go commands](README.md#practice-real-go-commands), per-lesson modules, visible test files and Docker launcher shortcuts | Save first. Terminal practice and graded submission are separate. |
-| Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels and timing adjusted by prior performance | The sidebar uses local rules. Follow-up questions and a long-term skill model remain open. |
+| Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels and timing adjusted by prior performance | Six alternate review tasks. Other topics use a fresh attempt on the same task. |
 | Validation | Local Go parser after a 350 ms pause. Confirmed Run and Check compiles or tests the current buffer. One lesson tests learner-written tests against faulty implementations. | Single-file checks sample behavior. They cannot establish race freedom, complexity or overall design quality. |
-| Progress | Guided passes open fresh exercises. History counts attempts, hints, passes and independent passes. Docker editors share saved work and checkpoints. | Use one editor at a time. No progress export, revision queue or visual dashboard. |
+| Progress | Guided passes open fresh exercises. History counts attempts, hints, passes and independent passes. Docker editors share saved work and checkpoints. | Use one editor at a time. Independent reviews are queued locally. Export and a visual dashboard remain open. |
 | Curriculum | 30 exercises across language basics, errors, testing, CLI arguments, HTTP, concurrency and algorithms | Includes a timed two-sum interview. Full service projects and comprehensive interview tracks remain open. |
 | AI | Optional Ask AI after a hint, with model selection, prompt preview and consent. Routine edits use no model calls. | Requires an available VS Code model provider. No ongoing AI tutoring or automatic code sharing. |
 
@@ -47,11 +47,11 @@ Implementation references include [lessons](lesson.js), [course flow](course.js)
 
 **Acceptance walkthrough** · Start Hello, Go! and type an unquoted import. The sidebar identifies the problem. Correct it and verify that the guidance changes. Pass the exercise, start Functions, save a draft and reload. The same task and draft return. Repeat with the sidebar closed. No model calls occur.
 
-### 2. Adaptive teaching — planned
+### 2. Adaptive teaching — shipped in v0.8.0
 
-- [ ] Classify recurring mistakes by concept. Distinguish a syntax slip from a failed behavior check. Treat inactivity as a reason to offer help, never as proof of confusion.
-- [ ] Explain compiler and runtime errors in plain language. Give a question first, then a clue, then a related example. Accept equivalent correct implementations.
-- [ ] Ask a short prediction or explanation question after a difficult concept. Schedule a fresh, unassisted exercise for weak topics and reduce help after independent passes.
+- [x] Classify recurring mistakes by concept. Distinguish a syntax slip from a failed behavior check. Treat inactivity as a reason to offer help, never as proof of confusion.
+- [x] Explain compiler and runtime errors in plain language. Give a question first, then a clue, then a related example. Accept equivalent correct implementations.
+- [x] Ask a short prediction or explanation question after a difficult concept. Schedule a fresh, unassisted exercise for weak topics and reduce help after independent passes.
 
 **Acceptance** · Repeated slice-aliasing mistakes trigger a targeted explanation and a later independent exercise. An alternative correct solution passes. A learner who succeeds unaided receives less scaffolding. Restarting preserves the revision queue.
 
@@ -116,6 +116,7 @@ These are total targets including existing lessons once mapped. They are plannin
 
 | Version | Evidence | Still unverified |
 | --- | --- | --- |
+| v0.8.0 | 65 automated tests passed. Tested escalating slice hints, follow-up prediction and an independent reversed-copy review in the browser. | Long-term retention and additional alternate tasks |
 | v0.7.0 | 55 automated tests passed. Verified restricted container settings, password retrieval, browser login and course startup. Added [contributor onboarding](CONTRIBUTING.md) and [security guidance](SECURITY.md). | GitHub owner settings and hosted CI require separate verification. |
 | v0.6.0 | 53 automated tests passed. Desktop host opened and closed the view. Browser walkthrough covered line feedback, controls, advancement, reload and theme rendering. | Full-course walkthrough with a learner and screen reader testing |
 | v0.5.0 | Real Go run, build, test, vet and argument forwarding checked. Existing generated folders received missing files. | Windows and automatic grading from terminal commands |

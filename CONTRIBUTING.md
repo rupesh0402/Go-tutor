@@ -29,7 +29,7 @@ In another private terminal run `docker exec tutor-dev-editor sed -n 's/^passwor
 | --- | --- |
 | Add or edit an exercise | [lessons/](lessons/), ordered by [lesson.js](lesson.js) |
 | Check code or parse Go | [engine.js](engine.js), [inspect.go](inspect.go) |
-| Progression, hints and session storage | [course.js](course.js), [checkpoint.js](checkpoint.js) |
+| Progression, hints and session storage | [adaptive decisions](lessons/adaptive.js), [course.js](course.js), [checkpoint.js](checkpoint.js) |
 | Sidebar and VS Code commands | [instructor.js](instructor.js), [extension.js](extension.js), [package.json](package.json) |
 | Packaging | [build.sh](build.sh), [Dockerfile](Dockerfile), [.dockerignore](.dockerignore) |
 | Launcher and runtime | [go-tutor](go-tutor), [compose.yaml](compose.yaml), [start.sh](start.sh) |

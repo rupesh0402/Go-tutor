@@ -168,7 +168,7 @@ async function formattedTest(l) {
     process.env.GO_TUTOR_BROWSER === '1' ? '/usr/local/go/bin/gofmt' : 'gofmt'
   return go([], os.tmpdir(), testSource(l), 10000, tool)
 }
-async function check(id, src) {
+async function check(id, src, review = false) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'go-drill-'))
   try {
     if (id === 'table') return await checkTests(dir, src)
@@ -187,7 +187,8 @@ async function check(id, src) {
         )
       return
     }
-    const lesson = lessons.find((l) => l.id === id)
+    const base = lessons.find((l) => l.id === id)
+    const lesson = review ? require('./lessons/adaptive').review(base) : base
     if (!lesson?.test) throw Error('Unknown lesson')
     const suite = testSource(lesson)
     await fs.writeFile(path.join(dir, 'coach_test.go'), suite)

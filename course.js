@@ -7,7 +7,7 @@ function next(id, history) {
   return lessons.slice(i + 1).find((l) => !history[l.id]?.passes)
 }
 function plan(l) {
-  if (l.id === 'pair') return l.task
+  if (l.id === 'pair' || l.review) return l.task
   return [
     l.concept,
     'Example — ' + l.example,
@@ -34,7 +34,9 @@ function starter(l) {
   ].join('\n')
 }
 async function create(root, l) {
-  const dir = await fs.mkdtemp(path.join(root, 'go-' + l.id + '-'))
+  const dir = await fs.mkdtemp(
+    path.join(root, 'go-' + (l.review ? 'review-' : '') + l.id + '-'),
+  )
   const file = path.join(dir, l.id === 'table' ? 'age_test.go' : 'main.go')
   await fs.writeFile(file, starter(l), { flag: 'wx' })
   await prepare(dir, l)
@@ -83,32 +85,4 @@ function delay(run) {
     1000
   )
 }
-function feedback(message, l, failures) {
-  const rules = [
-    [/spawn .*ENOENT/, 'Go could not start. Check the compiler installation.'],
-    [
-      /declared and not used|imported and not used/,
-      'Use the unused name or remove its declaration.',
-    ],
-    [/undefined:/, 'Check spelling, capitalization and imports.'],
-    [/missing return/, 'Every path through this function needs a result.'],
-    [
-      /cannot use|mismatched types/,
-      'Compare the expected type with the value you supplied.',
-    ],
-    [
-      /index out of range/,
-      'Check the length before indexing. The last index is len(s)-1.',
-    ],
-    [/nil pointer/, 'Which pointer might be nil before you dereference it?'],
-    [
-      /timed out|deadlock|Time limit/,
-      'Look for a blocked send, receive, wait or loop that never exits.',
-    ],
-  ]
-  return (
-    rules.find(([re]) => re.test(message))?.[1] ||
-    l.hints[Math.min(failures - 1, 1)]
-  )
-}
-module.exports = { upgrade, next, plan, starter, create, delay, feedback }
+module.exports = { upgrade, next, plan, starter, create, delay }
