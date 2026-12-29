@@ -7,6 +7,38 @@ function selected(session, uri) {
   return Boolean(session && !session.paused && session.uri === uri)
 }
 
+// Keep login tokens and editor integration settings out of managed Go checks.
+function runnerEnv(env) {
+  const allowed = [
+    'HOME',
+    'USER',
+    'PATH',
+    'TMPDIR',
+    'TEMP',
+    'TMP',
+    'SYSTEMROOT',
+    'SystemRoot',
+    'USERPROFILE',
+    'LOCALAPPDATA',
+    'APPDATA',
+    'GOROOT',
+    'GOCACHE',
+    'LANG',
+    'LC_ALL',
+  ]
+  return {
+    ...Object.fromEntries(
+      allowed.filter((k) => env[k]).map((k) => [k, env[k]]),
+    ),
+    GOENV: 'off',
+    GOWORK: 'off',
+    GOFLAGS: '',
+    GOTOOLCHAIN: 'local',
+    GOPROXY: 'off',
+    GO111MODULE: 'off',
+  }
+}
+
 function go(
   args,
   cwd,
@@ -24,14 +56,7 @@ function go(
         cwd,
         timeout,
         maxBuffer: 65536,
-        env: {
-          ...process.env,
-          GOWORK: 'off',
-          GOFLAGS: '',
-          GOTOOLCHAIN: 'local',
-          GOPROXY: 'off',
-          GO111MODULE: 'off',
-        },
+        env: runnerEnv(process.env),
       },
       (error, stdout, stderr) => {
         if (error)
@@ -50,7 +75,7 @@ function go(
   })
 }
 
-module.exports = { selected }
+module.exports = { selected, runnerEnv }
 
 const lessons = require('./lesson')
 async function inspect(src) {

@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const engine = require('./engine')
+const engine = require('../engine')
 test('only the selected file receives coaching, including after restore', () => {
   const session = JSON.parse(JSON.stringify({ uri: 'file:///a/main.go' }))
   assert.equal(engine.selected(session, session.uri), true)

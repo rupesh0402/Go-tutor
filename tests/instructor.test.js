@@ -1,6 +1,6 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { model, location } = require('./instructor')
+const { model, location } = require('../instructor')
 const guided = { id: 'mean', mode: 'Guided' }
 test('guided state includes progress, examples and the correct terminal command', () => {
   const m = model(

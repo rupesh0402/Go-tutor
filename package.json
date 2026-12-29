@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -97,5 +97,17 @@
         }
       ]
     }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rupesh0402/Go-tutor.git"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:host": "sh test-host.sh",
+    "build:vsix": "sh build.sh",
+    "dev": "code --extensionDevelopmentPath=. --new-window",
+    "check": "sh check.sh"
   }
 }

@@ -1,6 +1,6 @@
 # Go Tutor product planner
 
-**Baseline** · v0.6.0 · Reviewed 29 December 2026
+**Baseline** · v0.7.0 · Reviewed 29 December 2026
 
 **Next milestone** · Adaptive teaching · Planned
 
@@ -19,7 +19,7 @@ A beginner opens the editor, learns one idea at a time, writes the code, gets us
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.6.0
+## Available in v0.7.0
 
 | Area | What works | Current limit |
 | --- | --- | --- |
@@ -116,6 +116,7 @@ These are total targets including existing lessons once mapped. They are plannin
 
 | Version | Evidence | Still unverified |
 | --- | --- | --- |
+| v0.7.0 | 55 automated tests passed. Verified restricted container settings, password retrieval, browser login and course startup. Added [contributor onboarding](CONTRIBUTING.md) and [security guidance](SECURITY.md). | GitHub owner settings and hosted CI require separate verification. |
 | v0.6.0 | 53 automated tests passed. Desktop host opened and closed the view. Browser walkthrough covered line feedback, controls, advancement, reload and theme rendering. | Full-course walkthrough with a learner and screen reader testing |
 | v0.5.0 | Real Go run, build, test, vet and argument forwarding checked. Existing generated folders received missing files. | Windows and automatic grading from terminal commands |
 | [v0.4.0](https://github.com/rupesh0402/Go-tutor/commit/49a74ef) | 46 automated tests passed. Desktop attachment, coach activation and checkpoint persistence were checked on macOS with Docker. | Long-session learner outcomes, Windows support and mastery across the proposed curriculum |

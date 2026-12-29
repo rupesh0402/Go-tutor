@@ -461,19 +461,25 @@ exports.activate = (context) => {
       '\n' +
       snippet
     const model = pick.model
-    const count = await model.countTokens(prompt)
     const consent = await ui.showWarningMessage(
       'Send to ' +
         model.vendor +
         ' · ' +
         model.name +
-        ' (~' +
-        count +
-        ' input tokens)? Provider usage may apply.',
+        ' (' +
+        prompt.length +
+        ' characters)? Provider usage may apply.',
       { modal: true, detail: prompt },
       'Send',
     )
-    if (!consent || session !== run || doc.version !== version) return
+    if (
+      !consent ||
+      session !== run ||
+      !active() ||
+      current() !== doc ||
+      doc.version !== version
+    )
+      return
     const response = await model.sendRequest([
       vscode.LanguageModelChatMessage.User(prompt),
     ])

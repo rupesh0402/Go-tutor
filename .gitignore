@@ -1,3 +1,14 @@
 *.vsix
 .DS_Store
 node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.log
+.vscode/
+.go-tutor/
+coverage.*
+go-tutor.json

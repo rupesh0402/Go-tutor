@@ -1,6 +1,6 @@
 # Go Tutor
 
-[Product planner](PLANNER.md) · Current functionality, priorities, acceptance checks and curriculum targets
+[Product planner](PLANNER.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 Go Drill Coach is a VS Code extension for learning Go while writing it. The learner types every line. The coach reads the current exercise, gives one short instruction in the editor, and updates it as the learner works. No chat prompt is needed between steps.
 
@@ -29,6 +29,7 @@ For a shortcut anywhere, put a symlink to the script in a directory on your PATH
 The first launch installs Microsoft Dev Containers into a dedicated VS Code instance under `~/.go-tutor`, downloads VS Code Server, and opens `/home/coder/practice` inside Docker. Review any first-use trust prompt. The first launch needs internet access. Subsequent launches reuse the container and editor data. No host Go installation is required.
 
 - `go-tutor start` opens the practice workspace. Use **F1 → Go Drill Coach: Continue Course** to reopen a closed lesson.
+- `go-tutor password` displays the current browser password. Use a private terminal.
 - `go-tutor status` reports the Docker container state.
 - `go-tutor stop` stops both interfaces. Save files and close the tutor window first.
 - `go-tutor update` rebuilds from the local checkout or remote source. Update your checkout first if using a clone. Keep personal files in the practice folder. Container rebuilds retain practice and state volumes, but other container files can be lost.
@@ -95,13 +96,13 @@ Install and start Docker Desktop with Docker Compose v5. Run this command in a t
 docker compose -f https://github.com/rupesh0402/Go-tutor.git up --build
 ```
 
-1. Wait for the first build. Open [the local editor](http://127.0.0.1:8787) and enter the temporary password printed in the terminal. Keep the terminal open and keep its logs private.
+1. Wait for the first build. Open [the local editor](http://127.0.0.1:8787) and open a second private terminal. Run `docker exec go-tutor-tutor-1 sed -n 's/^password: //p' /home/coder/.config/go-tutor/config.yaml` and enter the displayed password. Never share this output.
 2. If the editor shows **Restricted Mode**, click **Manage → Trust** for the new, empty practice folder. Only trust folders whose contents you know. On a fresh workspace the coach opens an empty `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
 3. Click the book in the status bar to run the current buffer. Review the confirmation before running. Read failures in **Output → Go Drill Coach**.
 4. After a guided pass, the coach saves the file and opens a fresh exercise. Keep typing below the comments. Save unfinished attempts before closing the window. On return, the browser reopens the active lesson. Use **F1 → Go Drill Coach: Continue Course** if needed.
 5. Stop with Ctrl+C. Repeat the command to restart. Docker volumes retain your files and progress. The password changes at each startup.
 
-If the editor is already running in the background, retrieve its current temporary password locally with `docker logs go-tutor-tutor-1`. Avoid sharing this output. If the first prompt is missing, open `main.go`, press F1 and select **Go Drill Coach: Start Lesson → 01 · Hello, Go! → Guided**.
+If you have the launcher installed, use `go-tutor password` instead. For upgrades from earlier versions see [the migration guidance](SECURITY.md#updating-older-installations). If the first prompt is missing, open `main.go`, press F1 and select **Go Drill Coach: Start Lesson → 01 · Hello, Go! → Guided**.
 
 If your Compose version cannot load a remote repository, download and extract the [source archive](https://github.com/rupesh0402/Go-tutor/archive/refs/heads/main.zip), open a terminal in that folder, and run `docker compose up --build`. Use the same command from an existing clone.
 
@@ -138,7 +139,7 @@ The table-driven testing exercise runs your test against a correct implementatio
 - **Challenge** shows the target without coaching. **Interview** starts a 20-minute two-sum exercise. Stopping guidance does not pause the timer. Late submissions receive feedback.
 - **Run and Check** copies one buffer to a temporary folder and runs Go with standard-library exercises. The greeting checks exact output. Most other lessons run Go tests. Passing does not prove complexity or full correctness.
 - **Stop or Resume**, **Progress**, and **Reset Progress** manage workspace state. Progress counts attempts, hints, passes, and unassisted challenge or on-time interview passes.
-- **Ask AI** is optional after a hint. It needs a compatible VS Code model provider, which the container does not bundle. Select text to limit context. Review the prompt, provider, and estimated input tokens before sending. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
+- **Ask AI** is optional after a hint. It needs a compatible VS Code model provider, which the container does not bundle. Select text to limit context. Review the prompt, provider, and character count before sending. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
 
 ## Teaching guide
 
@@ -174,10 +175,12 @@ The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, with
 
 ## Developer guide
 
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) for an isolated workspace, example lesson and review checklist.
+
 - `extension.js` manages editor commands, decorations, local session state, and optional model requests.
 - `instructor.js` renders the sidebar and filters guidance by mode.
 - `course.js` creates exercise files, selects the next lesson and adjusts hint timing.
-- `lesson.js` defines exercises. `engine.js` manages prompts and checks. `inspect.go` reads syntax with the Go parser.
+- `lesson.js` orders the topic modules in [lessons/](lessons/). `engine.js` manages prompts and checks. `inspect.go` reads syntax with the Go parser.
 - `Dockerfile`, `start.sh`, and `compose.yaml` package the browser workspace. The base image digests are pinned. Review and refresh them periodically.
 - `build.sh` builds a desktop VSIX. The JavaScript tests use Node's built-in test runner.
 
@@ -185,7 +188,7 @@ Run from the project directory with Go and Node.js installed.
 
 ```sh
 node --check extension.js
-node --test *.test.js
+node --test tests/*.test.js
 sh test-host.sh
 docker compose up --build
 ```
