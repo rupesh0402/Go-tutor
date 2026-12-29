@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -18,6 +18,14 @@
   },
   "contributes": {
     "commands": [
+      {
+        "command": "goDrill.startProject",
+        "title": "Go Drill Coach: Start Project"
+      },
+      {
+        "command": "goDrill.gradeProject",
+        "title": "Go Drill Coach: Grade Project"
+      },
       {
         "command": "goDrill.debugging",
         "title": "Go Drill Coach: Start Debugging"

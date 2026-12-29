@@ -2,9 +2,9 @@
 
 Read [DECISIONS.md](DECISIONS.md) first. Prepend decisions before handoff. Record start, action, evidence and stop condition.
 
-**Baseline** · v0.10.0 · Reviewed 30 December 2026
+**Baseline** · v0.11.0 · Reviewed 30 December 2026
 
-**Next milestone** · Independent projects and interview practice · Planned
+**Next milestone** · Timed interview practice and debriefs · Planned
 
 Use this document to choose and track work. The [README](README.md) covers installation, daily use and development. The priority order below is a proposal. No delivery dates are committed.
 
@@ -21,7 +21,7 @@ A beginner opens the editor, learns one idea at a time, writes the code, gets us
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.10.0
+## Available in v0.11.0
 
 | Area | What works | Current limit |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Implementation references include [lessons](lesson.js), [course flow](course.js)
 ### 4. Curriculum and independent projects — in progress
 
 - [x] Order seven tracks by prerequisite in [lesson.js](lesson.js). Follow shared state, cancellation and services with four log-based repairs in [debugging.js](lessons/debugging.js).
-- [ ] Add multi-file projects with requirements, runnable tests, failure cases and an idiomatic Go review rubric.
+- [x] Build [Word Frequency](projects/wordfreq/PROJECT.md) with two Go sources, runnable tests, failure cases, fresh attempts and a review rubric.
 - [ ] Add unseen timed problems and interview debriefs covering correctness, edge cases, complexity and design trade-offs.
 
 **Acceptance** · Each new exercise has a learning objective, progressive hints, a valid alternative solution and a failing case. The first multi-file project can be completed without hints, restarted and graded from a clean workspace.

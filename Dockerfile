@@ -6,6 +6,7 @@ USER root
 RUN ln -s /usr/local/go/bin/go /usr/local/bin/go && ln -s /usr/local/go/bin/gofmt /usr/local/bin/gofmt
 RUN mkdir -p /home/coder/practice /home/coder/state && mkdir -p /opt/coach && chown coder:coder /opt/coach /home/coder/practice /home/coder/state
 COPY --chown=coder:coder package.json extension.js instructor.js instructor.svg checkpoint.js course.js lesson.js engine.js inspect.go LICENSE README.md /opt/coach/localcoach.go-drill-coach/
+COPY projects/ /opt/coach/localcoach.go-drill-coach/projects/
 COPY lessons/*.js /opt/coach/localcoach.go-drill-coach/lessons/
 COPY start.sh /opt/start.sh
 USER coder

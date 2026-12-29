@@ -140,6 +140,14 @@ Use **F1 → Go Drill Coach: Start Refresher** to start with the invoice calcula
 
 The table-driven testing exercise runs your test against a correct implementation and three implementations with boundary mistakes. Other drills check sample behavior. They cannot prove race freedom, code quality, or asymptotic complexity. Production projects and advanced interviews need further independent practice.
 
+## Independent project · Word Frequency
+
+Choose **F1 → Go Drill Coach: Start Project** in a trusted local practice workspace. Read [PROJECT.md](projects/wordfreq/PROJECT.md). Implement the counter in `words.go` and the sorted CLI report in `main.go`. Use **Terminal** to run `go test -v`. Save both files before choosing **Grade Project**.
+
+The grader asks before executing code. It uses only the two saved sources, an independent module and the original tests. It checks Unicode input, ordering, wrapped I/O errors and the compiled command. After three failed grades in the same attempt, the sidebar shows both worked files. Use the review checklist to assess design and complexity.
+
+**New Attempt** creates a separate folder. Reopen any file in an earlier `wordfreq-*` folder to resume it. **Continue course** returns to the regular lesson checkpoint. Projects are independent of course progress and automatic checks.
+
 ## Adaptive teaching
 
 Run and Check uses submitted compiler, runtime and test results. Typing pauses can trigger hints. They never count as errors.
@@ -189,7 +197,7 @@ Keep the editor responsible for display and the lesson engine responsible for de
 
 ## Roadmap
 
-The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, including independent multi-file projects. Use its acceptance walkthroughs when contributing.
+The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, including timed interview practice. Use its acceptance walkthroughs when contributing.
 
 ## Gemini for developers
 

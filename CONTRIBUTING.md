@@ -30,6 +30,7 @@ In another private terminal run `docker exec tutor-dev-editor sed -n 's/^passwor
 
 | Change | Files |
 | --- | --- |
+| Edit the independent project | [Project commands](projects/commands.js), [grader](projects/project.js), [templates](projects/wordfreq/) and [tests](tests/project.test.js) |
 | Add or edit an exercise | [lessons/](lessons/), ordered by [lesson.js](lesson.js) |
 | Check code or parse Go | [engine.js](engine.js), [inspect.go](inspect.go) |
 | Progression, hints and session storage | [adaptive decisions](lessons/adaptive.js), [course.js](course.js), [checkpoint.js](checkpoint.js) |

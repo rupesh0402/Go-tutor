@@ -105,7 +105,7 @@ function go(
   })
 }
 
-module.exports = { selected, runnerEnv }
+module.exports = { selected, runnerEnv, go }
 
 const lessons = require('./lesson')
 async function inspect(src) {

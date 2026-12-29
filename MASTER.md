@@ -47,6 +47,21 @@ Start a new chat in this directory. Read [AGENTS.md](AGENTS.md), then [DECISIONS
 | [lessons/coaching.js](lessons/coaching.js) | Select worked answers, interpret errors and debounce or cancel eligible auto checks. |
 | [lessons/answers.js](lessons/answers.js) | Store reference Go programs for regular lessons and alternate reviews. Debugging keeps repairs beside starters. |
 
+### Independent projects
+
+Follow `startProject → create → readSources → grade`. A new attempt gets a separate folder. The active file selects the project. Manual grades snapshot two saved sources and compare them again before displaying results. The course checkpoint stays independent.
+
+| File | Responsibility |
+| --- | --- |
+| [projects/commands.js](projects/commands.js) | Register launch and grading, render project controls, collect consent, handle cancellation and track failed submissions. |
+| [projects/project.js](projects/project.js) | Create attempt folders, validate source files and run tests and the executable in a fresh Go module. |
+| [projects/solution.js](projects/solution.js) | Supply the two reference files for feedback and regression checks. |
+| [projects/wordfreq/PROJECT.md](projects/wordfreq/PROJECT.md) | Define the CLI contract, practice commands and review rubric. |
+| [projects/wordfreq/main.go](projects/wordfreq/main.go) | Provide the CLI entry point and incomplete report function. |
+| [projects/wordfreq/words.go](projects/wordfreq/words.go) | Provide the counting function signature and stub. |
+| [projects/wordfreq/words_test.go](projects/wordfreq/words_test.go) | Show learners basic counting, ordering, punctuation and empty-input tests. |
+| [projects/wordfreq/grader_test.go](projects/wordfreq/grader_test.go) | Exercise Unicode, repeatability and error chains during grading. |
+
 ### Development and packaging
 
 | File | Responsibility |
@@ -76,6 +91,7 @@ Start a new chat in this directory. Read [AGENTS.md](AGENTS.md), then [DECISIONS
 | [tests/gemini.test.js](tests/gemini.test.js) | Mock API calls and verify request shape, credential handling and error messages. |
 | [tests/instructor.test.js](tests/instructor.test.js) | Verify sidebar states, locations, commands and answer visibility. |
 | [tests/lesson.test.js](tests/lesson.test.js) | Check step-by-step parser guidance for Hello, Go. |
+| [tests/project.test.js](tests/project.test.js) | Check restarts, isolated grading, source validation, error handling and CLI builds. |
 | [tests/refresher.test.js](tests/refresher.test.js) | Grade every reference answer, including incident repairs. Check feedback and automatic execution limits. |
 | [tests/security.test.js](tests/security.test.js) | Test environment filtering and catalog invariants. |
 | [tests/terminal.test.js](tests/terminal.test.js) | Exercise actual Go commands, generated modules and upgrade behavior. |

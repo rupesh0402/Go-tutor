@@ -139,6 +139,7 @@ exports.activate = (context) => {
           ? lastFeedback.text
           : undefined,
         autoState,
+        projects.model(),
       ),
     )
     status.hide()
@@ -379,6 +380,16 @@ exports.activate = (context) => {
   command('refresher', () => startTrack())
   command('debugging', () => startTrack('debugging'))
   command('terminal', async () => {
+    const cwdProject = projects.currentDir()
+    if (cwdProject)
+      return ui
+        .createTerminal({
+          name: 'Go Tutor · Word Frequency',
+          cwd: cwdProject,
+          message: 'Save the project. Run go test -v or go run .',
+        })
+        .show()
+
     if (!active() || !ws.isTrusted)
       return ui.showInformationMessage(
         'Open your active lesson in a trusted workspace first.',
@@ -470,7 +481,15 @@ exports.activate = (context) => {
     refresh()
     ui.showInformationMessage('Lesson stopped.')
   })
+  const projects = require('./projects/commands').register(
+    vscode,
+    context,
+    command,
+    log,
+    refresh,
+  )
   command('check', async () => {
+    if (projects.currentDir()) return projects.grade()
     if (busy) return
     pending.cancel()
     await submit()

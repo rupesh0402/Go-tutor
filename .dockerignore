@@ -12,3 +12,6 @@
 !instructor.svg
 !LICENSE
 !lessons/*.js
+!projects/*.js
+!projects/wordfreq/*.go
+!projects/wordfreq/PROJECT.md

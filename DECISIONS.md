@@ -2,6 +2,15 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## 2026-12-30 · Build Word Frequency
+
+- **Publish** — Pushed v0.10.0 to main. Verified GitHub commit `5bc6f0a`.
+- **Start** — Run **Go Drill Coach: Start Project**. Read [PROJECT.md](projects/wordfreq/PROJECT.md).
+- **Separate** — Preserve lesson checkpoints. Create one folder per attempt. Grade saved sources against original tests in a fresh module.
+- **Verify** — Passed 146 tests and VS Code host checks. Confirmed Docker launch, third-failure reveal, CLI pass and restart. Mapped 72 files.
+- **Stop** — Keep v0.11.0 local. Leave installation and publication pending.
+- **Next** — Open [planner §4](PLANNER.md#4-curriculum-and-independent-projects--in-progress). Add unseen timed problems and debriefs. Verify timing, scoring and recovery.
+
 ## 2026-12-30 · Add debugging and map the repository
 
 - **Start** — Read [MASTER.md](MASTER.md). Run `git status -sb`. Preserve local changes.

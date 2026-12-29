@@ -10,9 +10,20 @@ function location(message, doc) {
   if (line >= 1 && line <= doc.lineCount) return line
 }
 
-function model(session, history, active, text, line, busy, previous, auto) {
+function model(
+  session,
+  history,
+  active,
+  text,
+  line,
+  busy,
+  previous,
+  auto,
+  project,
+) {
   const count = lessons.filter((l) => history[l.id]?.passes).length
   const common = { count, total: lessons.length }
+  if (project) return { ...common, ...project }
   if (session?.complete)
     return {
       ...common,
@@ -116,7 +127,7 @@ function markup() {
  <section id="commands"><h2>In your terminal</h2><small>Save your file first</small><code id="command"></code><p id="why"></p></section>
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
- const names={check:'Run and Check',terminal:'Terminal',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={gradeProject:'Grade Project',startProject:'New Attempt',check:'Run and Check',terminal:'Terminal',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let previous=''
  window.addEventListener('message',({data:m})=>{
   for(const id of ['title','task','step','mode','concept','example','command','why','hint','previous','solution']){
