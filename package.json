@@ -1,0 +1,47 @@
+{
+  "name": "go-drill-coach",
+  "displayName": "Go Drill Coach",
+  "version": "0.2.1",
+  "publisher": "localcoach",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onLanguage:go",
+    "workspaceContains:main.go"
+  ],
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "goDrill.start",
+        "title": "Go Drill Coach: Start Lesson"
+      },
+      {
+        "command": "goDrill.toggle",
+        "title": "Go Drill Coach: Stop or Resume"
+      },
+      {
+        "command": "goDrill.check",
+        "title": "Go Drill Coach: Run and Check"
+      },
+      {
+        "command": "goDrill.help",
+        "title": "Go Drill Coach: Hint"
+      },
+      {
+        "command": "goDrill.progress",
+        "title": "Go Drill Coach: Progress"
+      },
+      {
+        "command": "goDrill.reset",
+        "title": "Go Drill Coach: Reset Progress"
+      }
+    ]
+  }
+}

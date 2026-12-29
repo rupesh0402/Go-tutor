@@ -1,1 +1,114 @@
-# Go-tutor
+# Go Tutor
+
+Go Drill Coach is a VS Code extension for learning Go while writing it. The learner types every line. The coach reads the current exercise, gives one short instruction in the editor, and updates it as the learner works. No chat prompt is needed between steps.
+
+**The goal is independence.** A beginner should eventually be able to design, debug, test, and explain a Go service with the coach switched off. Go is the first language. Support for other languages is an open decision.
+
+## What success looks like
+
+| Skill | Evidence of mastery |
+| --- | --- |
+| Build a backend | Independently build a CLI and HTTP service with wrapped errors, small interfaces, and table-driven tests. Demonstrate success and failure cases. |
+| Debug unfamiliar code | Start from compiler output, a panic, a race report, or a goroutine dump. Explain the likely cause, identify missing evidence, and verify the fix. Include nil interfaces, slice aliasing, races, and goroutine leaks. |
+| Interview in Go | Solve unseen medium and hard data structure and algorithm problems under a timer. Test edge cases and explain complexity. Design a concurrent service and defend cancellation, capacity, and failure handling. |
+
+A guided exercise records practice. An unseen exercise completed without hints demonstrates independent skill.
+
+## Start in a browser
+
+Install and start Docker Desktop with Docker Compose v5. Run this command in a terminal. Docker downloads the public project, builds the editor with Go and the coach, and starts it locally.
+
+```sh
+docker compose -f https://github.com/rupesh0402/Go-tutor.git up --build
+```
+
+1. Wait for the first build. Open [the local editor](http://127.0.0.1:8787) and enter the temporary password printed in the terminal. Keep the terminal open and keep its logs private.
+2. Trust the practice folder if prompted. On a fresh workspace the coach opens an empty `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
+3. Click the book in the status bar to run the current buffer. Review the confirmation before running. Read failures in **Output → Go Drill Coach**.
+4. For your next exercise, create a new file such as `add.go`. Press F1 and choose **Go Drill Coach: Start Lesson**. Pick **02 · Functions** and **Guided**. The coach only checks the selected file.
+5. Stop with Ctrl+C. Repeat the command to restart. Docker volumes retain your files and progress. The password changes at each startup.
+
+If your Compose version cannot load a remote repository, download and extract the [source archive](https://github.com/rupesh0402/Go-tutor/archive/refs/heads/main.zip), open a terminal in that folder, and run `docker compose up --build`. Use the same command from an existing clone.
+
+The editor listens on the local machine at port 8787. This is a single-user learning environment. Do not expose it publicly, share the password, or run untrusted code. Practice programs run with the editor user's permissions, including access to practice files. No host project folder or Docker socket is mounted. Deleting the volumes deletes saved work.
+
+## Use an existing desktop VS Code installation
+
+With Go 1.22+, VS Code 1.85+, Node.js 22+, a POSIX shell and zip installed, run the following from the project directory.
+
+```sh
+sh build.sh && code --install-extension ./go-coach.vsix
+```
+
+Reload the window, open a local Go file in a trusted folder, and use **Go Drill Coach: Start Lesson**. The desktop extension never auto-selects a file. Desktop runs use your local account permissions.
+
+## Available today
+
+- **Guided** updates prompts after a 350 ms pause. The Go parser reads the current buffer without running it. **Hint** gives two levels of local help.
+- **Challenge** shows the target without coaching. **Interview** starts a 20-minute two-sum exercise. Stopping guidance does not pause the timer. Late submissions receive feedback.
+- **Run and Check** copies one buffer to a temporary folder and runs Go with standard-library exercises. The greeting checks exact output. Functions, word counting, the HTTP handler, and two sum use sample tests. Passing does not prove complexity or full correctness.
+- **Stop or Resume**, **Progress**, and **Reset Progress** manage workspace state. Progress counts attempts, hints, passes, and unassisted challenge or on-time interview passes.
+- **Ask AI** is optional after a hint. It needs a compatible VS Code model provider, which the container does not bundle. Select text to limit context. Review the prompt, provider, and estimated input tokens before sending. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
+
+## Teaching guide
+
+- Give one actionable step at a time. Explain its purpose in plain language. Keep explanations under 120 words unless debugging.
+- Wait for an attempt. Allow incomplete syntax while the learner types. When a mistake is recognizable, point to the smallest useful correction.
+- In guided mode, demonstrate unfamiliar syntax. In practice mode, start with a question, then offer a clue, then a small example if needed.
+- Accept equivalent solutions that meet the lesson objective. Distinguish syntax, compilation, execution, and passing tests when describing progress.
+- Use standard Go behavior for the selected toolchain. For an uncertain API, say “UNVERIFIED — check `go doc <pkg>`”.
+- Resume at the last unfinished step. Skip mastered topics unless the learner requests revision. In interview mode, save feedback for the end.
+
+### Example of a planned practice interaction
+
+| Learner action | Coach response |
+| --- | --- |
+| Opens a printing exercise | Which package provides Println? |
+| Types `import fmt` | The import path needs double quotes. Can you add them? |
+| Corrects the import | Good. Where does a Go executable start? |
+| Writes a valid program | Run it. Does the output match the target exactly? |
+
+## How we will build it
+
+Keep the editor responsible for display and the lesson engine responsible for deciding the next step. Keep Go-specific checks separate so lessons can grow without adding editor conditions for every exercise.
+
+1. **Observe locally.** Read the selected exercise after typing pauses. Ignore stale results when a newer edit arrives.
+2. **Validate locally.** Use Go's `go/parser` and `go/ast` for structure and compiler diagnostics for type errors. Run learner code or tests only after an explicit action in a trusted workspace.
+3. **Choose one hint.** Combine the lesson objective, current evidence, and previous attempts. Keep routine feedback deterministic and free of model calls.
+4. **Remember progress.** Store lesson IDs, attempts, hint usage, and independent passes locally. Let learners reset or export progress.
+5. **Offer optional AI help.** Ask before sharing code. Send the smallest relevant snippet and diagnostic, show usage, and keep core lessons available offline.
+
+## Build order
+
+| Step | Deliverable | Done when |
+| --- | --- | --- |
+| 1 · Baseline | First guided drill and repeatable tests | A learner reaches the expected output and automated checks cover progression and corrections. |
+| 2 · Installation | Local VSIX package and explicit lesson selection | After restart, the learner can start and stop a lesson without prompts appearing in unrelated files. |
+| 3 · Validation | Go-aware checks and a user-triggered run | Comments and grouped imports work. Invalid programs and incorrect output cannot pass. |
+| 4 · Curriculum | Reusable lessons and local progress | A learner can finish a second drill, restart, and resume without repeating completed work. |
+| 5 · Coaching | Graduated hints and optional model assistance | A stuck learner can request help. Routine edits trigger zero model calls. |
+| 6 · Independence | Project, challenge, and timed interview modes | The learner can attempt the mastery checks above with hints disabled and review results afterward. |
+
+The curriculum moves from functions and control flow through slices, maps, errors, interfaces, and tests. Then come CLI and HTTP projects, concurrent workers, cancellation, and debugging. Add algorithm drills as each relevant data structure appears. Voice and dashboards can wait until the teaching loop works reliably.
+
+## Developer guide
+
+- `extension.js` manages editor commands, decorations, local session state, and optional model requests.
+- `lesson.js` defines exercises. `engine.js` manages prompts and checks. `inspect.go` reads syntax with the Go parser.
+- `Dockerfile`, `start.sh`, and `compose.yaml` package the browser workspace. The base image digests are pinned. Review and refresh them periodically.
+- `build.sh` builds a desktop VSIX. The JavaScript tests use Node's built-in test runner.
+
+Run from the project directory with Go and Node.js installed.
+
+```sh
+node --check extension.js
+node --test *.test.js
+sh test-host.sh
+docker compose up --build
+```
+
+The host test opens an isolated VS Code profile and checks activation, commands, and an unselected document. Verify inline rendering and persistence with the browser walkthrough as well. For each new lesson, test an alternative valid solution, invalid input, and incorrect output.
+
+## Next contributions
+
+The first six milestones have a working starting point. Add more negative test cases, coverage for saved sessions, and graduated feedback for later exercises. Larger goals include concurrency debugging, complete CLI and service projects, progress export, and interview review. Additional language support is undecided.

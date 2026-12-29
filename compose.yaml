@@ -1,0 +1,12 @@
+name: go-tutor
+services:
+  tutor:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8080"
+    volumes:
+      - practice:/home/coder/practice
+      - state:/home/coder/state
+volumes:
+  practice:
+  state:

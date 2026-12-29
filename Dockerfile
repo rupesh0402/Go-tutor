@@ -1,0 +1,13 @@
+FROM golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437 AS tools
+FROM codercom/code-server@sha256:b38b1610d4571f3d63ef45ee6382ec5737fc333224f3e2e5a10e53bcead028ea
+COPY --from=tools /usr/local/go /usr/local/go
+ENV PATH="/usr/local/go/bin:${PATH}"
+USER root
+RUN mkdir -p /home/coder/practice /home/coder/state && mkdir -p /opt/coach && chown coder:coder /opt/coach /home/coder/practice /home/coder/state
+COPY --chown=coder:coder package.json extension.js lesson.js engine.js inspect.go README.md /opt/coach/localcoach.go-drill-coach/
+COPY start.sh /opt/start.sh
+USER coder
+ENV GO_TUTOR_BROWSER=1
+RUN go build -o /home/coder/inspect /opt/coach/localcoach.go-drill-coach/inspect.go
+WORKDIR /home/coder/practice
+ENTRYPOINT ["sh", "/opt/start.sh"]

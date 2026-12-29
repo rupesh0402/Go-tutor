@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+out="$PWD/go-coach.vsix"
+stage=$(mktemp -d)
+mkdir "$stage/extension"
+cp package.json extension.js lesson.js README.md "$stage/extension/"
+for f in engine.js inspect.go; do
+  if test -f "$f"; then cp "$f" "$stage/extension/"; fi
+done
+version=$(node -p 'require("./package.json").version')
+cd "$stage"
+cat > extension.vsixmanifest <<XML
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
+<Metadata><Identity Language="en-US" Id="go-drill-coach" Version="$version" Publisher="localcoach"/>
+<DisplayName>Go Drill Coach</DisplayName><Description>Local Go practice inside VS Code</Description>
+<Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.85.0"/></Properties></Metadata>
+<Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
+<Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets>
+</PackageManifest>
+XML
+cat > '[Content_Types].xml' <<'XML'
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="json" ContentType="application/json"/>
+<Default Extension="js" ContentType="application/javascript"/>
+<Default Extension="go" ContentType="text/plain"/>
+<Default Extension="md" ContentType="text/markdown"/>
+<Default Extension="vsixmanifest" ContentType="text/xml"/>
+</Types>
+XML
+zip -qr bundle.vsix extension extension.vsixmanifest '[Content_Types].xml'
+mv bundle.vsix "$out"
