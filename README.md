@@ -23,10 +23,12 @@ docker compose -f https://github.com/rupesh0402/Go-tutor.git up --build
 ```
 
 1. Wait for the first build. Open [the local editor](http://127.0.0.1:8787) and enter the temporary password printed in the terminal. Keep the terminal open and keep its logs private.
-2. Trust the practice folder if prompted. On a fresh workspace the coach opens an empty `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
+2. If the editor shows **Restricted Mode**, click **Manage → Trust** for the new, empty practice folder. Only trust folders whose contents you know. On a fresh workspace the coach opens an empty `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
 3. Click the book in the status bar to run the current buffer. Review the confirmation before running. Read failures in **Output → Go Drill Coach**.
 4. For your next exercise, create a new file such as `add.go`. Press F1 and choose **Go Drill Coach: Start Lesson**. Pick **02 · Functions** and **Guided**. The coach only checks the selected file.
 5. Stop with Ctrl+C. Repeat the command to restart. Docker volumes retain your files and progress. The password changes at each startup.
+
+If the editor is already running in the background, retrieve its current temporary password locally with `docker logs go-tutor-tutor-1`. Avoid sharing this output. If the first prompt is missing, open `main.go`, press F1 and select **Go Drill Coach: Start Lesson → 01 · Hello, Go! → Guided**.
 
 If your Compose version cannot load a remote repository, download and extract the [source archive](https://github.com/rupesh0402/Go-tutor/archive/refs/heads/main.zip), open a terminal in that folder, and run `docker compose up --build`. Use the same command from an existing clone.
 
