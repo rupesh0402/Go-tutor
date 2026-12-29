@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -45,6 +45,11 @@
       {
         "command": "goDrill.continue",
         "title": "Go Drill Coach: Continue Course"
+      },
+      {
+        "command": "goDrill.terminal",
+        "title": "Go Drill Coach: Open Lesson Terminal",
+        "icon": "$(terminal)"
       }
     ],
     "keybindings": [
@@ -54,6 +59,15 @@
         "mac": "cmd+alt+enter",
         "when": "editorLangId == go"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "goDrill.terminal",
+          "when": "editorLangId == go",
+          "group": "navigation@1"
+        }
+      ]
+    }
   }
 }

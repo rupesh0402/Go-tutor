@@ -211,6 +211,24 @@ exports.activate = (context) => {
       )
     }
   }
+  command('terminal', async () => {
+    if (!active() || !ws.isTrusted)
+      return ui.showInformationMessage(
+        'Open your active lesson in a trusted workspace first.',
+      )
+    const doc = current()
+    const cwd = path.dirname(doc.uri.fsPath)
+    const text =
+      session.id === 'hello'
+        ? 'Save first. Type go run main.go to run. Type go build -o hello . to build, then ./hello to run the binary.'
+        : 'Save first. Type go test -v to see individual tests. Use go vet ./... for additional checks.'
+    const terminal = ui.createTerminal({
+      name: 'Go Tutor · ' + lesson().title,
+      cwd,
+      message: text,
+    })
+    terminal.show()
+  })
   command('continue', async () => {
     if (busy || !ws.isTrusted) return
     if (session?.continuous || session?.mode === 'Guided') {

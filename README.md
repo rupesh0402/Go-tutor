@@ -37,6 +37,45 @@ The browser and desktop share saved practice files and course progress. Use one 
 
 If attachment fails, use **Dev Containers: Attach to Running Container** in the dedicated window and select `go-tutor-tutor-1`, then open `/home/coder/practice`.
 
+## Practice real Go commands
+
+Save your file first. In the editor, press **F1 → Go Drill Coach: Open Lesson Terminal** or click the terminal icon above the Go file. Each new terminal starts in that exercise's folder. Open another after switching lessons.
+
+For **Hello, Go!**, compile and run the program, then build an executable and run it separately.
+
+```sh
+go run main.go
+go build -o hello .
+./hello
+```
+
+For **Functions**, **Mean** and other function exercises, type these commands.
+
+```sh
+go test -v
+go vet ./...
+go doc fmt.Println
+```
+
+Function exercises have no `func main()` entry point. They run through tests. Read `coach_test.go` to see the cases. For the table-driven testing lesson, write your own `age_test.go` and try `go test -run TestAllowed -v`. Each generated folder has its own module. Use `go fmt ./...` when you want Go to rewrite source formatting.
+
+From a **host terminal** you can also use the installed launcher. It forwards arguments, standard input, output and exit status to the real Go toolchain inside Docker. It uses the last saved course checkpoint, regardless of the host directory or the editor tab in focus.
+
+| Host command | Inside the active Docker lesson |
+| --- | --- |
+| `go-tutor run main.go` | `go run main.go` |
+| `go-tutor build -o hello .` | `go build -o hello .` |
+| `go-tutor test -v` | `go test -v` |
+| `go-tutor fmt ./...` | `go fmt ./...` |
+| `go-tutor vet ./...` | `go vet ./...` |
+| `go-tutor doc fmt.Println` | `go doc fmt.Println` |
+| `go-tutor version` | `go version` |
+| `go-tutor shell` | Interactive Bash in the current exercise. Type `exit` to leave. |
+
+Run **Run and Check** to record a pass and advance. Terminal practice alone does not update course progress. The grader uses an independent copy of the tests. Changes to practice tests cannot change its expectations. Only run trusted code.
+
+After updating from an older version, reload the tutor window to see the terminal command. The Docker startup script adds missing module and support files to generated lesson directories without replacing existing files.
+
 ## Start in a browser
 
 Install and start Docker Desktop with Docker Compose v5. Run this command in a terminal. Docker downloads the public project, builds the editor with Go and the coach, and starts it locally.

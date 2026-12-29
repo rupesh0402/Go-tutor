@@ -2,8 +2,8 @@
 set -eu
 action=${1:-start}
 case "$action" in
-  start|stop|status|update) ;;
-  *) echo 'Usage: go-tutor [start|stop|status|update]' >&2; exit 2 ;;
+  start|stop|status|update|run|build|test|fmt|vet|doc|version|shell) ;;
+  *) echo 'Usage: go-tutor [start|stop|status|update|run|build|test|fmt|vet|doc|version|shell] [arguments...]' >&2; exit 2 ;;
 esac
 # Resolve a local installation symlink. A standalone copy uses the public Compose project.
 self=$0
@@ -24,6 +24,31 @@ fi
 case "$action" in
   status) exec docker inspect --format '{{.State.Status}}' "$name" ;;
   stop) exec docker stop "$name" ;;
+esac
+case "$action" in
+  run|build|test|fmt|vet|doc|version|shell)
+    shift
+    if [ "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$name" 2>/dev/null || true)" != go-tutor ]; then
+      echo 'Run go-tutor start to create the practice workspace first.' >&2
+      exit 1
+    fi
+    docker start "$name" >/dev/null
+    # Resolve saved lesson metadata inside Docker. Pass every argument literally.
+    dir=$(docker exec "$name" /usr/lib/code-server/lib/node -e '
+      const fs=require("node:fs"), path=require("node:path")
+      const root="/home/coder/practice", state="/home/coder/state/go-tutor.json"
+      const uri=fs.existsSync(state) && JSON.parse(fs.readFileSync(state,"utf8")).session?.uri
+      const dir=uri ? fs.realpathSync(path.dirname(require("node:url").fileURLToPath(uri))) : root
+      if(dir!==root && !dir.startsWith(root+"/"))throw Error("Outside the practice workspace")
+      process.stdout.write(dir)
+    ')
+    flags=-i
+    if [ -t 0 ] && [ -t 1 ]; then flags=-it; fi
+    if [ "$action" = shell ]; then
+      exec docker exec "$flags" -w "$dir" "$name" /bin/bash "$@"
+    fi
+    exec docker exec "$flags" -w "$dir" "$name" /usr/local/go/bin/go "$action" "$@"
+    ;;
 esac
 require code
 profile=${GO_TUTOR_HOME:-"$HOME/.go-tutor"}

@@ -1,6 +1,6 @@
 # Go Tutor product planner
 
-**Baseline** · v0.4.0 · [49a74ef](https://github.com/rupesh0402/Go-tutor/commit/49a74ef) · Reviewed 29 December 2026
+**Baseline** · v0.5.0 · Reviewed 29 December 2026
 
 **Next milestone** · Live instructor sidebar · Planned
 
@@ -19,11 +19,12 @@ A beginner opens the editor, learns one idea at a time, writes the code, gets us
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.4.0
+## Available in v0.5.0
 
 | Area | What works | Current limit |
 | --- | --- | --- |
 | Workspace | Desktop launcher, dedicated VS Code profile, Docker browser editor and local VSIX | The launcher targets macOS and Linux. Windows needs a supported setup and verification. |
+| Terminal practice | [Native Go commands](README.md#practice-real-go-commands), per-lesson modules, visible test files and Docker launcher shortcuts | Save first. Terminal practice and graded submission are separate. |
 | Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels and timing adjusted by prior performance | No instructor sidebar, follow-up questions or long-term skill model. |
 | Validation | Local Go parser after a 350 ms pause. Confirmed Run and Check compiles or tests the current buffer. One lesson tests learner-written tests against faulty implementations. | Single-file checks sample behavior. They cannot establish race freedom, complexity or overall design quality. |
 | Progress | Guided passes open fresh exercises. History counts attempts, hints, passes and independent passes. Docker editors share saved work and checkpoints. | Use one editor at a time. No progress export, revision queue or visual dashboard. |
@@ -115,4 +116,5 @@ These are total targets including existing lessons once mapped. They are plannin
 
 | Version | Evidence | Still unverified |
 | --- | --- | --- |
+| v0.5.0 | Real Go run, build, test, vet and argument forwarding checked. Existing generated folders received missing files. | Windows and automatic grading from terminal commands |
 | [v0.4.0](https://github.com/rupesh0402/Go-tutor/commit/49a74ef) | 46 automated tests passed. Desktop attachment, coach activation and checkpoint persistence were checked on macOS with Docker. | Long-session learner outcomes, Windows support and mastery across the proposed curriculum |

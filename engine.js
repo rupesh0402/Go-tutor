@@ -84,7 +84,9 @@ function guidance(id, src, info) {
     return id === 'hello'
       ? 'Inside main, type fmt.Println("Hello, Go!")'
       : lesson.goal
-  return 'Click the book below or use Run and Check to verify.'
+  return id === 'hello'
+    ? 'Save, type go run main.go in the lesson terminal, then Run and Check.'
+    : 'Save, type go test -v in the lesson terminal, then Run and Check.'
 }
 async function checkTests(dir, src) {
   await fs.writeFile(path.join(dir, 'age_test.go'), src)
@@ -122,6 +124,25 @@ async function checkTests(dir, src) {
     throw Error('Your test missed an incorrect result at age ' + age)
   }
 }
+function testSource(lesson) {
+  const imports = lesson.imports
+    .map((p) => 'import ' + JSON.stringify(p))
+    .join('\n')
+  return (
+    'package main\nimport "testing"\n' +
+    imports +
+    '\nfunc TestCoach(t *testing.T){' +
+    lesson.test +
+    '}\n' +
+    lesson.support +
+    '\n'
+  )
+}
+async function formattedTest(l) {
+  const tool =
+    process.env.GO_TUTOR_BROWSER === '1' ? '/usr/local/go/bin/gofmt' : 'gofmt'
+  return go([], os.tmpdir(), testSource(l), 10000, tool)
+}
 async function check(id, src) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'go-drill-'))
   try {
@@ -143,17 +164,7 @@ async function check(id, src) {
     }
     const lesson = lessons.find((l) => l.id === id)
     if (!lesson?.test) throw Error('Unknown lesson')
-    const imports = lesson.imports
-      .map((p) => 'import ' + JSON.stringify(p))
-      .join('\n')
-    const suite =
-      'package main\nimport "testing"\n' +
-      imports +
-      '\nfunc TestCoach(t *testing.T){' +
-      lesson.test +
-      '}\n' +
-      lesson.support +
-      '\n'
+    const suite = testSource(lesson)
     await fs.writeFile(path.join(dir, 'coach_test.go'), suite)
     const report = await go(
       ['test', '-timeout=5s', '-count=1', 'main.go', 'coach_test.go'],
@@ -166,4 +177,10 @@ async function check(id, src) {
     await fs.rm(dir, { recursive: true, force: true })
   }
 }
-Object.assign(module.exports, { lessons, inspect, guidance, check })
+Object.assign(module.exports, {
+  lessons,
+  inspect,
+  guidance,
+  check,
+  formattedTest,
+})
