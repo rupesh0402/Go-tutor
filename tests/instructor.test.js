@@ -5,7 +5,7 @@ const guided = { id: 'mean', mode: 'Guided' }
 test('guided state includes progress, examples and the correct terminal command', () => {
   const m = model(
     guided,
-    { hello: { passes: 3 } },
+    { invoice: { passes: 3 } },
     true,
     'Convert first',
     4,
@@ -53,4 +53,39 @@ test('only source diagnostics inside the current document get highlights', () =>
     'main.go:0:2: bad',
   ])
     assert.equal(location(str, doc), undefined)
+})
+test('keeps guided hints and previous feedback while editing', () => {
+  const lesson = require('../lesson').lookup('mean')
+  const m = model(
+    { ...guided, hints: 1 },
+    {},
+    true,
+    'Next',
+    undefined,
+    false,
+    'Prior failure',
+  )
+  assert.equal(m.hint, lesson.hints[0])
+  assert.equal(m.previous, 'Prior failure')
+  const challenge = model(
+    { ...guided, mode: 'Challenge', hints: 1 },
+    {},
+    true,
+    'Task',
+    undefined,
+    false,
+    'Prior failure',
+  )
+  assert.equal(challenge.hint, undefined)
+  assert.equal(challenge.previous, undefined)
+})
+test('worked solution appears on the third failed submission in each mode', () => {
+  for (const mode of ['Guided', 'Challenge', 'Interview']) {
+    const show = (failures) =>
+      model({ id: 'pair', mode, failures }, {}, true, 'Try again', 1, false)
+        .solution
+    assert.equal(show(2), undefined)
+    assert.match(show(3), /package main/)
+    assert.equal(show(0), undefined)
+  }
 })

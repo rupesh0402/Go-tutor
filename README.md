@@ -1,10 +1,10 @@
 # Go Tutor
 
-[Product planner](PLANNER.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+[Developer map](MASTER.md) · [Decision log](DECISIONS.md) · [Product planner](PLANNER.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 Go Drill Coach is a VS Code extension for learning Go while writing it. The learner types every line. The coach reads the current exercise, gives one short instruction in the editor, and updates it as the learner works. No chat prompt is needed between steps.
 
-**The goal is independence.** A beginner should eventually be able to design, debug, test, and explain a Go service with the coach switched off. Go is the first language. Support for other languages is an open decision.
+**The goal is independence.** A returning programmer should be able to design, debug, test, and explain a Go service with the coach switched off. Go is the first language. Support for other languages is an open decision.
 
 ## What success looks like
 
@@ -53,12 +53,12 @@ The panel shares course progress with inline coaching. It uses local checks and 
 
 Save your file first. In the editor, press **F1 → Go Drill Coach: Open Lesson Terminal** or click the terminal icon above the Go file. Each new terminal starts in that exercise's folder. Open another after switching lessons.
 
-For **Hello, Go!**, compile and run the program, then build an executable and run it separately.
+For **Invoice calculator**, compile and run the program, then build an executable and run it separately.
 
 ```sh
 go run main.go
-go build -o hello .
-./hello
+go build -o invoice .
+./invoice
 ```
 
 For **Functions**, **Mean** and other function exercises, type these commands.
@@ -76,7 +76,7 @@ From a **host terminal** you can also use the installed launcher. It forwards ar
 | Host command | Inside the active Docker lesson |
 | --- | --- |
 | `go-tutor run main.go` | `go run main.go` |
-| `go-tutor build -o hello .` | `go build -o hello .` |
+| `go-tutor build -o invoice .` | `go build -o invoice .` |
 | `go-tutor test -v` | `go test -v` |
 | `go-tutor fmt ./...` | `go fmt ./...` |
 | `go-tutor vet ./...` | `go vet ./...` |
@@ -102,7 +102,7 @@ docker compose -f https://github.com/rupesh0402/Go-tutor.git up --build
 4. After a guided pass, the coach saves the file and opens a fresh exercise. Keep typing below the comments. Save unfinished attempts before closing the window. On return, the browser reopens the active lesson. Use **F1 → Go Drill Coach: Continue Course** if needed.
 5. Stop with Ctrl+C. Repeat the command to restart. Docker volumes retain your files and progress. The password changes at each startup.
 
-If you have the launcher installed, use `go-tutor password` instead. For upgrades from earlier versions see [the migration guidance](SECURITY.md#updating-older-installations). If the first prompt is missing, open `main.go`, press F1 and select **Go Drill Coach: Start Lesson → 01 · Hello, Go! → Guided**.
+If you have the launcher installed, use `go-tutor password` instead. For upgrades from earlier versions see [the migration guidance](SECURITY.md#updating-older-installations). If the first prompt is missing, open `main.go`, press F1 and select **Go Drill Coach: Start Refresher**.
 
 If your Compose version cannot load a remote repository, download and extract the [source archive](https://github.com/rupesh0402/Go-tutor/archive/refs/heads/main.zip), open a terminal in that folder, and run `docker compose up --build`. Use the same command from an existing clone.
 
@@ -120,16 +120,23 @@ Reload the window, open a trusted local practice folder, and use **F1 → Go Dri
 
 ## Continuous course
 
-The course contains 30 independently checked exercises. Each generated guided file starts with a concept, an example, and a task. A new directory keeps each solution separate. No chat prompts or model access are required. The learner chooses when to execute code by clicking the book or pressing Ctrl+Alt+Enter (Cmd+Option+Enter on macOS) and confirming **Run**.
+Use **F1 → Go Drill Coach: Start Refresher** to start with the invoice calculator. **Continue Course** resumes a checkpoint. Existing files remain in their exercise folders. The main path has 38 exercises. Another 18 older drills remain available for targeted practice.
 
 | Lessons | Practice |
 | --- | --- |
-| 01–08 | Output, functions, variables, conversions, booleans, conditions, switch, loops |
-| 09–14 | Slices, filtering, aliasing, Unicode, maps and multiple results |
-| 15–19 | Pointers, methods, interfaces, typed nils and wrapped errors |
-| 20–24 | CLI arguments, table-driven tests, writers, HTTP handlers and JSON |
-| 25–28 | Channels, goroutines, cancellation and mutexes |
-| 29–30 | Binary search and a timed two-sum interview |
+| 01–05 | Invoice math, log parsing with maps, slice ownership, Unicode, structs and pointer receivers |
+| 06–09 | Interfaces, typed nils, error wrapping and generics |
+| 10–15 | Goroutines, cancellation, locks, bounded workers, fan-in, leaks and retries |
+| 16–22 | Streaming I/O, defer and panic recovery, writers, runnable CLI, table tests, files and transaction boundaries |
+| 23–30 | HTTP, JSON, middleware, clients, cache expiry, backpressure, logs, metrics and a concurrent HTTP service |
+| 31–34 | Diagnose and repair slice aliasing, typed nils, data races and blocked sends |
+| 35–38 | Binary search, shortest path, trapping rain water and timed two sum |
+
+**F1 → Go Drill Coach: Start Debugging** jumps to the first unfinished incident. Read the log, choose the likely cause and repair the generated program. The diagnosis gives feedback. Only your repair earns a pass. Save and run `go test -v` to reproduce the failure. For lost updates, also try `go test -race` on a supported Go installation with cgo and a C compiler. The built-in check tests counts and cannot prove race freedom.
+
+**Run and Check** grades a submission. After three failed manual submissions on one exercise, the instructor shows a complete worked solution. Compare it with the reported failure and type your correction. The coach never replaces your code.
+
+**Auto: Off** lets you opt into execution for trusted generated Guided exercises in this window. After a 1.8 second editing pause, eligible code runs with your editor permissions. Successful checks save and advance. Failed automatic checks give feedback without counting toward the solution threshold. Click **Auto: On** to disable or reload the window. Keep this off for untrusted code.
 
 The table-driven testing exercise runs your test against a correct implementation and three implementations with boundary mistakes. Other drills check sample behavior. They cannot prove race freedom, code quality, or asymptotic complexity. Production projects and advanced interviews need further independent practice.
 
@@ -182,7 +189,22 @@ Keep the editor responsible for display and the lesson engine responsible for de
 
 ## Roadmap
 
-The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, with optional automatic validation next. Use its acceptance walkthroughs when contributing.
+The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, including independent multi-file projects. Use its acceptance walkthroughs when contributing.
+
+## Gemini for developers
+
+Run from the repository root on the host with Node.js 22+ and Bash. Install [Gemini CLI](https://geminicli.com/) with `npm install -g @google/gemini-cli` for the first command. The second uses Node's built-in fetch.
+
+```sh
+npm run gemini
+npm run draft -- "goroutine leaks during cancellation"
+```
+
+Enter your API key at the hidden prompt or provide `GEMINI_API_KEY` through your environment. Never paste it into chat or command arguments. The launcher writes no key file. If Gemini CLI uses an earlier login, run `/auth` and choose API key authentication. Review CLI tool requests and shared project context. Child processes can inherit environment variables.
+
+The draft command sends a fixed instruction and the topic to Google. It prints a draft for review without executing or saving generated code. Avoid sensitive topics. Provider charges may apply. Override the default `gemini-3.1-flash-lite` with `GEMINI_MODEL` for API requests.
+
+Reuse [gemini.js](gemini.js) in trusted Node.js code with `await require('./gemini').generate(prompt)`. Keep credentials outside the editor container and the VSIX. Neither command changes the tutor UI.
 
 ## Developer guide
 

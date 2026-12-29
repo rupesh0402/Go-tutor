@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.8.0",
+  "version": "0.10.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -18,6 +18,10 @@
   },
   "contributes": {
     "commands": [
+      {
+        "command": "goDrill.debugging",
+        "title": "Go Drill Coach: Start Debugging"
+      },
       {
         "command": "goDrill.start",
         "title": "Go Drill Coach: Start Lesson"
@@ -55,6 +59,14 @@
         "command": "goDrill.show",
         "title": "Go Drill Coach: Show Instructor",
         "icon": "$(book)"
+      },
+      {
+        "command": "goDrill.refresher",
+        "title": "Go Drill Coach: Start Refresher"
+      },
+      {
+        "command": "goDrill.auto",
+        "title": "Go Drill Coach: Toggle Automatic Checks"
       }
     ],
     "keybindings": [
@@ -108,6 +120,8 @@
     "test:host": "sh test-host.sh",
     "build:vsix": "sh build.sh",
     "dev": "code --extensionDevelopmentPath=. --new-window",
-    "check": "sh check.sh"
+    "check": "sh check.sh",
+    "gemini": "bash scripts/gemini.sh cli",
+    "draft": "bash scripts/gemini.sh draft"
   }
 }

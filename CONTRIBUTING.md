@@ -1,4 +1,7 @@
 # Contributing to Go Tutor
+Read [MASTER.md](MASTER.md) for runtime flow and file responsibilities. Update the map when files change.
+
+Read [DECISIONS.md](DECISIONS.md) first. Prepend decisions before handoff. Record start, action, evidence and stop condition.
 
 Fork the repository, clone your fork, and create a small branch for one change. Review [the planner](PLANNER.md) and [security policy](SECURITY.md) first. Contributions are offered under the [MIT license](LICENSE). Only submit material you can share.
 
@@ -40,7 +43,7 @@ In another private terminal run `docker exec tutor-dev-editor sed -n 's/^passwor
 1. Pick the relevant module in `lessons/`. Copy a nearby drill and give it a unique letters-only ID. IDs persist in saved progress. Keep existing IDs stable. A new topic file must also be listed in `lesson.js`.
 2. Define one measurable task, a short concept explanation, a related example, and two progressively more specific hints. Use the [drill arguments](lessons/drill.js) in order.
 3. Supply a Go test body for the generated TestCoach function. Put grader-only imports and helpers in the optional final arguments. These tests execute on learner machines. Keep them deterministic and local.
-4. Add a positive fixture in `tests/course.test.js` and a negative test. Exercise empty inputs, boundaries and alternative solutions. Make sure the generated lesson still works with `go test -v`.
+4. Add the ID to the core order in `lesson.js` for a required exercise. Supply a runnable worked solution in `lessons/answers.js` and a negative test in `tests/refresher.test.js`. Exercise empty inputs, boundaries and alternative solutions. Make sure the generated lesson still works with `go test -v`.
 5. Update the README course table, planner and lesson count if needed. Check a new session and an existing checkpoint.
 
 For example, a draft exercise in a topic's array could look like this.

@@ -1,8 +1,10 @@
 # Go Tutor product planner
 
-**Baseline** · v0.8.0 · Reviewed 29 December 2026
+Read [DECISIONS.md](DECISIONS.md) first. Prepend decisions before handoff. Record start, action, evidence and stop condition.
 
-**Next milestone** · Optional automatic validation · Planned
+**Baseline** · v0.10.0 · Reviewed 30 December 2026
+
+**Next milestone** · Independent projects and interview practice · Planned
 
 Use this document to choose and track work. The [README](README.md) covers installation, daily use and development. The priority order below is a proposal. No delivery dates are committed.
 
@@ -19,16 +21,16 @@ A beginner opens the editor, learns one idea at a time, writes the code, gets us
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.8.0
+## Available in v0.10.0
 
 | Area | What works | Current limit |
 | --- | --- | --- |
 | Workspace | Desktop launcher, dedicated VS Code profile, Docker browser editor and local VSIX | The launcher targets macOS and Linux. Windows needs a supported setup and verification. |
 | Terminal practice | [Native Go commands](README.md#practice-real-go-commands), per-lesson modules, visible test files and Docker launcher shortcuts | Save first. Terminal practice and graded submission are separate. |
-| Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels and timing adjusted by prior performance | Six alternate review tasks. Other topics use a fresh attempt on the same task. |
-| Validation | Local Go parser after a 350 ms pause. Confirmed Run and Check compiles or tests the current buffer. One lesson tests learner-written tests against faulty implementations. | Single-file checks sample behavior. They cannot establish race freedom, complexity or overall design quality. |
+| Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels, worked solutions after three failed submissions and timing adjusted by prior performance | Six alternate review tasks. Other topics use a fresh attempt on the same task. |
+| Validation | Local Go parser after a 350 ms pause. Optional automatic checks or confirmed Run and Check compiles or tests the current buffer. One lesson tests learner-written tests against faulty implementations. | Single-file checks sample behavior. They cannot establish race freedom, complexity or overall design quality. |
 | Progress | Guided passes open fresh exercises. History counts attempts, hints, passes and independent passes. Docker editors share saved work and checkpoints. | Use one editor at a time. Independent reviews are queued locally. Export and a visual dashboard remain open. |
-| Curriculum | 30 exercises across language basics, errors, testing, CLI arguments, HTTP, concurrency and algorithms | Includes a timed two-sum interview. Full service projects and comprehensive interview tracks remain open. |
+| Curriculum | 38 core exercises plus 18 optional drills. Five refreshers lead into interfaces, concurrency, CLI, HTTP and algorithms | Includes a timed two-sum interview. Full service projects and comprehensive interview tracks remain open. |
 | AI | Optional Ask AI after a hint, with model selection, prompt preview and consent. Routine edits use no model calls. | Requires an available VS Code model provider. No ongoing AI tutoring or automatic code sharing. |
 
 Implementation references include [lessons](lesson.js), [course flow](course.js), [editor commands](extension.js), [checks](engine.js), [checkpoints](checkpoint.js) and [desktop launcher](go-tutor).
@@ -55,17 +57,17 @@ Implementation references include [lessons](lesson.js), [course flow](course.js)
 
 **Acceptance** · Repeated slice-aliasing mistakes trigger a targeted explanation and a later independent exercise. An alternative correct solution passes. A learner who succeeds unaided receives less scaffolding. Restarting preserves the revision queue.
 
-### 3. Optional automatic validation — planned
+### 3. Optional automatic validation — v0.9.0
 
-- [ ] Keep syntax inspection local. Offer explicit, revocable opt-in for automatic execution limited to trusted, dedicated course exercises. Retain manual checks everywhere.
-- [ ] Debounce edits, cancel obsolete work, limit execution time and output, and ignore results for older document versions.
-- [ ] Advance once per verified solution. Preserve the learner's work and keep failed attempts open.
+- [x] Keep syntax inspection local. Offer explicit, revocable opt-in for automatic execution limited to trusted, dedicated course exercises. Retain manual checks everywhere.
+- [x] Debounce edits, cancel obsolete work, limit execution time and output, and ignore results for older document versions.
+- [x] Advance once per verified solution. Preserve the learner's work and keep failed attempts open.
 
 **Acceptance** · Rapid typing, a hanging program, switching files and disabling automation produce no duplicate passes or stale feedback. With automation off, editing never runs learner code.
 
-### 4. Curriculum and independent projects — planned
+### 4. Curriculum and independent projects — in progress
 
-- [ ] Map current exercises to prerequisites and tracks. Start with a debugging sequence on aliasing, typed nils, races and leaked goroutines.
+- [x] Order seven tracks by prerequisite in [lesson.js](lesson.js). Follow shared state, cancellation and services with four log-based repairs in [debugging.js](lessons/debugging.js).
 - [ ] Add multi-file projects with requirements, runnable tests, failure cases and an idiomatic Go review rubric.
 - [ ] Add unseen timed problems and interview debriefs covering correctness, edge cases, complexity and design trade-offs.
 
@@ -92,7 +94,7 @@ These are total targets including existing lessons once mapped. They are plannin
 | Data structures and algorithms | 100 | Search, trees, graphs, dynamic programming |
 | System design | 30 | Capacity, queues, reliability, failure recovery |
 | Interview preparation | 50 | Timed rounds, debugging and design reviews |
-| **Total** | **380** | **30 exercises shipped across the course today** |
+| **Total** | **380** | **38 core exercises and 18 optional drills available today** |
 
 ## Further backlog
 

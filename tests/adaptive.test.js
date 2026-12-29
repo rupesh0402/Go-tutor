@@ -4,7 +4,7 @@ const { miss, review, question, schedule, due } = require('../lessons/adaptive')
 const { lessons, check } = require('../engine')
 const { starter } = require('../course')
 const { model } = require('../instructor')
-const clone = lessons.find((l) => l.id === 'clone')
+const clone = lessons.lookup('clone')
 test('same submitted error escalates from question to clue to example', () => {
   const run = { id: 'clone', mode: 'Guided' },
     row = {}
@@ -34,11 +34,11 @@ test('different mistakes and toolchain errors do not trigger review', () => {
 })
 test('queue survives serialization, waits for another lesson and clears after review', () => {
   const h = { clone: { passes: 1 } }
-  schedule(h, lessons, { id: 'clone', needsReview: true })
+  schedule(h, lessons.all, { id: 'clone', needsReview: true })
   assert.equal(due(h, lessons), undefined)
-  h.letters = { passes: 1 }
+  h.invoice = { passes: 1 }
   const restored = JSON.parse(JSON.stringify(h))
-  assert.equal(due(restored, lessons).id, 'clone')
+  assert.equal(due(restored, lessons.all).id, 'clone')
   schedule(restored, lessons, { id: 'clone', review: true })
   assert.equal(due(restored, lessons), undefined)
   assert.equal(restored.clone.reviews, 1)

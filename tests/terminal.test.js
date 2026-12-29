@@ -14,7 +14,7 @@ async function setup(t, id) {
   t.after(() => fs.rm(root, { recursive: true, force: true }))
   const file = await create(
     root,
-    lessons.find((l) => l.id === id),
+    lessons.lookup(id),
   )
   const cwd = path.dirname(file)
   const go = (...args) =>

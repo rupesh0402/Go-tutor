@@ -6,7 +6,7 @@ const path = require('node:path')
 const { lessons, check } = require('../engine')
 const { create, next, delay, starter } = require('../course')
 test('progress skips prior passes and stays complete', () => {
-  assert.equal(next('hello', { add: { passes: 1 } }).id, 'bill')
+  assert.equal(next('invoice', { audit: { passes: 1 } }).id, 'batch')
   assert.equal(next('pair', {}), undefined)
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length)
   assert.ok(delay({ failures: 2 }) < delay({}))
@@ -87,7 +87,7 @@ const fixtures = {
 }
 for (const [id, f] of Object.entries(fixtures)) {
   test(id, async () => {
-    const l = lessons.find((l) => l.id === id)
+    const l = lessons.lookup(id)
     const [decl, body] = Array.isArray(f) ? f : ['', f]
     await check(id, starter(l) + decl + '\n' + l.signature + '{' + body + '}')
   })

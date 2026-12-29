@@ -3,7 +3,7 @@ const fs = require('node:fs/promises')
 const path = require('node:path')
 function next(id, history) {
   const i = lessons.findIndex((l) => l.id === id)
-  if (i < 0) throw Error('Unknown lesson')
+  if (i < 0 && !lessons.lookup(id)) throw Error('Unknown lesson')
   return lessons.slice(i + 1).find((l) => !history[l.id]?.passes)
 }
 function plan(l) {
@@ -28,7 +28,7 @@ function starter(l) {
     '// ' + l.name,
     ...lines.map((s) => (s.trim() ? '// ' + s.trim() : '//')),
     '',
-    l.id === 'hello' ? '' : 'package main',
+    l.broken || (l.id === 'hello' ? '' : 'package main'),
     '',
     '',
   ].join('\n')
@@ -69,7 +69,7 @@ async function upgrade(root) {
   for (const item of await fs.readdir(root, { withFileTypes: true })) {
     if (!item.isDirectory()) continue
     const match = /^go-([A-Za-z]+)-[a-zA-Z0-9]{6}$/.exec(item.name)
-    const lesson = match && lessons.find((l) => l.id === match[1])
+    const lesson = match && lessons.lookup(match[1])
     if (lesson) await prepare(path.join(root, item.name), lesson)
   }
 }
