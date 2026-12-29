@@ -1,5 +1,7 @@
 # Go Tutor
 
+[Product planner](PLANNER.md) · Current functionality, priorities, acceptance checks and curriculum targets
+
 Go Drill Coach is a VS Code extension for learning Go while writing it. The learner types every line. The coach reads the current exercise, gives one short instruction in the editor, and updates it as the learner works. No chat prompt is needed between steps.
 
 **The goal is independence.** A beginner should eventually be able to design, debug, test, and explain a Go service with the coach switched off. Go is the first language. Support for other languages is an open decision.
@@ -116,18 +118,9 @@ Keep the editor responsible for display and the lesson engine responsible for de
 4. **Remember progress.** Store lesson IDs, attempts, hint usage, and independent passes locally. Let learners reset or export progress.
 5. **Offer optional AI help.** Ask before sharing code. Send the smallest relevant snippet and diagnostic, show usage, and keep core lessons available offline.
 
-## Build order
+## Roadmap
 
-| Step | Deliverable | Done when |
-| --- | --- | --- |
-| 1 · Baseline | First guided drill and repeatable tests | A learner reaches the expected output and automated checks cover progression and corrections. |
-| 2 · Installation | Local VSIX package and explicit lesson selection | After restart, the learner can start and stop a lesson without prompts appearing in unrelated files. |
-| 3 · Validation | Go-aware checks and a user-triggered run | Comments and grouped imports work. Invalid programs and incorrect output cannot pass. |
-| 4 · Curriculum | Reusable lessons and local progress | A learner can finish a second drill, restart, and resume without repeating completed work. |
-| 5 · Coaching | Graduated hints and optional model assistance | A stuck learner can request help. Routine edits trigger zero model calls. |
-| 6 · Independence | Project, challenge, and timed interview modes | The learner can attempt the mastery checks above with hints disabled and review results afterward. |
-
-The curriculum moves from functions and control flow through slices, maps, errors, interfaces, and tests. Then come CLI and HTTP projects, concurrent workers, cancellation, and debugging. Add algorithm drills as each relevant data structure appears. Voice and dashboards can wait until the teaching loop works reliably.
+The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, starting with the live instructor sidebar. Use its acceptance walkthroughs when contributing.
 
 ## Developer guide
 
@@ -147,7 +140,3 @@ docker compose up --build
 ```
 
 The host test opens an isolated VS Code profile and checks activation, commands, and an unselected document. Verify inline rendering and persistence with the browser walkthrough as well. For each new lesson, test an alternative valid solution, invalid input, and incorrect output.
-
-## Next contributions
-
-The first six milestones have a working starting point. Add race-detector exercises, more negative test cases, and deeper feedback for later exercises. Larger goals include concurrency debugging, complete CLI and service projects, progress export, and interview review. Additional language support is undecided.
