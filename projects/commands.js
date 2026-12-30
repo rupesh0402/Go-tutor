@@ -3,26 +3,30 @@ const project = require('./project')
 
 function register(vscode, context, command, log, refresh) {
   const { window: ui, workspace: ws, Uri } = vscode
-  let grading = false
-  const attempts = (dir) => context.workspaceState.get('wordfreq:' + dir, 0)
+  let grading = false,
+    lastError
+  const keyFor = (dir) => project.identify(dir).id + ':' + dir
+  const attempts = (dir) => context.workspaceState.get(keyFor(dir), 0)
 
   function model() {
     const dir = currentDir()
     if (!dir) return
+    const spec = project.identify(dir)
     return {
-      title: 'Word Frequency',
+      diagnosis: lastError?.dir === dir ? lastError.diagnosis : undefined,
+      title: spec.title,
       mode: 'Independent project',
-      task: 'Count words in words.go. Write the sorted CLI report in main.go.',
+      task: spec.task,
       step: grading
         ? 'Grading…'
-        : 'Read PROJECT.md, then save both files before grading.',
-      command: 'go test -v',
+        : 'Read PROJECT.md, then save both source files before grading.',
+      command: 'go test -v ./...',
       why: 'Run the visible tests. Grade Project adds error and executable checks.',
       actions: ['gradeProject', 'terminal', 'startProject', 'continue'],
       busy: grading,
       solution:
         attempts(dir) >= 3
-          ? Object.entries(require('./solution'))
+          ? Object.entries(spec.solution)
               .map(([name, src]) => '// ' + name + '\n' + src)
               .join('\n')
           : undefined,
@@ -32,8 +36,14 @@ function register(vscode, context, command, log, refresh) {
   function currentDir() {
     const uri = ui.activeTextEditor?.document.uri
     if (!ws.isTrusted || uri?.scheme !== 'file') return
-    const dir = path.dirname(uri.fsPath)
-    if (project.isProject(dir) && ws.getWorkspaceFolder(uri)) return dir
+    const folder = ws.getWorkspaceFolder(uri)
+    if (!folder) return
+    let dir = path.dirname(uri.fsPath)
+    while (true) {
+      if (project.identify(dir)) return dir
+      if (dir === folder.uri.fsPath || dir === path.dirname(dir)) return
+      dir = path.dirname(dir)
+    }
   }
 
   command('startProject', async () => {
@@ -42,8 +52,17 @@ function register(vscode, context, command, log, refresh) {
     )
     if (!ws.isTrusted || !root)
       return ui.showInformationMessage('Open a trusted local workspace first.')
-    const dir = await project.create(root.uri.fsPath)
-    for (const name of ['words.go', 'main.go', 'PROJECT.md']) {
+    const pick = await ui.showQuickPick(
+      project.catalog.map((spec) => ({
+        label: spec.title,
+        detail: spec.task,
+        spec,
+      })),
+      { title: 'Choose an independent project · creates a new folder' },
+    )
+    if (!pick) return
+    const dir = await project.create(root.uri.fsPath, pick.spec)
+    for (const name of [...pick.spec.sources, 'PROJECT.md']) {
       await ui.showTextDocument(Uri.file(path.join(dir, name)), {
         preview: false,
       })
@@ -54,21 +73,21 @@ function register(vscode, context, command, log, refresh) {
     const dir = currentDir()
     if (!dir)
       return ui.showInformationMessage(
-        'Open a file in a generated Word Frequency project first.',
+        'Open a file in a generated project first.',
       )
     if (grading) return
+    const spec = project.identify(dir)
     grading = true
     try {
       const dirty = () =>
         ws.textDocuments.some(
           (doc) =>
             doc.isDirty &&
-            project.sources.includes(path.basename(doc.fileName)) &&
-            path.dirname(doc.fileName) === dir,
+            spec.sources.some((name) => path.join(dir, name) === doc.fileName),
         )
       if (dirty())
         return ui.showWarningMessage(
-          'Save main.go and words.go before grading.',
+          'Save both project source files before grading.',
         )
       const snapshot = await project.readSources(dir)
       const consent = await ui.showWarningMessage(
@@ -77,12 +96,14 @@ function register(vscode, context, command, log, refresh) {
           modal: true,
           detail:
             dir +
-            '\nCompile main.go and words.go with the original tests in a temporary module. Only run trusted code.',
+            '\nCompile ' +
+            spec.sources.join(' and ') +
+            ' with the original tests in a temporary module. Only run trusted code.',
         },
         'Grade',
       )
       if (consent !== 'Grade' || currentDir() !== dir || dirty()) return
-      const key = 'wordfreq:' + dir
+      const key = keyFor(dir)
       refresh()
       const controller = new AbortController()
       let failure
@@ -90,7 +111,7 @@ function register(vscode, context, command, log, refresh) {
         await ui.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
-            title: 'Checking Word Frequency',
+            title: 'Checking ' + spec.title,
             cancellable: true,
           },
           async (_, token) => {
@@ -98,7 +119,7 @@ function register(vscode, context, command, log, refresh) {
               controller.abort(),
             )
             try {
-              await project.grade(snapshot, controller.signal)
+              await project.grade(snapshot, controller.signal, spec)
             } finally {
               subscription.dispose()
             }
@@ -111,25 +132,42 @@ function register(vscode, context, command, log, refresh) {
       const latest = await project.readSources(dir)
       if (
         dirty() ||
-        project.sources.some((name) => latest[name] !== snapshot[name])
+        spec.sources.some((name) => latest[name] !== snapshot[name])
       )
         return ui.showWarningMessage('Source changed. Save and grade again.')
       if (failure) {
-        log.appendLine('Word Frequency · ' + dir + '\n' + failure.message)
+        log.appendLine(spec.title + ' · ' + dir + '\n' + failure.message)
         if (!failure.code) {
           const failures = attempts(dir) + 1
           await context.workspaceState.update(key, failures)
           if (failures >= 3)
-            for (const [name, src] of Object.entries(require('./solution')))
+            for (const [name, src] of Object.entries(spec.solution))
               log.appendLine('Worked solution · ' + name + '\n' + src)
         }
-        log.show(true)
+        const src =
+          snapshot[
+            spec.sources.find((name) =>
+              failure.message.includes(path.basename(name) + ':'),
+            )
+          ] || ''
+        lastError = {
+          dir,
+          diagnosis: require('../lessons/explain').explain(
+            failure.message,
+            src,
+            {},
+            attempts(dir),
+          ),
+        }
+        await vscode.commands.executeCommand('goDrill.show')
         return
       }
+      lastError = undefined
       await context.workspaceState.update(key, undefined)
-      log.appendLine('Passed Word Frequency · ' + dir)
+      log.appendLine('Passed ' + spec.title + ' · ' + dir)
       ui.showInformationMessage(
-        'Word Frequency passed. Review PROJECT.md for design and complexity questions.',
+        spec.title +
+          ' passed. Review PROJECT.md for design and complexity questions.',
       )
     } catch (error) {
       ui.showErrorMessage('Unable to grade project. ' + error.message)

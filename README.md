@@ -120,7 +120,7 @@ Reload the window, open a trusted local practice folder, and use **F1 → Go Dri
 
 ## Continuous course
 
-Use **F1 → Go Drill Coach: Start Refresher** to start with the invoice calculator. **Continue Course** resumes a checkpoint. Existing files remain in their exercise folders. The main path has 38 exercises. Another 18 older drills remain available for targeted practice.
+Use **F1 → Go Drill Coach: Start Refresher** to start with the invoice calculator. **Continue Course** resumes a checkpoint. Existing files remain in their exercise folders. The main path has 57 exercises. Another 18 older drills remain available for targeted practice.
 
 | Lessons | Practice |
 | --- | --- |
@@ -128,9 +128,12 @@ Use **F1 → Go Drill Coach: Start Refresher** to start with the invoice calcula
 | 06–09 | Interfaces, typed nils, error wrapping and generics |
 | 10–15 | Goroutines, cancellation, locks, bounded workers, fan-in, leaks and retries |
 | 16–22 | Streaming I/O, defer and panic recovery, writers, runnable CLI, table tests, files and transaction boundaries |
-| 23–30 | HTTP, JSON, middleware, clients, cache expiry, backpressure, logs, metrics and a concurrent HTTP service |
-| 31–34 | Diagnose and repair slice aliasing, typed nils, data races and blocked sends |
-| 35–38 | Binary search, shortest path, trapping rain water and timed two sum |
+| 23–28 | Boundary errors, assertions, reflection, generics, mocks and refactoring |
+| 29–34 | Scheduling, lifetime, escape analysis, GC, profiling and channels |
+| 35–39 | SQL reports, idempotency, quorums, health probes and retry storms |
+| 40–47 | HTTP, JSON, middleware, clients, cache expiry, backpressure, logs, metrics and a concurrent HTTP service |
+| 48–51 | Diagnose and repair slice aliasing, typed nils, data races and blocked sends |
+| 52–57 | Binary search, tree depth, shortest path, dynamic programming, trapping rain water and timed two sum |
 
 **F1 → Go Drill Coach: Start Debugging** jumps to the first unfinished incident. Read the log, choose the likely cause and repair the generated program. The diagnosis gives feedback. Only your repair earns a pass. Save and run `go test -v` to reproduce the failure. For lost updates, also try `go test -race` on a supported Go installation with cgo and a C compiler. The built-in check tests counts and cannot prove race freedom.
 
@@ -140,13 +143,25 @@ Use **F1 → Go Drill Coach: Start Refresher** to start with the invoice calcula
 
 The table-driven testing exercise runs your test against a correct implementation and three implementations with boundary mistakes. Other drills check sample behavior. They cannot prove race freedom, code quality, or asymptotic complexity. Production projects and advanced interviews need further independent practice.
 
-## Independent project · Word Frequency
+## Explore the course
 
-Choose **F1 → Go Drill Coach: Start Project** in a trusted local practice workspace. Read [PROJECT.md](projects/wordfreq/PROJECT.md). Implement the counter in `words.go` and the sorted CLI report in `main.go`. Use **Terminal** to run `go test -v`. Save both files before choosing **Grade Project**.
+Choose **Browse Course** to start any exercise in a fresh folder. Lessons 23 and 34 invite you to type a small bug and submit it manually. The first matching panic explains the failure without counting it toward solution disclosure. You can also solve the problem directly.
+
+Expand **Compiler and test output** for the original diagnostic. **Compare code** opens a read-only reference beside your source after three failed manual submissions. Selected exercises also compare two approaches. A fourth failure adds repair steps. Passing prompts a short review based on local code patterns.
+
+Use **Lab guide** where available. Follow the terminal instructions for real race checks, traces, SQLite, benchmarks, fuzzing and profiles. SQLite uses the Go-generated query with Node 22.13+ and an in-memory database. Sidebar diagrams illustrate sample executions. The Docker image includes GCC for race checks on supported Linux architectures.
+
+## Optional projects
+
+Use **Start Project** at any point or after completing the course. Choose **Word Frequency**, **Cancellable pipeline** or **Concurrent counter API**. The pipeline checks early cancellation. The service separates the command and internal Go package, tests concurrent updates and includes a Docker deployment exercise for a host with Docker. Grade projects independently of the core course.
+
+### Word Frequency
+
+Choose **F1 → Go Drill Coach: Start Project** in a trusted local practice workspace and select Word Frequency. Read [PROJECT.md](projects/wordfreq/PROJECT.md). Implement the counter in `words.go` and the sorted CLI report in `main.go`. Use **Terminal** to run `go test -v`. Save both files before choosing **Grade Project**.
 
 The grader asks before executing code. It uses only the two saved sources, an independent module and the original tests. It checks Unicode input, ordering, wrapped I/O errors and the compiled command. After three failed grades in the same attempt, the sidebar shows both worked files. Use the review checklist to assess design and complexity.
 
-**New Attempt** creates a separate folder. Reopen any file in an earlier `wordfreq-*` folder to resume it. **Continue course** returns to the regular lesson checkpoint. Projects are independent of course progress and automatic checks.
+**New Attempt** opens the picker and creates a separate folder. Reopen any file in an earlier `wordfreq-*` folder to resume it. **Continue course** returns to the regular lesson checkpoint. Projects are independent of course progress and automatic checks.
 
 ## Adaptive teaching
 

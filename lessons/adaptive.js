@@ -146,7 +146,7 @@ const variants = {
 function review(l) {
   const [signature, goal, test] = variants[l.id] || [
     l.signature,
-    l.goal,
+    l.experiment?.repair || l.goal,
     l.test,
   ]
   return {

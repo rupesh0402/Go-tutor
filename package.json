@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -18,6 +18,18 @@
   },
   "contributes": {
     "commands": [
+      {
+        "command": "goDrill.compare",
+        "title": "Go Drill Coach: Compare Worked Solution"
+      },
+      {
+        "command": "goDrill.browse",
+        "title": "Go Drill Coach: Browse Course"
+      },
+      {
+        "command": "goDrill.lab",
+        "title": "Go Drill Coach: Open Lab Guide"
+      },
       {
         "command": "goDrill.startProject",
         "title": "Go Drill Coach: Start Project"

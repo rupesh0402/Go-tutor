@@ -62,3 +62,17 @@ test('refuse linked sources', async (t) => {
   await fs.symlink('main.go', source)
   await assert.rejects(project.readSources(dir), /regular source file/)
 })
+for (const spec of project.catalog.slice(1)) {
+  test('create, reject and repair ' + spec.title, async (t) => {
+    const { root } = await setup(t)
+    const dir = await project.create(root, spec)
+    assert.equal(project.identify(dir), spec)
+    await assert.rejects(
+      project.grade(await project.readSources(dir), undefined, spec),
+      /FAIL:/,
+    )
+    for (const [name, src] of Object.entries(spec.solution))
+      await fs.writeFile(path.join(dir, name), src)
+    await project.grade(await project.readSources(dir), undefined, spec)
+  })
+}

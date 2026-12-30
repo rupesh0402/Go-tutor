@@ -1,4 +1,5 @@
 const course = require('./course')
+const { explain } = require('./lessons/explain')
 const { diagnose } = require('./lessons/diagnosis')
 const coaching = require('./lessons/coaching')
 const adaptive = require('./lessons/adaptive')
@@ -71,6 +72,7 @@ exports.activate = (context) => {
     active() &&
     ws.isTrusted &&
     !!session.root &&
+    !(lesson()?.experiment && !session.observed) &&
     coaching.eligible(
       session,
       current().uri.fsPath,
@@ -116,7 +118,7 @@ exports.activate = (context) => {
       }
     })
   }
-  function draw(text, line) {
+  function draw(text, line, live) {
     const autoState = canAuto() ? isAuto() : undefined
     if (autoState === undefined) automatic.hide()
     else {
@@ -140,6 +142,15 @@ exports.activate = (context) => {
           : undefined,
         autoState,
         projects.model(),
+        live ||
+          (lastFeedback?.run === session &&
+          lastFeedback?.doc === current() &&
+          lastFeedback?.diagnosis
+            ? {
+                ...lastFeedback.diagnosis,
+                stale: lastFeedback.version !== current()?.version,
+              }
+            : undefined),
       ),
     )
     status.hide()
@@ -231,6 +242,10 @@ exports.activate = (context) => {
               ? 'Automatic checks on · pause typing to validate.'
               : message,
             instructor.location(info.error, doc),
+            info.error &&
+              !(lastFeedback?.run === session && lastFeedback?.diagnosis)
+              ? explain(info.error, src, lesson())
+              : undefined,
           )
           if (message.includes('Run and Check')) clearTimeout(idle)
         }
@@ -317,9 +332,12 @@ exports.activate = (context) => {
       run.complete = true
       await save()
       refresh()
-      return ui.showInformationMessage(
-        'Course complete. Review Progress and explain the runtime and memory use of your final solution.',
+      const choice = await ui.showInformationMessage(
+        'Course complete. Choose an independent project when ready.',
+        'Start Project',
       )
+      if (choice) return vscode.commands.executeCommand('goDrill.startProject')
+      return
     }
     try {
       await begin(
@@ -377,6 +395,63 @@ exports.activate = (context) => {
     disable()
     await begin(first, folder.uri.fsPath, session)
   }
+  context.subscriptions.push(
+    ws.registerTextDocumentContentProvider('go-tutor-answer', {
+      provideTextDocumentContent(uri) {
+        const id = uri.path.slice(1, -3)
+        return lessons.lookup(id)
+          ? coaching.answer({ id, review: uri.query === 'review' })
+          : ''
+      },
+    }),
+  )
+  command('compare', async () => {
+    if (!active() || !(session.failures >= 3)) return
+    const answer = vscode.Uri.from({
+      scheme: 'go-tutor-answer',
+      path: '/' + session.id + '.go',
+      query: session.review ? 'review' : '',
+    })
+    await vscode.commands.executeCommand(
+      'vscode.diff',
+      current().uri,
+      answer,
+      'Your code ↔ Worked solution',
+    )
+  })
+  command('browse', async () => {
+    const all = history()
+    const pick = await ui.showQuickPick(
+      lessons.map((l) => ({
+        label: l.name,
+        description: l.track + (all[l.id]?.passes ? ' · passed' : ''),
+        detail: l.goal,
+        lesson: l,
+      })),
+      {
+        title: 'Choose a fresh exercise',
+        matchOnDescription: true,
+        matchOnDetail: true,
+      },
+    )
+    if (pick) await startTrack(pick.lesson.track, pick.lesson)
+  })
+  command('lab', async () => {
+    if (
+      !active() ||
+      !session.generated ||
+      !require('./lessons/practice').practice(session.id)
+    )
+      return ui.showInformationMessage(
+        'Open a generated exercise with a lab guide first.',
+      )
+    const dir = path.dirname(current().uri.fsPath)
+    await ui.showTextDocument(vscode.Uri.file(path.join(dir, 'LAB.md')), {
+      preview: false,
+      preserveFocus: true,
+      viewColumn: vscode.ViewColumn.Beside,
+    })
+  })
   command('refresher', () => startTrack())
   command('debugging', () => startTrack('debugging'))
   command('terminal', async () => {
@@ -384,7 +459,7 @@ exports.activate = (context) => {
     if (cwdProject)
       return ui
         .createTerminal({
-          name: 'Go Tutor · Word Frequency',
+          name: 'Go Tutor · Project',
           cwd: cwdProject,
           message: 'Save the project. Run go test -v or go run .',
         })
@@ -412,6 +487,8 @@ exports.activate = (context) => {
   })
   command('continue', async () => {
     if (busy || !ws.isTrusted) return
+    if (session?.complete && lessons.some((l) => !history()[l.id]?.passes))
+      return startTrack()
     if (session?.continuous || session?.mode === 'Guided') {
       if (session.checked && !session.complete) return advance(session)
       return openSaved()
@@ -531,9 +608,30 @@ exports.activate = (context) => {
         await check(run.id, source, run.review, signal)
       } catch (error) {
         if (!same()) return
+        const lab = lesson().experiment
+        if (
+          lab &&
+          run.mode === 'Guided' &&
+          !run.review &&
+          !run.observed &&
+          lab.pattern.test(error.message)
+        ) {
+          run.observed = true
+          await save()
+          if (!same()) return
+          failure = {
+            text: 'Expected failure reproduced. ' + lab.repair,
+            diagnosis: explain(error.message, source, lesson(), 2),
+            line: instructor.location(error.message, doc),
+          }
+          lastFeedback = { run, doc, version, kind: 'check', ...failure }
+          await vscode.commands.executeCommand('goDrill.show')
+          return
+        }
         if (signal) {
           failure = {
-            text: coaching.detail(error.message, lesson()),
+            diagnosis: explain(error.message, source, lesson()),
+            text: 'Automatic check found an issue. Review the explanation below.',
             line: instructor.location(error.message, doc),
           }
           lastFeedback = { run, doc, version, kind: 'check', ...failure }
@@ -552,11 +650,11 @@ exports.activate = (context) => {
         if (!same()) return
         await save()
         if (!same()) return
-        const detail = coaching.detail(error.message, lesson())
         const reveal = run.failures >= 3 && coaching.answer(run)
         const clue = run.mode === 'Guided' || reveal ? feedback : ''
         failure = {
-          text: [detail, clue].filter(Boolean).join(' · '),
+          diagnosis: explain(error.message, source, lesson(), run.failures),
+          text: clue || 'Review the explanation below.',
           line: instructor.location(error.message, doc),
         }
         lastFeedback = { run, doc, version, kind: 'check', ...failure }
@@ -564,9 +662,8 @@ exports.activate = (context) => {
         if (clue) log.appendLine('Coach: ' + clue)
         if (reveal) {
           log.appendLine('Worked solution · ' + lesson().title + '\n' + reveal)
-          await vscode.commands.executeCommand('goDrill.show')
         }
-        log.show(true)
+        await vscode.commands.executeCommand('goDrill.show')
         return
       }
       if (!same()) return
@@ -589,6 +686,10 @@ exports.activate = (context) => {
         }
       }
       if (!same()) return
+      const review = require('./lessons/review').reviewSource(source, lesson())
+      log.appendLine('Review · ' + lesson().title + '\n' + review)
+      if (!signal && run.mode === 'Guided')
+        ui.showInformationMessage('Passed · ' + review)
       if (signal) await record('attempts')
       if (!same()) return
       passedDoc = doc

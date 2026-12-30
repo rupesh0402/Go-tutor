@@ -8,6 +8,9 @@ const previous = [
 ]
 const all = [
   ...previous,
+  ...require('./lessons/language'),
+  ...require('./lessons/runtime'),
+  ...require('./lessons/systems'),
   ...require('./lessons/debugging'),
   ...require('./lessons/refresher'),
   ...require('./lessons/production'),
@@ -23,9 +26,12 @@ const tracks = {
   types: 'describe typed parse unique',
   concurrency: 'square send parallel pool merge retry',
   tools: 'reader cleanup stream flags table config transaction',
+  language: 'boundsLab assertion reflecttags transform mockstore refactor',
+  runtime: 'schedule retain escape collect allocations closedlab',
+  systems: 'sqlquery dedupe quorum health incident',
   services: 'project jsonReply middleware client cache limiter observe server',
   debugging: 'snapshot phantom lostwrites blocked',
-  interviews: 'search paths rain pair',
+  interviews: 'search tree paths coins rain pair',
 }
 const lessons = Object.entries(tracks).flatMap(([track, ids]) =>
   ids.split(' ').map((id) => {

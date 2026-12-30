@@ -2,6 +2,15 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## 2026-12-30 · Expand P0, P1 and P2
+
+- **Start** — Read [MASTER.md](MASTER.md). Open Browse Course or Start Project.
+- **Teach** — Explain errors separately. Reproduce two optional panics. Compare worked answers. Review passing code.
+- **Practice** — Offer 57 core lessons, 18 optional drills and three independent projects. Keep projects optional.
+- **Verify** — Passed 176 tests. Verified browser repair and selection, SQLite, fuzzing, profiling, race checks and deployed POST/GET. Built VSIX.
+- **Stop** — Keep v0.12.0 local. Leave installation and publication pending.
+- **Next** — Validate independent mastery with unfamiliar service failures. Extend P0–P2 before adding interview or AI features.
+
 ## 2026-12-30 · Build Word Frequency
 
 - **Publish** — Pushed v0.10.0 to main. Verified GitHub commit `5bc6f0a`.

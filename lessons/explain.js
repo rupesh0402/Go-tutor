@@ -1,0 +1,188 @@
+// Prefer a concrete runtime or compiler diagnosis over the surrounding test failure.
+const rules = [
+  [
+    /DATA RACE/i,
+    'Concurrent access',
+    'Two goroutines accessed one location without synchronization. At least one access wrote to it.',
+    'Compare the two stack traces. Protect every access with the same lock or transfer ownership.',
+    'mu.Lock()\ntotal++\nmu.Unlock()',
+  ],
+  [
+    /assignment to entry in nil map/,
+    'Uninitialized map',
+    'The zero value of a map permits reads but cannot accept writes.',
+    'Allocate before assigning the first key.',
+    'counts := make(map[string]int)',
+  ],
+  [
+    /nil pointer|invalid memory address/,
+    'Nil pointer',
+    'A pointer operation tried to access an object that does not exist.',
+    'Find the first frame in your file. Trace where that pointer was assigned and handle a missing value.',
+    'if p == nil { return false }',
+  ],
+  [
+    /index out of range|slice bounds out of range/,
+    'Outside the slice',
+    'An index or slice boundary exceeded the available range.',
+    'Check the empty case first. The last valid element is one before the length.',
+    'if len(s) > 0 { last := s[len(s)-1]; _ = last }',
+  ],
+  [
+    /send on closed channel|close of closed channel/,
+    'Channel already closed',
+    'A send or second close occurred after the channel closed.',
+    'Give one producer ownership of close. Wait for every sender before closing.',
+    'wg.Wait()\nclose(out)',
+  ],
+  [
+    /deadlock|test timed out|still blocked|goroutine leak/i,
+    'Waiting for progress',
+    'An operation is still waiting. A timeout alone cannot identify which goroutine caused it.',
+    'Find a blocked stack frame and its missing sender, receiver, cancellation or Done call.',
+    'select { case out <- v: case <-ctx.Done(): }',
+  ],
+  [
+    /context deadline exceeded|context canceled/,
+    'Request stopped',
+    'The deadline elapsed or a caller cancelled the operation.',
+    'Check the caller’s deadline. Stop outstanding work and preserve the cause.',
+    'if err := ctx.Err(); err != nil { return err }',
+  ],
+  [
+    /interface conversion/,
+    'Type assertion failed',
+    'The dynamic value did not satisfy the requested type.',
+    'Check the boolean result before using the asserted value.',
+    's, ok := value.(string)',
+  ],
+  [
+    /does not implement|missing method|wrong type for method/,
+    'Interface mismatch',
+    'The method set does not match the interface.',
+    'Compare method signatures and check whether the receiver needs a pointer.',
+    'var _ io.Reader = (*Reader)(nil)',
+  ],
+  [
+    /imported and not used|declared and not used/,
+    'Unused name',
+    'Go rejects unused imports and local variables.',
+    'Use the value in the implementation or remove the unnecessary declaration.',
+    '_, err := read()',
+  ],
+  [
+    /no new variables on left side/,
+    'Repeated declaration',
+    'The short declaration adds no names in this scope.',
+    'Use assignment when every name already exists.',
+    'total = next',
+  ],
+  [
+    /undefined:|undeclared name/,
+    'Unknown identifier',
+    'Go cannot resolve the name in this scope.',
+    'Check its spelling, declaration and package import.',
+    'import "fmt"',
+  ],
+  [
+    /missing return|return values/,
+    'Return contract',
+    'A path through the function fails to supply its declared results.',
+    'Check every branch against the signature, including empty input.',
+    'func valid(n int) bool { return n > 0 }',
+  ],
+  [
+    /cannot use|mismatched types|invalid operation/,
+    'Incompatible types',
+    'The supplied value and the required type do not agree.',
+    'Compare the compiler’s two types. Convert only where the conversion makes sense. Parse numeric text explicitly.',
+    'n, err := strconv.Atoi("25")',
+  ],
+  [
+    /syntax error|expected .*found|unexpected |missing import path/,
+    'Syntax error',
+    'The parser could not finish a declaration or expression.',
+    'Check the first reported position and the preceding line for a missing delimiter.',
+    'import "strings"',
+  ],
+  [
+    /no required module|go.mod file not found/,
+    'Module resolution',
+    'The current Go module cannot resolve the import.',
+    'Check the working directory and module path before changing dependencies.',
+    'go env GOMOD',
+  ],
+  [
+    /shares storage|snapshot\[0\]/,
+    'Aliased storage',
+    'Two slices still refer to the same array.',
+    'Allocate independent storage before writing.',
+    'dst := append([]int(nil), src...)',
+  ],
+  [
+    /Success returned .*nil|typed nil/i,
+    'Typed nil',
+    'The interface carries a concrete type even though its pointer is nil.',
+    'Return a nil interface directly on success.',
+    'if ok { return nil }',
+  ],
+  [
+    /panic:/,
+    'Runtime panic',
+    'Execution stopped inside a failing operation.',
+    'Read the panic message, then locate the first frame in your code. Reproduce with the smallest input.',
+  ],
+  [
+    /--- FAIL:|^Expected |^Check main|^Your test missed/m,
+    'Behavior mismatch',
+    'The program ran, but a check observed an unexpected result.',
+    'Compare the reported input and expected output. Trace that case by hand.',
+  ],
+  [
+    /ENOENT|permission denied|Time limit exceeded|no space left/i,
+    'Execution problem',
+    'The grader could not finish. This does not establish a code defect.',
+    'Check the Go installation, available resources and whether the program exits.',
+  ],
+]
+function explain(raw, source = '', lesson = {}, failures = 0) {
+  const match = rules.find(([pattern]) => pattern.test(raw))
+  const [, title, meaning, fix, example] = match || [
+    null,
+    'Check failed',
+    'The diagnostic does not match a known pattern.',
+    'Read the first diagnostic and compare the function with the required signature.',
+  ]
+  const position = raw.match(
+    /(?:^|[\s/\\])((?:main|age_test|words|handler)\.go):(\d+)/m,
+  )
+  const line = position && Number(position[2])
+  const code = line && source.split('\n')[line - 1]?.trim()
+  const evidence = raw
+    .split('\n')
+    .map((s) => s.trim())
+    .find((s) => match?.[0].test(s) || /\.go:\d+:/.test(s))
+  const result = raw.split('\n').find((s) => /\w+_test\.go:\d+:/.test(s))
+  return {
+    title,
+    meaning,
+    fix:
+      title === 'Unknown identifier' && lesson.fn
+        ? require('./coaching').detail(raw, lesson) + ' ' + fix
+        : fix,
+    where: position ? position[1] + ' · line ' + line : '',
+    evidence: (result || evidence || raw).trim().slice(0, 260),
+    code: code?.slice(0, 200),
+    example: failures >= 2 ? example || lesson.example : undefined,
+    guide:
+      failures >= 4
+        ? [
+            '1. Recheck ' + (lesson.signature || 'the function contract'),
+            '2. ' + (lesson.hints?.[1] || fix),
+            '3. Re-run the failing input, then the full tests.',
+          ].join('\n')
+        : undefined,
+    raw: raw.slice(0, 6000),
+  }
+}
+module.exports = { explain }

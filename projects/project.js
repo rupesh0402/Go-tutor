@@ -2,31 +2,50 @@ const fs = require('node:fs/promises')
 const os = require('node:os')
 const path = require('node:path')
 const { go } = require('../engine')
+const { catalog, identify } = require('./catalog')
 
-const template = path.join(__dirname, 'wordfreq')
-const sources = ['main.go', 'words.go']
-const files = [...sources, 'PROJECT.md', 'words_test.go']
-const moduleText = 'module example.com/wordfreq\n\ngo 1.22\n'
-
-function isProject(dir) {
-  return /^wordfreq-[a-zA-Z0-9]{6}$/.test(path.basename(dir))
+async function write(dir, name, text) {
+  const file = path.join(dir, name)
+  await fs.mkdir(path.dirname(file), { recursive: true })
+  await fs.writeFile(file, text, { flag: 'wx' })
 }
 
-async function create(root) {
-  const dir = await fs.mkdtemp(path.join(root, 'wordfreq-'))
-  await fs.writeFile(path.join(dir, 'go.mod'), moduleText)
-  for (const name of files)
-    await fs.copyFile(path.join(template, name), path.join(dir, name))
+// Only catalog paths enter the generated workspace or temporary module.
+async function prepare(dir, spec, names) {
+  await write(dir, 'go.mod', 'module example.com/' + spec.id + '\n\ngo 1.22\n')
+  for (const name of names) {
+    const contents =
+      spec.files?.[name] ??
+      (await fs.readFile(path.join(__dirname, spec.id, name)))
+    await write(dir, name, contents)
+  }
+}
+
+async function create(root, spec = catalog[0]) {
+  const dir = await fs.mkdtemp(path.join(root, spec.id + '-'))
+  await prepare(dir, spec, [
+    ...spec.sources,
+    'PROJECT.md',
+    spec.test,
+    ...(spec.assets || []),
+  ])
   return dir
 }
 
-// Read only regular, bounded source files. Never follow a link to another exercise.
 async function readSources(dir) {
-  if (!isProject(dir) || !(await fs.lstat(dir)).isDirectory())
-    throw Error('Open a generated Word Frequency project.')
+  const spec = identify(dir)
+  if (!spec || !(await fs.lstat(dir)).isDirectory())
+    throw Error('Open a generated project.')
   const snapshot = {}
-  for (const name of sources) {
-    const file = path.join(dir, name)
+  for (const name of spec.sources) {
+    let file = dir
+    const components = name.split('/')
+    for (const segment of components.slice(0, -1)) {
+      file = path.join(file, segment)
+      if (!(await fs.lstat(file)).isDirectory())
+        throw Error('Expected regular project directory for ' + name)
+    }
+    file = path.join(file, components.at(-1))
     const stat = await fs.lstat(file)
     if (!stat.isFile() || stat.size > 256 * 1024)
       throw Error('Expected a regular source file up to 256 KiB: ' + name)
@@ -35,32 +54,26 @@ async function readSources(dir) {
   return snapshot
 }
 
-async function grade(snapshot, signal) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'grade-wordfreq-'))
+async function grade(snapshot, signal, spec = catalog[0]) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'grade-' + spec.id + '-'))
   try {
-    await fs.writeFile(path.join(dir, 'go.mod'), moduleText)
-    for (const name of sources)
-      await fs.writeFile(path.join(dir, name), snapshot[name])
-    for (const name of ['words_test.go', 'grader_test.go'])
-      await fs.copyFile(path.join(template, name), path.join(dir, name))
-    const report = await go(
-      ['test', '-count=1', '-timeout=5s', '.'],
-      dir,
-      '',
-      60000,
-      undefined,
-      signal,
-    )
+    await prepare(dir, spec, [spec.test, 'grader_test.go'])
+    for (const name of spec.sources) await write(dir, name, snapshot[name])
+    const run = (args) => go(args, dir, '', 60000, undefined, signal)
+    const report = await run(['test', '-count=1', '-timeout=5s', '.'])
     if (!/^ok\s/m.test(report)) throw Error('Tests did not complete.')
     const binary = path.join(
       dir,
       process.platform === 'win32' ? 'report.exe' : 'report',
     )
-    await go(['build', '-o', binary, '.'], dir, '', 60000, undefined, signal)
-    const actual = await go([], dir, 'Go code GO\n', 5000, binary, signal)
-    if (actual !== 'code 1\ngo 2\n')
+    await run(['build', '-o', binary, '.'])
+    if (spec.stdout === undefined) return
+    const actual = await go([], dir, spec.stdin, 5000, binary, signal)
+    if (actual !== spec.stdout)
       throw Error(
-        'Check main. Expected "code 1\\ngo 2\\n", got ' +
+        'Check main. Expected ' +
+          JSON.stringify(spec.stdout) +
+          ', got ' +
           JSON.stringify(actual.slice(0, 100)),
       )
   } finally {
@@ -68,4 +81,4 @@ async function grade(snapshot, signal) {
   }
 }
 
-module.exports = { create, readSources, grade, isProject, sources }
+module.exports = { create, readSources, grade, identify, catalog }

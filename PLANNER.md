@@ -2,9 +2,15 @@
 
 Read [DECISIONS.md](DECISIONS.md) first. Prepend decisions before handoff. Record start, action, evidence and stop condition.
 
-**Baseline** · v0.11.0 · Reviewed 30 December 2026
+**Baseline** · v0.12.0 · Reviewed 30 December 2026
 
-**Next milestone** · Timed interview practice and debriefs · Planned
+**Current targets** · P0, P1 and P2
+
+- **P0** · Verify diagnostic explanations, progressive repairs, comparison and spaced review. Expand supported errors using learner feedback.
+- **P1** · Maintain 57 graded exercises, SQLite practice and three optional projects. Extend independent code review and persistent services.
+- **P2** · Exercise scheduler traces, memory retention, GC, races, fuzzing, benchmarks, profiles and incident response. Expand realistic incident scenarios.
+
+Defer timed interview expansion and model personalization.
 
 Use this document to choose and track work. The [README](README.md) covers installation, daily use and development. The priority order below is a proposal. No delivery dates are committed.
 
@@ -21,7 +27,7 @@ A beginner opens the editor, learns one idea at a time, writes the code, gets us
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.11.0
+## Available in v0.12.0
 
 | Area | What works | Current limit |
 | --- | --- | --- |
@@ -30,7 +36,7 @@ Track guided passes and independent attempts separately. Course completion alone
 | Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels, worked solutions after three failed submissions and timing adjusted by prior performance | Six alternate review tasks. Other topics use a fresh attempt on the same task. |
 | Validation | Local Go parser after a 350 ms pause. Optional automatic checks or confirmed Run and Check compiles or tests the current buffer. One lesson tests learner-written tests against faulty implementations. | Single-file checks sample behavior. They cannot establish race freedom, complexity or overall design quality. |
 | Progress | Guided passes open fresh exercises. History counts attempts, hints, passes and independent passes. Docker editors share saved work and checkpoints. | Use one editor at a time. Independent reviews are queued locally. Export and a visual dashboard remain open. |
-| Curriculum | 38 core exercises plus 18 optional drills. Five refreshers lead into interfaces, concurrency, CLI, HTTP and algorithms | Includes a timed two-sum interview. Full service projects and comprehensive interview tracks remain open. |
+| Curriculum | 57 core exercises plus 18 optional drills. Five refreshers lead into interfaces, concurrency, CLI, HTTP and algorithms | Includes a timed two-sum interview. Full service projects and comprehensive interview tracks remain open. |
 | AI | Optional Ask AI after a hint, with model selection, prompt preview and consent. Routine edits use no model calls. | Requires an available VS Code model provider. No ongoing AI tutoring or automatic code sharing. |
 
 Implementation references include [lessons](lesson.js), [course flow](course.js), [editor commands](extension.js), [checks](engine.js), [checkpoints](checkpoint.js) and [desktop launcher](go-tutor).
@@ -94,7 +100,7 @@ These are total targets including existing lessons once mapped. They are plannin
 | Data structures and algorithms | 100 | Search, trees, graphs, dynamic programming |
 | System design | 30 | Capacity, queues, reliability, failure recovery |
 | Interview preparation | 50 | Timed rounds, debugging and design reviews |
-| **Total** | **380** | **38 core exercises and 18 optional drills available today** |
+| **Total** | **380** | **57 core exercises and 18 optional drills available today** |
 
 ## Further backlog
 

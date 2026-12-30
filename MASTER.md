@@ -31,6 +31,15 @@ Start a new chat in this directory. Read [AGENTS.md](AGENTS.md), then [DECISIONS
 
 | File | Responsibility |
 | --- | --- |
+| [lessons/alternatives.js](lessons/alternatives.js) | Compare second implementations and their trade-offs after repeated failures. |
+| [lessons/explain.js](lessons/explain.js) | Classify diagnostics, extract source locations and prepare progressive explanations. |
+| [lessons/lab.js](lessons/lab.js) | Build exercises with embedded repairs and optional deliberate failures. |
+| [lessons/language.js](lessons/language.js) | Teach assertions, reflection, generics, test doubles, bounds and refactoring. |
+| [lessons/practice.js](lessons/practice.js) | Generate optional SQLite, trace, memory, benchmark, profiling and fuzz files. |
+| [lessons/review.js](lessons/review.js) | Pick a local post-pass review prompt from Go source patterns. |
+| [lessons/runtime.js](lessons/runtime.js) | Exercise cancellation boundaries, scheduling, memory ownership and allocation. |
+| [lessons/systems.js](lessons/systems.js) | Practice SQL, idempotency, quorum overlap, probes, retries, trees and dynamic programming. |
+| [lessons/traces.js](lessons/traces.js) | Step through illustrative channel and memory states. |
 | [lessons/drill.js](lessons/drill.js) | Construct lesson metadata from signatures, goals, clues, imports and Go test bodies. |
 | [lessons/refresher.js](lessons/refresher.js) | Combine fundamentals in five practical exercises. |
 | [lessons/basics.js](lessons/basics.js) | Retain introductory printing, arithmetic and control flow practice. |
@@ -53,6 +62,9 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 
 | File | Responsibility |
 | --- | --- |
+| [projects/catalog.js](projects/catalog.js) | Register projects and identify generated folders. |
+| [projects/pipeline.js](projects/pipeline.js) | Package pipeline sources, cancellation tests, reference answer and brief. |
+| [projects/service.js](projects/service.js) | Package a multi-package API, Dockerfile, concurrent tests and reference answer. |
 | [projects/commands.js](projects/commands.js) | Register launch and grading, render project controls, collect consent, handle cancellation and track failed submissions. |
 | [projects/project.js](projects/project.js) | Create attempt folders, validate source files and run tests and the executable in a fresh Go module. |
 | [projects/solution.js](projects/solution.js) | Supply the two reference files for feedback and regression checks. |
@@ -83,6 +95,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | --- | --- |
 | [test-host.sh](test-host.sh) | Launch isolated VS Code with the development extension. |
 | [host-tests.js](host-tests.js) | Verify activation, command registration, sidebar opening and unrelated editor behavior. |
+| [tests/advanced.test.js](tests/advanced.test.js) | Reproduce panics, test sidebar behavior and grade alternate solutions. |
 | [tests/adaptive.test.js](tests/adaptive.test.js) | Check diagnostic categories, review timing, predictions and alternate exercises. |
 | [tests/checkpoint.test.js](tests/checkpoint.test.js) | Verify shared state and checkpoint path handling. |
 | [tests/course.test.js](tests/course.test.js) | Test progression, file preservation and solution fixtures. |
