@@ -70,6 +70,14 @@ Click the **Go Tutor** book icon in the activity bar or press F1 and choose **Go
 
 The panel shares course progress with inline coaching. It uses local checks and does not call a model. After upgrading an active session, save your work and run **Developer: Reload Window** to load the new view.
 
+### Plan your next session
+
+Select **Choose path** to start as a new programmer, a returning developer or a specialist. The suggested entry point changes with your choice. Lesson IDs and previous attempts stay intact. Open **Learn** for the walkthrough, Glossary and Visualize execution. Select a scene, step forward or back, play, pause or reset. These diagrams illustrate possible states. Run the real program in Experiment to compare. Use **Aa** to increase text size.
+
+**Practice** groups the terminal, error explanations and Setup check. It can detect unsaved work and missing module files. **Review** shows the 12 skill groups, independent passes, due topics and available project assessments. Choose **Stage checks** for an independent coding task on a previously passed skill. Group numbers organize skills by topic. The lesson sequence revisits earlier groups as applications grow.
+
+After teach-back, Mastery schedules recall at intervals of 1, 3, 7, 14 and 30 days. A miss restarts the sequence and requires another independent coding pass. The dashboard labels a skill retained only after a successful delayed check.
+
 ## Practice real Go commands
 
 Save your file first. In the editor, press **F1 → Go Drill Coach: Open Lesson Terminal** or click the terminal icon above the Go file. Each new terminal starts in that exercise's folder. Open another after switching lessons.

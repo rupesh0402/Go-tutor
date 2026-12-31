@@ -1,5 +1,7 @@
 const { randomBytes } = require('node:crypto')
 const lessons = require('./lesson')
+const journey = require('./lessons/journey')
+const visuals = require('./lessons/visuals')
 
 function location(message, doc) {
   const match = /(?:^|\s)(?:\.\/)?(main|age_test)\.go:(\d+)(?::\d+)?:/m.exec(
@@ -63,6 +65,9 @@ function model(
   return {
     ...common,
     title: l.name,
+    stage:
+      'Stage ' + journey.stage(l.id).index + ' · ' + journey.stage(l.id).title,
+    scene: guided ? visuals.preferred(l.id) : undefined,
     discussion: guided
       ? { id: l.id, key: l.id + '/' + session.started }
       : undefined,
@@ -130,7 +135,16 @@ function model(
       ...(session.failures >= 3 ? ['compare'] : []),
       'terminal',
       ...(guided
-        ? ['explainLine', 'experiment', 'reviewBasics', 'explainTerminal']
+        ? [
+            'explainLine',
+            'experiment',
+            'reviewBasics',
+            'explainTerminal',
+            'glossary',
+            'setupCheck',
+            'path',
+            'stageCheck',
+          ]
         : []),
       ...(session.generated && require('./lessons/practice').practice(l.id)
         ? ['lab']
@@ -160,11 +174,31 @@ function markup() {
  button:hover{background:var(--vscode-button-secondaryHoverBackground)}button:focus-visible{outline:2px solid var(--vscode-focusBorder);outline-offset:2px}
  button:first-child{flex-basis:100%;background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
  button:first-child:hover{background:var(--vscode-button-hoverBackground)}button:disabled{opacity:.6}nav{margin-top:12px}
+ [hidden]{display:none!important}
+ #dock{position:sticky;top:0;z-index:1;background:var(--vscode-sideBar-background,var(--vscode-editor-background));padding:5px 0}
+ #dock button{width:100%}
+ #tabs{display:flex;gap:4px;margin:10px 0}
+ #tabs button{flex:1;background:transparent;color:inherit;border-bottom:2px solid transparent}
+ #tabs button[aria-pressed=true]{border-bottom-color:var(--vscode-focusBorder);font-weight:bold}
+ #save{color:var(--vscode-editorWarning-foreground)}
+ #scene{width:100%;padding:6px;background:var(--vscode-dropdown-background);color:var(--vscode-dropdown-foreground)}
+ .large,.large code{font-size:110%}.larger,.larger code{font-size:120%}
+ #scores,#stages p{white-space:pre-line}
+ #picture{min-height:6em}
+ summary{cursor:pointer}
+ @media(forced-colors:active){button,select{border:1px solid ButtonText}#tabs button[aria-pressed=true]{outline:2px solid Highlight}}
  </style></head><body>
  <header><span id="mode"></span><span id="count"></span></header><progress aria-label="Course progress"></progress>
- <small id="level"></small>
+ <small id="stage"></small> <small id="level"></small>
+ <div id="dock"></div>
+ <small id="save" role="status"></small>
  <h1 id="title"></h1><p id="task"></p>
+ <div id="tabs" role="group" aria-label="Instructor section"><button id="tab-learn">Learn</button><button id="tab-practice">Practice</button><button id="tab-review">Review</button><button id="font" aria-label="Cycle text size">Aa</button></div>
  <nav aria-label="Lesson controls"></nav>
+ <section id="dashboard" hidden><h2>Your next session</h2><p id="advice"></p><p id="scores"></p><h2>Learning path</h2><div id="stages"></div></section>
+ <details id="visual" hidden><summary>Visualize execution</summary><p>Illustration of one possible run. Your program can behave differently.</p>
+ <select id="scene" aria-label="Illustration"></select><code id="picture" aria-live="polite"></code><p id="number"></p>
+ <button id="prev">Previous</button> <button id="play">Play</button> <button id="next">Next</button> <button id="rewind">Reset</button></details>
  <section id="trace" hidden><h2>Lesson walkthrough</h2><code id="diagram"></code><p id="caption"></p><button id="back">Back</button> <button id="forward">Next</button></section>
  <section id="discussion" hidden aria-live="polite">
  <h2 id="phase"></h2><p id="question"></p><p id="probe"></p><div id="responses"></div>
@@ -184,7 +218,8 @@ function markup() {
  <section id="commands"><h2>In your terminal</h2><small>Save your file first</small><code id="command"></code><p id="why"></p></section>
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
- const names={experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const panel=(${require('./lessons/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
+ const names={stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length
@@ -222,7 +257,7 @@ function markup() {
      option(c.choices.length?'Just tell me':'Compare your reasoning','tell')
    }
  }
- let previous=''
+ let previous='',lastLabels=''
  window.addEventListener('message',({data:m})=>{
   for(const id of ['title','task','step','mode','concept','example','command','why','hint','previous','solution']){
     const value=m[id]||''
@@ -254,18 +289,23 @@ function markup() {
   el('task').hidden=m.task===m.step||!m.task
   const nav=document.querySelector('nav'), key=m.actions.join()+m.title+m.auto+m.mastery?.placement
   if(previous!==key){
-   previous=key;nav.replaceChildren()
+   previous=key;nav.replaceChildren();el('dock').replaceChildren()
    for(const action of m.actions){
     const b=document.createElement('button')
     b.textContent=action==='auto'?(m.auto?'Auto: On':'Auto: Off'):m.paused?'Resume':names[action]
     if(action==='mastery'&&m.mastery?.placement)b.textContent='Start placement'
     if(action==='startProject'&&m.mode==='Independent project')b.textContent='New Attempt'
     b.onclick=()=>api.postMessage(action)
-    nav.append(b)
+    b.dataset.action=action
+    if(action===m.actions[0])el('dock').append(b)
+    else nav.append(b)
    }
-   api.postMessage({rendered:Array.from(nav.children,b=>b.textContent)})
+
   }
-  for(const b of nav.children)b.disabled=!!m.busy && b.textContent!=='Auto: On'
+  panel(m)
+  const labels=Array.from(document.querySelectorAll('#dock button,nav button'),b=>b.textContent)
+  if(labels.join()!==lastLabels){api.postMessage({rendered:labels});lastLabels=labels.join()}
+  for(const b of document.querySelectorAll('#dock button,nav button'))b.disabled=!!m.busy && b.textContent!=='Auto: On'
  })
  api.postMessage('ready')
  </script></body></html>`

@@ -172,7 +172,10 @@ exports.activate = async (context) => {
                 stale: lastFeedback.version !== current()?.version,
               }
             : undefined),
-        mastery.summary(skills(), history(), session?.id),
+        {
+          ...mastery.summary(skills(), history(), session?.id),
+          unsaved: active() && current().isDirty,
+        },
       ),
     )
     status.hide()
@@ -989,6 +992,29 @@ exports.activate = async (context) => {
     log.show(true)
   }
   let tutoring = false
+  require('./lessons/study').register(
+    vscode,
+    command,
+    skills,
+    saveSkills,
+    history,
+    () => session,
+    active,
+    async (id) => {
+      if (busy || tutoring || session?.assessment || !ws.isTrusted) return
+      const folder = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')
+      if (!folder)
+        return ui.showInformationMessage('Open a practice folder first.')
+      disable()
+      await store.update('beforeAssessment', session)
+      await begin(
+        adaptive.review(lessons.lookup(id)),
+        folder.uri.fsPath,
+        session,
+        'code',
+      )
+    },
+  )
   command('mastery', async () => {
     if (busy || tutoring || !ws.isTrusted) return
     if (session?.assessment) {
@@ -1124,6 +1150,9 @@ exports.activate = async (context) => {
       if (!state.focused) pending.cancel()
     }),
     ui.onDidChangeVisibleTextEditors(refresh),
+    ws.onDidSaveTextDocument((doc) => {
+      if (doc === current()) refresh()
+    }),
     ws.onDidChangeTextDocument((e) => {
       if (e.document === current() && active()) {
         if (e.contentChanges.length) queue()

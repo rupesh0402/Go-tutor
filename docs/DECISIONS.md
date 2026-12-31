@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Organize guided learning and schedule delayed reviews
+
+- **Start** — Open Choose path, Learn, Practice and Review in the sidebar. Select Stage checks to launch a fresh coding check.
+- **Change** — Wire the dashboard, saved path, primer, glossary and 12 illustrations through `src/instructor.js`, `src/extension.js` and `package.json`. Space delayed recall in `src/lessons/mastery.js`. Keep course numbering stable.
+- **Verify** — Pass 51 focused tests, VSIX build and isolated VS Code host tests. Simulate the mixed final and a missed 30-day review in `tests/journey.test.js` and `tests/mastery.test.js`.
+- **Stop** — Distinguish illustrations from live traces. Do not replace the live editor.
+- **Next** — Expand runnable examples, independent practice and mentoring.
+
 ## Correct arithmetic grading and introduce types in order
 
 - **Start** — Test a single zero with a nonzero input in lesson 4.

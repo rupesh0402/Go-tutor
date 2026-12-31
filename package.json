@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -114,6 +114,22 @@
       {
         "command": "goDrill.reviewBasics",
         "title": "Go Drill Coach: Review Basics"
+      },
+      {
+        "command": "goDrill.path",
+        "title": "Go Drill Coach: Choose Learning Path"
+      },
+      {
+        "command": "goDrill.glossary",
+        "title": "Go Drill Coach: Glossary"
+      },
+      {
+        "command": "goDrill.stageCheck",
+        "title": "Go Drill Coach: Stage Checks"
+      },
+      {
+        "command": "goDrill.setupCheck",
+        "title": "Go Drill Coach: Setup Check"
       }
     ],
     "keybindings": [

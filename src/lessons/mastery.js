@@ -396,12 +396,34 @@ function map(s, history) {
   )
   return lines.join('\n')
 }
-function next(s, history, now = Date.now()) {
+const intervals = [1, 3, 7, 14, 30]
+function next(s, history, now = Date.now(), ongoing = false) {
   if (s.placement.length < placement.length) {
     const [id, prompt, answer] = placement[s.placement.length]
     return { kind: 'placement', id, prompt, answer }
   }
+  const due = lessons
+    .filter(
+      (l) => s.skills[l.id]?.reviewAt <= now && level(s, history, l.id) === 5,
+    )
+    .sort((a, b) => s.skills[a.id].reviewAt - s.skills[b.id].reviewAt)[0]
+  // A growing backlog must not starve the next skill or interrupt the mixed final.
   const incomplete = lessons.filter((l) => level(s, history, l.id) < 5)
+  const canReview =
+    (s.complete && ongoing) ||
+    (incomplete.length &&
+      (s.turn % 5 === 0 || !incomplete.some((l) => history[l.id]?.passes)))
+  if (due && canReview) {
+    const q = bank[due.id]
+    const edge = s.skills[due.id].spacing % 2 === 0
+    return {
+      kind: 'retention',
+      id: due.id,
+      prompt: edge ? q.edge : q.recall,
+      answer: edge ? q.result : q.answer,
+      scheduled: true,
+    }
+  }
   const ready = incomplete.filter((l) => {
     const r = s.skills[l.id]
     return history[l.id]?.passes && (!r || r.due <= s.turn || r.time <= now)
@@ -421,7 +443,10 @@ function next(s, history, now = Date.now()) {
   if (
     incomplete.length &&
     prior &&
-    (blocked || (s.turn - s.skills[prior.id].due >= 16 && s.turn % 5 === 0))
+    (blocked ||
+      (!s.skills[prior.id].reviewAt &&
+        s.turn - s.skills[prior.id].due >= 16 &&
+        s.turn % 5 === 0))
   ) {
     const { id } = prior
     return {
@@ -478,12 +503,27 @@ function record(s, task, correct, now = Date.now()) {
     if (kind === 'recall' || kind === 'final') r.recall = false
     if (kind !== 'teach') r.edge = false
     if (kind === 'edge') r.edgeMiss = true
-    if (['code', 'practical', 'final'].includes(kind)) r.redo = true
+    if (['code', 'practical', 'final', 'retention'].includes(kind)) r.redo = true
     if (kind === 'final' || kind === 'practical') s.final = 0
     s.complete = false
   } else if (kind === 'code') r.redo = false
   else if (kind === 'teach') r.taught = true
   else if (kind !== 'retention') r[kind] = true
+  if (!correct) {
+    delete r.reviewAt
+    r.spacing = 0
+    r.retained = false
+  } else if (
+    kind === 'teach' ||
+    (kind === 'retention' && (task.scheduled || !r.reviewAt))
+  ) {
+    r.spacing =
+      kind === 'teach'
+        ? 0
+        : Math.min((r.spacing || 0) + 1, intervals.length - 1)
+    r.retained = !!task.scheduled
+    r.reviewAt = now + intervals[r.spacing] * 86400000
+  }
   const gap = !correct || kind === 'recall' ? 2 : 0
   r.due = s.turn + gap
   r.time = now + gap * 12 * 60 * 60 * 1000
@@ -509,6 +549,8 @@ function summary(s, history, id) {
         lessons.filter((l) => level(s, history, l.id) === 5).length +
         '/75'
   return {
+    profile: s.path,
+    dashboard: require('./journey').dashboard(s, history),
     label,
     complete: !!s.complete,
     placement: s.placement.length < placement.length,
@@ -521,7 +563,7 @@ async function tutor(ui, state, history, save, launch, showMap) {
     await save(state)
   }
   while (state.placement.length < placement.length) {
-    const task = next(state, history)
+    const task = next(state, history, Date.now(), true)
     const reply = await ui.showInputBox({
       title:
         'Placement · ' +
@@ -568,7 +610,7 @@ async function tutor(ui, state, history, save, launch, showMap) {
     }
   }
   for (;;) {
-    const task = next(state, history)
+    const task = next(state, history, Date.now(), true)
     const { kind, id, prompt, answer } = task
     if (kind === 'complete') return showMap()
     if (kind === 'wait')

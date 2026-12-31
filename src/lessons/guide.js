@@ -172,7 +172,7 @@ const walk = {
 function guide(l, history) {
   const e = examples[l.id]
   const gaps = prerequisites(l.id).filter((p) => !history[p.id]?.passes)
-  const frames = []
+  const frames = [...(require('./journey').intro[l.id] || [])]
   if (gaps.length)
     frames.push([
       'Useful background · Review basics',
