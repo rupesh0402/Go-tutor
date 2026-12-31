@@ -148,11 +148,11 @@ const walk = {
     'Println starts the next line with Next',
   ],
   add: [
-    'cost(2.5, 3)',
-    'price = 2.5 (float64), qty = 3 (int)',
-    'float64(qty) → 3.0',
-    '2.5 × 3.0 → 7.5',
-    'return → value → Println',
+    'main calls double(4) before it can print anything',
+    'A new call gets its own n = 4',
+    'n + n evaluates to 8',
+    'return sends 8 back. This call ends and its local n goes out of scope.',
+    'main resumes. Println receives 8 and writes it on one line.',
   ],
   bill: [
     'outer price = 5, fee = 3',

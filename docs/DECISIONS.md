@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Correct arithmetic grading and introduce types in order
+
+- **Start** — Test a single zero with a nonzero input in lesson 4.
+- **Change** — Strengthen cases and report exact mismatches in `src/lessons/basics.js`. Teach calls before mixed arithmetic in `src/lessons/foundations.js` and `src/lessons/guide.js`. Distinguish terminal failures in `src/lessons/explain.js`.
+- **Verify** — Reproduce the false pass with `tests/journey.test.js` before the fix. Pass 64 focused tests after the fix, including all 40,401 in-range input pairs for mean.
+- **Stop** — Preserve existing lesson folders and saved work. Existing visible tests remain as authored.
+- **Next** — Add the beginner path, review dashboard and visual explanations.
+
 ## Teach the syntax and connect lessons to projects
 
 - **Start** — Save open edits and run Developer: Reload Window in the attached VS Code window. Resume Guided lesson 4 with Continue Course. Open Experiment to compare conversion before and after division.

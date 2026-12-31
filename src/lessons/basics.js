@@ -20,7 +20,9 @@ module.exports = [
     'func twice(n int) int { return n * 2 }',
     'Which operator combines two numbers?',
     'Use return with the expression a + b.',
-    'for _,c:=range [][3]int{{3,4,7},{-2,5,3},{0,0,0},{-3,-4,-7}} {if got:=add(c[0],c[1]);got!=c[2]{t.Fatalf("add(%d,%d) got %d, want %d",c[0],c[1],got,c[2])}}',
+    `for a:=-15;a<=15;a++ {for b:=-15;b<=15;b++ {
+ if got,want:=add(a,b),a+b;got!=want {t.Fatalf("add(%d, %d) got %d, want %d",a,b,got,want)}
+}}`,
   ),
   drill(
     'bill',
@@ -31,7 +33,7 @@ module.exports = [
     'const extra = 2\ntotal := n * 4\nreturn total + extra',
     'What stays fixed across orders?',
     'Store price * qty in a local variable. Add the fee once.',
-    'if bill(4,3)!=15 || bill(9,0)!=3 || bill(0,4)!=3 {t.Fatal("4 × 3 plus fee should cost 15, empty orders cost 3")}',
+    `for price:=0;price<=20;price++ {for qty:=0;qty<=12;qty++ { if got,want:=bill(price,qty),price*qty+3;got!=want {t.Fatalf("bill(%d, %d) got %d, want %d",price,qty,got,want)} }}`,
   ),
   drill(
     'mean',
@@ -42,7 +44,15 @@ module.exports = [
     'float64(7) / 2 gives 3.5',
     'What happens when 3 / 2 uses integers?',
     'Convert the sum before dividing by 2.',
-    'if mean(1,2)!=1.5 || mean(-5,2)!=-1.5 || mean(0,0)!=0 {t.Fatal("mean(1,2) should be 1.5")}',
+    `verify:=func(a,b int) {
+ t.Helper()
+ if got,want:=mean(a,b),float64(a+b)/2;got!=want {t.Fatalf("mean(%d, %d) got %g, want %g",a,b,got,want)}
+}
+verify(1,2)
+verify(-5,2)
+verify(0,10)
+verify(10,0)
+for a:=-100;a<=100;a++ {for b:=-100;b<=100;b++ {verify(a,b)}}`,
   ),
   drill(
     'even',
@@ -53,7 +63,7 @@ module.exports = [
     'return n % 3 == 0 tests divisibility by 3.',
     'What remainder does an even number leave?',
     'Compare the remainder after dividing by 2 to zero.',
-    'if !even(0)||even(-3)||!even(-4)||even(1){t.Fatal("0 and -4 are even, -3 and 1 are odd")}',
+    `for n:=-101;n<=101;n++ {if got,want:=even(n),n%2==0;got!=want {t.Fatalf("even(%d) got %t, want %t",n,got,want)}}`,
   ),
   drill(
     'clamp',
@@ -64,7 +74,7 @@ module.exports = [
     'if age < 0 { return 0 }',
     'Which two cases need correction?',
     'Handle a negative value first, then an excessive value. Otherwise return n.',
-    'for _,v:=range []int{-2,0,47,100,105}{if clamp(v)!=max(0,min(100,v)){t.Fatal("Check boundary for",v)}}',
+    `for v:=-20;v<=120;v++ {if got,want:=clamp(v),max(0,min(v,100));got!=want {t.Fatalf("clamp(%d) got %d, want %d",v,got,want)}}`,
   ),
   drill(
     'label',
@@ -75,7 +85,7 @@ module.exports = [
     'switch n { case 0: return "zero"; default: return "nonzero" }',
     'Which result is the default?',
     'Switch on code. Return a quoted string in each case.',
-    'if label(200)!="ok"||label(404)!="missing"||label(500)!="other"{t.Fatal("Check 200, 404 and unknown codes")}',
+    `for _,code:=range []int{200,404,500,201,0,-1,403,204} {want:="other"; if code==200{want="ok"}else if code==404{want="missing"};if got:=label(code);got!=want{t.Fatalf("label(%d) got %q, want %q",code,got,want)}}`,
   ),
   drill(
     'sum',
@@ -86,6 +96,6 @@ module.exports = [
     'for i := 0; i < 3; i++ { total += i }',
     'Should the loop include n?',
     'Start at 1 and continue while i <= n. Return the accumulated total after the loop.',
-    'if sum(-2)!=0||sum(0)!=0||sum(1)!=1||sum(5)!=15{t.Fatal("sum(5) should include 5 and give 15")}',
+    `want:=0;for n:=-5;n<=100;n++ {if n>0{want+=n};if got:=sum(n);got!=want{t.Fatalf("sum(%d) got %d, want %d",n,got,want)}}`,
   ),
 ]

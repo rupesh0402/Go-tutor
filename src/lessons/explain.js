@@ -1,6 +1,37 @@
 // Prefer a concrete runtime or compiler diagnosis over the surrounding test failure.
 const rules = [
   [
+    /function main is undeclared|main function is undeclared|is not a main package|cannot run .*_test.go/i,
+    'This file needs a different command',
+    'go run starts an executable at func main(). Most course functions are called by tests.',
+    'For a function exercise, open the lesson terminal and run go test -v. For an executable, check the package name and main function.',
+  ],
+  [
+    /no Go files|stat .*\.go: no such file|cannot find main module|directory prefix .*does not contain main module/i,
+    'Check the terminal folder',
+    'The Go command reads files in the current folder. A terminal can stay in the previous exercise after you advance.',
+    'Choose Terminal in the instructor. Compare the folder with the open file, save and retry the suggested command.',
+  ],
+  [
+    /go: command not found|go is not recognized|spawn go ENOENT/i,
+    'Go is unavailable here',
+    'This terminal cannot find the compiler.',
+    'Open Setup check in the instructor and verify go version in the same environment.',
+  ],
+  [
+    /benchmark.*alloc|allocations?.*want|allocated too many/i,
+    'Check allocation cost',
+    'Correct results can still use excessive temporary storage.',
+    'Run go test -bench . -benchmem on a benchmark. Compare allocations per operation before and after one change.',
+  ],
+  [
+    /\w+\(.*\) got .*, want /,
+    'Trace the failing input',
+    'The test shows what your function returned after “got” and the expected result after “want”.',
+    'Substitute these exact arguments in your code. Write down each intermediate value. Where does it first diverge?',
+  ],
+
+  [
     /Practice goal/,
     'Practice the required idea',
     'This exercise checks both the result and how you construct it.',
@@ -31,7 +62,7 @@ const rules = [
     /expected ['`]?package['`]?, found ['`]?EOF/i,
     'Missing package declaration',
     'EOF means end of file. Go reached the end of the saved file before finding a package declaration. It may be empty or contain only comments.',
-    'Open the lesson’s main.go. Start with package main, add func main() and save. Use Open Lesson Terminal so Go reads the same file. Run go run main.go for Hello, Go! or go test -v for function exercises.',
+    'Open the lesson’s main.go. Start with package main and save. Add func main() only for executable exercises. Use Open Lesson Terminal so Go reads the same file. Run go run main.go for Hello, Go! or go test -v for function exercises.',
     'package main\n\nfunc main() {}',
   ],
   [

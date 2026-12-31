@@ -12,12 +12,12 @@ const examples = {
   add: [
     'Give a calculation a name so other code can reuse it',
     'Read func add(a, b int) int from left to right. func declares a function. add is its name. Inside (), a and b are parameter names. The comma separates them. Both have type int, a whole number. Writing a int, b int means the same thing. The last int is the result type. Braces contain the instructions.',
-    'In add(10, 20), the arguments 10 and 20 initialize local copies a and b in order. return ends this call and sends a value back. The caller can store, print or pass that value to another function. With different types, write each group separately. Go needs an explicit conversion to multiply an int variable by a float64 variable.',
-    'value := cost(2.5, 3)\nfmt.Println(value)',
-    '7.5',
-    'Remove float64 around qty. Explain the error. Restore it, then swap the two arguments. Does 2.5 fit in an int?',
+    'In add(10, 20), the arguments 10 and 20 initialize local copies a and b in order. return ends this call and sends a value back. The caller can store, print or pass that value to another function. With different types, write each group separately. For example, greet(name string, age int) takes text followed by a whole number.',
+    'fmt.Println(double(4))',
+    '8',
+    'Try double(0). Then call double("four"). Why does the compiler reject this argument?',
     'fmt.Println',
-    'func cost(price float64, qty int) float64 {\n    return price * float64(qty)\n}',
+    'func double(n int) int {\n    return n + n\n}',
   ],
   bill: [
     'Separate a fixed rule from changing data',
@@ -34,8 +34,9 @@ const examples = {
     'A constant like 2 can fit an operand of type float64. An int variable needs a conversion. Parentheses change which calculation happens first.',
     'n := 7\nfmt.Println(float64(n/2), float64(n)/2)',
     '3 3.5',
-    'Try -7. Compare truncation toward zero with rounding down.',
+    'Try -7. Then try cost(2.5, 3). Remove float64 around qty in cost and repair the type mismatch.',
     'math.Floor',
+    'func cost(price float64, qty int) float64 {\n    return price * float64(qty)\n}',
   ],
   even: [
     'Turn arithmetic into a yes or no decision',

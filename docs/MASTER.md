@@ -18,6 +18,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 | File | Responsibility |
 | --- | --- |
+| [tests/journey.test.js](../tests/journey.test.js) | Check exact boundary diagnostics and learning path regressions. |
 | [package.json](../package.json) | Declare extension entry point, Run and Check toolbar action, commands, menus, shortcuts, sidebar and npm scripts. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
 | [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview and report its visible button labels. |
