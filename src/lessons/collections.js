@@ -16,7 +16,7 @@ module.exports = [
     'filter',
     'Building slices',
     'func filter(nums []int) []int',
-    'Collect even values in order without changing nums.',
+    'Use append to collect even values in order without changing nums.',
     'append returns the updated slice. Its backing array can change, so keep the returned value.',
     'var out []int; out = append(out, 7)',
     'Where should each matching value go?',

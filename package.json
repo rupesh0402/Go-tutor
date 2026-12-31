@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -58,7 +58,8 @@
       },
       {
         "command": "goDrill.check",
-        "title": "Go Drill Coach: Run and Check"
+        "title": "Go Drill Coach: Run and Check",
+        "icon": "$(play)"
       },
       {
         "command": "goDrill.help",
@@ -97,6 +98,22 @@
       {
         "command": "goDrill.auto",
         "title": "Go Drill Coach: Toggle Automatic Checks"
+      },
+      {
+        "command": "goDrill.explainLine",
+        "title": "Go Drill Coach: Explain This Line"
+      },
+      {
+        "command": "goDrill.experiment",
+        "title": "Go Drill Coach: Experiment"
+      },
+      {
+        "command": "goDrill.runExperiment",
+        "title": "Go Drill Coach: Run Experiment"
+      },
+      {
+        "command": "goDrill.reviewBasics",
+        "title": "Go Drill Coach: Review Basics"
       }
     ],
     "keybindings": [
@@ -109,6 +126,11 @@
     ],
     "menus": {
       "editor/title": [
+        {
+          "command": "goDrill.check",
+          "when": "editorLangId == go",
+          "group": "navigation@-1"
+        },
         {
           "command": "goDrill.terminal",
           "when": "editorLangId == go",

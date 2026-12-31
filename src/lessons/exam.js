@@ -8,9 +8,9 @@ function read(text) {
   }
 }
 read(`
-hello|Which function runs after executable initialization? Name only.|main/main()|How many lines does an empty main function print by itself?|0/zero|Distinguish package declaration, entry point and output. Comments never execute.
-add|Which keyword sends a result back to the caller?|return|What does double(-3) return if it returns n+n?|-6|Trace arguments into parameters. Returning a value does not print it.
-bill|Which keyword declares a fixed value?|const|Can a variable initialized with := be reassigned in the same scope using =?|yes/true|Separate a fixed fee from a changing quantity. Explain why reassignment of the fee fails.
+hello|Which function runs after executable initialization? Name only.|main/main()|How many lines does an empty main function print by itself?|0/zero|Distinguish package declaration, entry point and output. Explain automatic semicolon insertion and how Println ends a line.
+add|Which keyword sends a result back to the caller?|return|What does double(-3) return if it returns n+n?|-6|Trace arguments into grouped parameters and give a mixed-type example. Explain how return differs from printing.
+bill|Which keyword declares a fixed value?|const|Can a variable initialized with := be reassigned in the same scope using =?|yes/true|Separate a fixed fee from a changing quantity. Explain type inference, reassignment and why a constant cannot change.
 mean|What is 9 / 4 with two int variables?|2|What is float64(-5 / 2)?|-2/-2.0|Integer division truncates toward zero. Convert an operand before dividing to keep fractions.
 even|Which operator gives the integer remainder?|%|What is -5 % 2 in Go?|-1|Remainder follows the dividend sign. Check oddness against zero instead of one.
 clamp|Which keyword starts a conditional branch?|if|Clamp 101 into the inclusive interval [1, 100]. What is returned?|100|Separate below, inside and above. Explain why a boundary is already valid.

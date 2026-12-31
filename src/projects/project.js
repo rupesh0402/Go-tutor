@@ -11,24 +11,31 @@ async function write(dir, name, text) {
 }
 
 // Only catalog paths enter the generated workspace or temporary module.
-async function prepare(dir, spec, names) {
+async function prepare(dir, spec, names, blank = false) {
   await write(dir, 'go.mod', 'module example.com/' + spec.id + '\n\ngo 1.22\n')
   for (const name of names) {
     const contents =
-      spec.files?.[name] ??
-      (await fs.readFile(path.join(__dirname, spec.id, name)))
+      blank && spec.sources.includes(name)
+        ? ''
+        : (spec.files?.[name] ??
+          (await fs.readFile(path.join(__dirname, spec.id, name))))
     await write(dir, name, contents)
   }
 }
 
-async function create(root, spec = catalog[0]) {
+async function create(root, spec = catalog[0], blank = false) {
   const dir = await fs.mkdtemp(path.join(root, spec.id + '-'))
-  await prepare(dir, spec, [
-    ...spec.sources,
-    'PROJECT.md',
-    spec.test,
-    ...(spec.assets || []),
-  ])
+  await prepare(
+    dir,
+    spec,
+    [...spec.sources, 'PROJECT.md', spec.test, ...(spec.assets || [])],
+    blank,
+  )
+  if (spec.files) {
+    const tool =
+      process.env.GO_TUTOR_BROWSER === '1' ? '/usr/local/go/bin/gofmt' : 'gofmt'
+    await go(['-w', spec.test], dir, '', 10000, tool)
+  }
   return dir
 }
 

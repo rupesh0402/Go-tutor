@@ -90,6 +90,33 @@ docker exec "$name" sh -ec '
   dest="$HOME/.vscode-server/extensions/localcoach.go-drill-coach"
   if [ ! -e "$dest" ]; then ln -s /opt/coach/localcoach.go-drill-coach "$dest"; fi
 '
+# A previously attached VS Code server can drop a symlink from its registry.
+# Repair only a missing registration. Leave existing installations alone.
+server=$(docker exec "$name" sh -ec '
+  test -f "$HOME/.vscode-server/extensions/extensions.json" || exit 0
+  for cli in "$HOME"/.vscode-server/bin/*/bin/code-server; do
+    test -x "$cli" || continue
+    installed=$("$cli" --extensions-dir "$HOME/.vscode-server/extensions" --list-extensions)
+    if ! printf "%s\n" "$installed" | grep -Fxiq localcoach.go-drill-coach; then
+      printf "%s" "$cli"
+    fi
+    break
+  done
+' || true)
+if [ -n "$server" ]; then
+  bundle="$root/dist/go-coach.vsix"
+  if [ -f "$root/scripts/build.sh" ] && command -v node >/dev/null && command -v zip >/dev/null; then
+    sh "$root/scripts/build.sh" || echo 'Could not rebuild the tutor package.' >&2
+  fi
+  if [ -f "$bundle" ]; then
+    echo 'Restoring Go Drill Coach in VS Code…'
+    docker cp "$bundle" "$name:/tmp/go-coach.vsix" &&
+      docker exec "$name" "$server" --extensions-dir /home/coder/.vscode-server/extensions --install-extension /tmp/go-coach.vsix --force ||
+      echo 'Use Extensions → Install from VSIX to restore Go Drill Coach.' >&2
+  else
+    echo 'Go Drill Coach is missing. Build the VSIX from the checkout and rerun the launcher.' >&2
+  fi
+fi
 authority=$(printf '{"containerName":"/%s"}' "$name" | od -An -v -tx1 | tr -d ' \n')
 editor --folder-uri "vscode-remote://attached-container+$authority/home/coder/practice"
 echo 'Opening Go Tutor. On first use, review the workspace trust prompt for /home/coder/practice.'

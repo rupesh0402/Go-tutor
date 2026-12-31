@@ -168,3 +168,32 @@ test('sidebar keeps the discussion through editor refreshes and rejects stale an
   receive({ discussion, answer: 'tell' })
   assert.equal(shown.card.feedback, undefined)
 })
+test('submit remains first during placement and has a Go editor button', () => {
+  const m = model(
+    { id: 'bill', mode: 'Guided' },
+    {},
+    true,
+    '',
+    0,
+    false,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    { placement: true },
+  )
+  assert.equal(m.actions[0], 'check')
+  const { commands, menus } = require('../package.json').contributes
+  assert.equal(
+    commands.find((c) => c.command === 'goDrill.check').icon,
+    '$(play)',
+  )
+  assert.ok(
+    menus['editor/title'].some(
+      (c) =>
+        c.command === 'goDrill.check' &&
+        c.when === 'editorLangId == go' &&
+        c.group.startsWith('navigation'),
+    ),
+  )
+})

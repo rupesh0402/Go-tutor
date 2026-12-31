@@ -1,6 +1,33 @@
 // Prefer a concrete runtime or compiler diagnosis over the surrounding test failure.
 const rules = [
   [
+    /Practice goal/,
+    'Practice the required idea',
+    'This exercise checks both the result and how you construct it.',
+    'Follow the practice goal above, then check the same inputs again.',
+  ],
+  [
+    /expected .*[{].*found newline|unexpected newline.*expected.*[{]|expected .*[{].*found .*;/,
+    'Opening brace on the next line',
+    'Go inserts a semicolon after a line ending in a name or closing parenthesis. Here that ends the header too soon.',
+    'Put the opening brace on the header line. Keep else on the same line as the preceding closing brace.',
+    'func twice(n int) int {\n    return n * 2\n}',
+  ],
+  [
+    /mismatched types|invalid operation:.*int.*float64/,
+    'Different numeric types',
+    'Go does not automatically promote one typed numeric variable to the other type.',
+    'Decide whether you need fractions. Convert the integer operand before the calculation to keep them.',
+    'float64(quantity) * price',
+  ],
+  [
+    /cannot assign to .*constant|cannot assign to .*neither addressable/,
+    'Assignment to a constant',
+    'A constant cannot receive a new value.',
+    'Declare a variable with var or := if this value must change.',
+  ],
+
+  [
     /expected ['`]?package['`]?, found ['`]?EOF/i,
     'Missing package declaration',
     'EOF means end of file. Go reached the end of the saved file before finding a package declaration. It may be empty or contain only comments.',

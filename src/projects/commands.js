@@ -1,7 +1,16 @@
 const path = require('node:path')
 const project = require('./project')
 
-function register(vscode, context, command, log, refresh) {
+function register(
+  vscode,
+  context,
+  command,
+  log,
+  refresh,
+  history,
+  skills,
+  saveSkills,
+) {
   const { window: ui, workspace: ws, Uri } = vscode
   let grading = false,
     lastError
@@ -12,20 +21,21 @@ function register(vscode, context, command, log, refresh) {
     const dir = currentDir()
     if (!dir) return
     const spec = project.identify(dir)
+    const exam = context.workspaceState.get('independent:' + dir, false)
     return {
       diagnosis: lastError?.dir === dir ? lastError.diagnosis : undefined,
       title: spec.title,
-      mode: 'Independent project',
+      mode: exam ? 'Independent project' : 'Project practice',
       task: spec.task,
       step: grading
         ? 'Grading…'
-        : 'Read PROJECT.md, then save both source files before grading.',
+        : 'Read PROJECT.md, then save all source files before grading.',
       command: 'go test -v ./...',
       why: 'Run the visible tests. Grade Project adds error and executable checks.',
       actions: ['gradeProject', 'terminal', 'startProject', 'continue'],
       busy: grading,
       solution:
-        attempts(dir) >= 3
+        !exam && attempts(dir) >= 3
           ? Object.entries(spec.solution)
               .map(([name, src]) => '// ' + name + '\n' + src)
               .join('\n')
@@ -52,16 +62,67 @@ function register(vscode, context, command, log, refresh) {
     )
     if (!ws.isTrusted || !root)
       return ui.showInformationMessage('Open a trusted local workspace first.')
-    const pick = await ui.showQuickPick(
-      project.catalog.map((spec) => ({
-        label: spec.title,
-        detail: spec.task,
-        spec,
-      })),
-      { title: 'Choose an independent project · creates a new folder' },
-    )
+    const state = skills(),
+      all = history()
+    const choices = project.catalog
+      .map((spec) => {
+        const ready = require('./catalog').readiness(spec, state, all)
+        const score = state.projects?.[spec.id]
+        const earned = score?.independent
+          ? ' · independently passed'
+          : score?.practice
+            ? ' · practiced'
+            : ''
+        return {
+          spec,
+          ready,
+          label: spec.title,
+          description: 'After lesson ' + ready.after + earned,
+          detail: ready.missing.length
+            ? 'For independent work, reach level 4 in ' +
+              ready.missing.map((l) => l.title).join(', ')
+            : 'Independent attempt available. ' + spec.task,
+        }
+      })
+      .sort((a, b) => a.ready.after - b.ready.after)
+    const pick = await ui.showQuickPick(choices, {
+      title: 'Build a project · practice or start with blank files',
+      matchOnDetail: true,
+    })
     if (!pick) return
-    const dir = await project.create(root.uri.fsPath, pick.spec)
+    const options = [
+      { label: 'Practice with starter code', detail: pick.spec.task },
+    ]
+    if (!pick.ready.missing.length)
+      options.unshift({
+        label: 'Independent assessment',
+        detail:
+          'Start from blank source files. Only the brief and tests are supplied.',
+        exam: true,
+      })
+    else
+      options.push({
+        label: 'Review prerequisites',
+        detail: pick.ready.missing.map((l) => l.name).join(', '),
+        review: true,
+      })
+    const mode = await ui.showQuickPick(options, { title: pick.spec.title })
+    if (!mode) return
+    if (mode.review) {
+      const l = await ui.showQuickPick(
+        pick.ready.missing.map((l) => ({
+          label: l.name,
+          detail: l.concept,
+          l,
+        })),
+        { title: 'Pick a concept to review before your assessment' },
+      )
+      if (l) await vscode.commands.executeCommand('goDrill.browse', l.l.id)
+      return
+    }
+    const dir = await project.create(root.uri.fsPath, pick.spec, !!mode.exam)
+    if (mode.exam)
+      await context.workspaceState.update('independent:' + dir, true)
     for (const name of [...pick.spec.sources, 'PROJECT.md']) {
       await ui.showTextDocument(Uri.file(path.join(dir, name)), {
         preview: false,
@@ -87,7 +148,7 @@ function register(vscode, context, command, log, refresh) {
         )
       if (dirty())
         return ui.showWarningMessage(
-          'Save both project source files before grading.',
+          'Save all project source files before grading.',
         )
       const snapshot = await project.readSources(dir)
       const consent = await ui.showWarningMessage(
@@ -140,7 +201,10 @@ function register(vscode, context, command, log, refresh) {
         if (!failure.code) {
           const failures = attempts(dir) + 1
           await context.workspaceState.update(key, failures)
-          if (failures >= 3)
+          if (
+            failures >= 3 &&
+            !context.workspaceState.get('independent:' + dir, false)
+          )
             for (const [name, src] of Object.entries(spec.solution))
               log.appendLine('Worked solution · ' + name + '\n' + src)
         }
@@ -163,6 +227,15 @@ function register(vscode, context, command, log, refresh) {
         return
       }
       lastError = undefined
+      const state = skills()
+      state.projects ||= {}
+      const row = (state.projects[spec.id] ||= {})
+      const independent = context.workspaceState.get(
+        'independent:' + dir,
+        false,
+      )
+      row[independent ? 'independent' : 'practice'] = true
+      await saveSkills(state)
       await context.workspaceState.update(key, undefined)
       log.appendLine('Passed ' + spec.title + ' · ' + dir)
       ui.showInformationMessage(

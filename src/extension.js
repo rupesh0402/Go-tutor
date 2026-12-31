@@ -70,7 +70,15 @@ exports.activate = async (context) => {
     row[key]++
     await store.update('history', all)
   }
-  const updateInstructor = instructor.register(vscode, context)
+  let instructorButtons = []
+  const updateInstructor = instructor.register(vscode, context, (buttons) => {
+    instructorButtons = buttons
+  })
+  function showInstructor() {
+    return vscode.commands.executeCommand('goDrill.instructor.focus', {
+      preserveFocus: true,
+    })
+  }
   const highlight = ui.createTextEditorDecorationType({
     isWholeLine: true,
     backgroundColor: new vscode.ThemeColor('editorError.background'),
@@ -154,7 +162,7 @@ exports.activate = async (context) => {
           ? lastFeedback.text
           : undefined,
         autoState,
-        projects.model(),
+        experiments.model() || projects.model(),
         live ||
           (lastFeedback?.run === session &&
           lastFeedback?.doc === current() &&
@@ -295,6 +303,8 @@ exports.activate = async (context) => {
       target.paused = false
       await save()
       refresh()
+      if (managed && target === session)
+        showInstructor().then(undefined, (e) => log.appendLine(e.message))
     } catch (e) {
       ui.showErrorMessage(
         'Unable to reopen the lesson. Use Continue Course to retry or Start Lesson to choose another file. ' +
@@ -381,11 +391,7 @@ exports.activate = async (context) => {
       )
     }
   }
-  command('show', () =>
-    vscode.commands.executeCommand('goDrill.instructor.focus', {
-      preserveFocus: true,
-    }),
-  )
+  command('show', showInstructor)
   command('return', () => session && openSaved())
   command('auto', async () => {
     if (autoRoot) {
@@ -447,7 +453,9 @@ exports.activate = async (context) => {
       'Your code ↔ Worked solution',
     )
   })
-  command('browse', async () => {
+  command('browse', async (requested) => {
+    const chosen = lessons.lookup(requested)
+    if (chosen) return startTrack(chosen.track, chosen)
     const all = history()
     const pick = await ui.showQuickPick(
       lessons.map((l) => ({
@@ -608,14 +616,59 @@ exports.activate = async (context) => {
     refresh()
     ui.showInformationMessage('Lesson stopped.')
   })
+  const experiments = require('./lessons/experiment').register(
+    vscode,
+    context,
+    command,
+    current,
+    active,
+    lesson,
+    refresh,
+    () => session?.mode === 'Guided' && !session.reduced,
+  )
+  command('reviewBasics', async () => {
+    if (!active() || session.mode !== 'Guided') return
+    const list = require('./lessons/guide').prerequisites(session.id)
+    if (!list.length)
+      return ui.showInformationMessage(
+        'This is the first lesson. Use the walkthrough and Experiment to get started.',
+      )
+    const pick = await ui.showQuickPick(
+      list.map((l) => ({
+        label: l.name,
+        description: history()[l.id]?.passes
+          ? 'Previously passed'
+          : 'Practice first',
+        detail: l.concept,
+        l,
+      })),
+      { title: 'Review a prerequisite without leaving this exercise' },
+    )
+    if (!pick) return
+    const frames = require('./lessons/guide').guide(pick.l, history())
+    const doc = await ws.openTextDocument({
+      language: 'markdown',
+      content: frames
+        .map(([heading, text]) => '## ' + heading + '\n\n' + text)
+        .join('\n\n'),
+    })
+    await ui.showTextDocument(doc, {
+      viewColumn: vscode.ViewColumn.Beside,
+      preserveFocus: true,
+    })
+  })
   const projects = require('./projects/commands').register(
     vscode,
     context,
     command,
     log,
     refresh,
+    history,
+    skills,
+    saveSkills,
   )
   command('check', async () => {
+    if (experiments.model()) return experiments.execute()
     if (projects.currentDir()) return projects.grade()
     if (busy) return
     pending.cancel()
@@ -1096,11 +1149,7 @@ exports.activate = async (context) => {
     if (session.checked) advance(session)
     else openSaved()
   }
-  if (managed && !context.workspaceState.get('instructorIntroduced')) {
-    vscode.commands.executeCommand('goDrill.show').then(
-      () => context.workspaceState.update('instructorIntroduced', true),
-      (e) => log.appendLine(e.message),
-    )
-  }
-  return { active }
+  if (managed && (!session || session.paused || session.complete))
+    showInstructor().then(undefined, (e) => log.appendLine(e.message))
+  return { active, instructorButtons: () => instructorButtons }
 }

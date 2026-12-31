@@ -71,7 +71,7 @@ function model(
       session.failures >= 3 && !session.review
         ? require('./lessons/alternatives')[l.id]
         : undefined,
-    trace: guided ? require('./lessons/traces').trace(l.id) : undefined,
+    trace: guided ? require('./lessons/guide').guide(l, history) : undefined,
     solution:
       session.failures >= 3
         ? require('./lessons/coaching').answer(session)
@@ -124,13 +124,14 @@ function model(
               : 'Run the package tests and see each result. This exercise defines a function, so it needs no main entry point.',
     busy,
     actions: [
-      ...(mastery?.placement && guided
-        ? ['mastery', 'check']
-        : ['check', 'mastery']),
+      'check',
+      'mastery',
       'progress',
       ...(session.failures >= 3 ? ['compare'] : []),
       'terminal',
-      ...(guided ? ['explainTerminal'] : []),
+      ...(guided
+        ? ['explainLine', 'experiment', 'reviewBasics', 'explainTerminal']
+        : []),
       ...(session.generated && require('./lessons/practice').practice(l.id)
         ? ['lab']
         : []),
@@ -154,7 +155,7 @@ function markup() {
  h1{font-size:1.32em;line-height:1.25;margin:0 0 10px}h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px}
  section{margin-top:17px}p{margin:0 0 8px}#stepbox{padding:10px 11px;border-left:3px solid var(--vscode-focusBorder);background:var(--vscode-textBlockQuote-background)}
  #responses{display:grid;gap:5px}#responses button{text-align:left}#responses button:last-child:not(:only-child){background:transparent;color:var(--vscode-textLink-foreground)}
- #step{margin:0}code{display:block;padding:8px;font:var(--vscode-editor-font-size) var(--vscode-editor-font-family);white-space:pre-wrap;background:var(--vscode-textCodeBlock-background);margin:6px 0}
+ #step{white-space:pre-wrap;margin:0}code{display:block;padding:8px;font:var(--vscode-editor-font-size) var(--vscode-editor-font-family);white-space:pre-wrap;background:var(--vscode-textCodeBlock-background);margin:6px 0}
  button{cursor:pointer;font:inherit;padding:6px;border:1px solid var(--vscode-contrastBorder,transparent);border-radius:3px;background:var(--vscode-button-secondaryBackground);color:var(--vscode-button-secondaryForeground);flex:1 1 74px}
  button:hover{background:var(--vscode-button-secondaryHoverBackground)}button:focus-visible{outline:2px solid var(--vscode-focusBorder);outline-offset:2px}
  button:first-child{flex-basis:100%;background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
@@ -163,18 +164,18 @@ function markup() {
  <header><span id="mode"></span><span id="count"></span></header><progress aria-label="Course progress"></progress>
  <small id="level"></small>
  <h1 id="title"></h1><p id="task"></p>
+ <nav aria-label="Lesson controls"></nav>
+ <section id="trace" hidden><h2>Lesson walkthrough</h2><code id="diagram"></code><p id="caption"></p><button id="back">Back</button> <button id="forward">Next</button></section>
  <section id="discussion" hidden aria-live="polite">
  <h2 id="phase"></h2><p id="question"></p><p id="probe"></p><div id="responses"></div>
  </section>
  <section id="stepbox" aria-live="polite"><h2 id="label"></h2><p id="step"></p></section>
- <nav aria-label="Lesson controls"></nav>
  <section id="explain" hidden>
  <h2 id="errorTitle"></h2><small id="where"></small><code id="evidence"></code>
  <p id="meaning"></p><h2>What to try</h2><p id="fix"></p>
  <code id="sample"></code><code id="guide"></code>
  <details><summary>Compiler and test output</summary><code id="raw"></code></details>
  </section>
- <section id="trace" hidden><h2>Step through an example</h2><code id="diagram"></code><p id="caption"></p><button id="back">Back</button> <button id="forward">Next</button></section>
  <section id="solutionbox" hidden><h2>Worked solution</h2><p>Compare the failing line with this version. Type the fix yourself and run the checks again.</p><code id="solution"></code></section>
  <details id="second" hidden><summary>Compare a second approach</summary><p id="reason"></p><code id="alternate"></code></details>
  <section id="hintbox" hidden><h2>Last hint</h2><p id="hint"></p></section>
@@ -183,7 +184,7 @@ function markup() {
  <section id="commands"><h2>In your terminal</h2><small>Save your file first</small><code id="command"></code><p id="why"></p></section>
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
- const names={mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length
@@ -262,13 +263,14 @@ function markup() {
     b.onclick=()=>api.postMessage(action)
     nav.append(b)
    }
+   api.postMessage({rendered:Array.from(nav.children,b=>b.textContent)})
   }
   for(const b of nav.children)b.disabled=!!m.busy && b.textContent!=='Auto: On'
  })
  api.postMessage('ready')
  </script></body></html>`
 }
-function register(vscode, context) {
+function register(vscode, context, onRender = () => {}) {
   let view, state
   const discuss = require('./lessons/dialogue').discussion()
   const send = () => {
@@ -281,7 +283,9 @@ function register(vscode, context) {
         view = v
         v.webview.options = { enableScripts: true, localResourceRoots: [] }
         v.webview.onDidReceiveMessage((action) => {
-          if (action === 'ready') send()
+          if (view !== v) return
+          if (Array.isArray(action?.rendered)) onRender(action.rendered)
+          else if (action === 'ready') send()
           else if (
             state?.discussion &&
             action?.discussion === state.discussion.key
@@ -294,9 +298,15 @@ function register(vscode, context) {
           )
             vscode.commands.executeCommand('goDrill.' + action)
         })
-        v.onDidChangeVisibility(send)
+        v.onDidChangeVisibility(() => {
+          if (v.visible) send()
+          else onRender([])
+        })
         v.onDidDispose(() => {
-          if (view === v) view = undefined
+          if (view === v) {
+            view = undefined
+            onRender([])
+          }
         })
         v.webview.html = markup()
       },

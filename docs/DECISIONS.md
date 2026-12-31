@@ -2,6 +2,31 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Teach the syntax and connect lessons to projects
+
+- **Start** — Save open edits and run Developer: Reload Window in the attached VS Code window. Resume Guided lesson 4 with Continue Course. Open Experiment to compare conversion before and after division.
+- **Teach** — Add walkthroughs and prerequisite review in `src/lessons/guide.js`, runnable examples in `src/lessons/foundations.js` and isolated scratch runs in `src/lessons/experiment.js`. Keep submission controls above the walkthrough in `src/instructor.js`. Explain commands and project progression in `README.md`.
+- **Assess** — Parse signatures and selected constructs in `src/inspect.go` and check them alongside real Go tests in `src/engine.js`. Extend recall and self-review in `src/lessons/mastery.js` and `src/lessons/exam.js`. Add ten projects in `src/projects/milestones.js`. Keep practice open and require level 4 in related skills for blank attempts in `src/projects/commands.js`.
+- **Verify** — Pass 226 checks via `npm run check`, resolve 75 go doc commands in a temporary module, pass `npm run test:host` with scratch and sidebar controls, build the VSIX and verify installed version 0.13.0 and grouped parameter parsing in the attached container. Compare checksums of the learner checkpoint and lesson file before and after installation. Both stayed unchanged.
+- **Stop** — Leave the active window open for unsaved work. Keep the browser image unchanged. Publish the tested source on main as requested. Live activation awaits reload. Syntax checks establish the presence of a construct. Teach-back remains self-reviewed.
+- **Next** — Confirm the walkthrough and Run and Check in the reloaded learner window. Try Personal introduction from Start Project.
+
+## Reopen the live instructor with the lesson
+
+- **Start** — Reload the existing VS Code window to activate 0.12.2. Use Continue Course to reopen the lesson and sidebar.
+- **Restore** — Replace the one-time introduction flag in `src/extension.js`. Report rendered controls from `src/instructor.js` for host checks.
+- **Verify** — Passed 10 instructor tests, VSIX packaging and `scripts/test-host.sh` with `tests/host-tests.js`. Observed Run and Check, Hint and Browse course on startup and resume in isolated VS Code. Verified the active Docker desktop extension registry lists 0.12.2.
+- **Stop** — Preserve the open editor and unsaved work. The live window has not confirmed reactivation.
+- **Next** — Confirm Lesson 3 controls in the learner's window after reload.
+
+## Restore lesson submission in VS Code
+
+- **Start** — Resume Lesson 3 and use Run and Check above the active Go file.
+- **Repair** — Found VS Code marked 0.12.0 removed despite the extension link. Installed 0.12.1 in the live container. Add a missing-registration check to `go-tutor`, a toolbar button in `package.json` and primary submit action in `src/instructor.js`.
+- **Verify** — Confirmed activation in the remote log, retained registration after relaunch and first action check. Passed 12 focused tests including `tests/instructor.test.js`, VSIX build, shell syntax and VS Code host checks.
+- **Stop** — Preserve learner work. Leave changes local. No submission or visual confirmation.
+- **Next** — Exercise automatic repair against an isolated missing registration. A standalone launcher without a VSIX needs the checkout to build one.
+
 ## Publish the setup menu and resume learning
 
 - **Start** — Resume the existing Docker course through `./go-tutor start`.

@@ -6,7 +6,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 1. Find a command ID in `package.json`. Search for its suffix in `src/extension.js`, for example `command('debugging'`.
 2. Follow `startTrack → begin → course.create → openSaved`. Debugging asks for a diagnosis before generating files. Cancelling leaves the previous checkpoint in place.
-3. Edit the generated Go file. The parser reads the buffer. The instructor renders the next step. Only confirmed submission or explicitly enabled automatic validation executes learner code.
+3. Edit the generated Go file. The parser reads the buffer. The instructor renders the next step. Run confirmed scratch experiments separately from submissions and automatic validation.
 4. Follow `submit → engine.check`. Grading copies the buffer into a temporary Go module. Terminal tests use the learner's saved files. Terminal commands do not award passes.
 5. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual submissions reveal a worked answer. Follow passes through `adaptive.schedule → advance → course.next`.
 6. Choose Mastery to run placement and retrieval checks. Route independent coding checks through `begin` and `submit`, then restore the previous checkpoint.
@@ -18,20 +18,23 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 | File | Responsibility |
 | --- | --- |
-| [package.json](../package.json) | Declare extension entry point, commands, menus, shortcuts, sidebar and npm scripts. |
+| [package.json](../package.json) | Declare extension entry point, Run and Check toolbar action, commands, menus, shortcuts, sidebar and npm scripts. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
-| [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview with its button handlers. |
+| [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview and report its visible button labels. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |
 | [src/lesson.js](../src/lesson.js) | Register lesson IDs, validate order, group tracks and number all 75 exercises from Hello, Go!. |
 | [src/course.js](../src/course.js) | Recover missing Docker lessons at startup, select the next exercise, generate starters, create modules and upgrade existing folders without replacing work. |
 | [src/checkpoint.js](../src/checkpoint.js) | Validate Docker checkpoint paths and persist shared progress through atomic file replacement. |
 | [src/engine.js](../src/engine.js) | Limit subprocesses, invoke the parser, format tests and grade source, executables and learner-written tests. |
-| [src/inspect.go](../src/inspect.go) | Parse Go source from stdin and emit JSON facts about syntax, imports and functions. |
+| [src/inspect.go](../src/inspect.go) | Parse Go source from stdin and emit versioned JSON facts about syntax, imports, function signatures and practice constructs. |
 
 ### Lessons
 
 | File | Responsibility |
 | --- | --- |
+| [src/lessons/foundations.js](../src/lessons/foundations.js) | Build runnable examples, syntax explanations and deliberate changes for the first 18 lessons. |
+| [src/lessons/guide.js](../src/lessons/guide.js) | Connect prerequisite skills, walkthroughs, documentation and cursor explanations. |
+| [src/lessons/experiment.js](../src/lessons/experiment.js) | Run confirmed scratch copies independently of graded lesson files. |
 | [src/lessons/alternatives.js](../src/lessons/alternatives.js) | Compare second implementations and their trade-offs after repeated failures. |
 | [src/lessons/exam.js](../src/lessons/exam.js) | Define recall, edge cases and self-review criteria for 75 skills. |
 | [src/lessons/mastery.js](../src/lessons/mastery.js) | Run placement, schedule retrieval practice, score the skill map and administer the mixed final. |
@@ -66,7 +69,8 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 
 | File | Responsibility |
 | --- | --- |
-| [src/projects/catalog.js](../src/projects/catalog.js) | Register projects and identify generated folders. |
+| [src/projects/milestones.js](../src/projects/milestones.js) | Define ten projects with briefs, starter files, reference solutions and boundary tests. |
+| [src/projects/catalog.js](../src/projects/catalog.js) | Register 13 projects, derive readiness from prerequisite skills and identify generated folders. |
 | [src/projects/pipeline.js](../src/projects/pipeline.js) | Package pipeline sources, cancellation tests, reference answer and brief. |
 | [src/projects/service.js](../src/projects/service.js) | Package a multi-package API, Dockerfile, concurrent tests and reference answer. |
 | [src/projects/commands.js](../src/projects/commands.js) | Register launch and grading, render project controls, collect consent, handle cancellation and track failed submissions. |
@@ -86,7 +90,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [Start.ps1](../Start.ps1) | Offer the desktop setup menu in Windows PowerShell. |
 | [scripts/tools.lock](../scripts/tools.lock) | Pin download URLs and SHA-256 checksums for Go and VS Code. |
 | [.devcontainer/devcontainer.json](../.devcontainer/devcontainer.json) | Build and install the course extension on Codespaces attachment. |
-| [go-tutor](../go-tutor) | Launch desktop practice, manage Compose and forward native Go commands to the active lesson. |
+| [go-tutor](../go-tutor) | Launch desktop practice, repair missing VS Code registration from the VSIX, manage Compose and forward native Go commands to the active lesson. |
 | [compose.yaml](../compose.yaml) | Bind the local browser port, restrict capabilities and mount practice and state volumes. |
 | [Dockerfile](../Dockerfile) | Assemble code-server, Go, the extension and the compiled inspector. |
 | [.dockerignore](../.dockerignore) | Allow only required files into the Docker build context. |
@@ -102,7 +106,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | File | Responsibility |
 | --- | --- |
 | [scripts/test-host.sh](../scripts/test-host.sh) | Launch isolated VS Code with the development extension. |
-| [tests/host-tests.js](../tests/host-tests.js) | Verify activation, command registration, sidebar opening and unrelated editor behavior. |
+| [tests/host-tests.js](../tests/host-tests.js) | Verify activation, command registration, rendered controls on startup and resume, and unrelated editor behavior. |
 | [tests/advanced.test.js](../tests/advanced.test.js) | Reproduce panics, test sidebar behavior and grade alternate solutions. |
 | [tests/adaptive.test.js](../tests/adaptive.test.js) | Check diagnostic categories, review timing, predictions and alternate exercises. |
 | [tests/checkpoint.test.js](../tests/checkpoint.test.js) | Verify shared state and checkpoint path handling. |
@@ -114,6 +118,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [tests/mastery.test.js](../tests/mastery.test.js) | Verify assessment coverage, evidence boundaries, delayed review and final recovery. |
 | [tests/launcher.test.js](../tests/launcher.test.js) | Exercise menu choices, verified installation, recovery and draft preservation using temporary tools. |
 | [tests/lesson.test.js](../tests/lesson.test.js) | Check step-by-step parser guidance for Hello, Go. |
+| [tests/foundations.test.js](../tests/foundations.test.js) | Run all beginner examples and verify signatures, practice goals, prerequisites and blank assessments. |
 | [tests/project.test.js](../tests/project.test.js) | Check restarts, isolated grading, source validation, error handling and CLI builds. |
 | [tests/refresher.test.js](../tests/refresher.test.js) | Grade every reference answer, including incident repairs. Check feedback and automatic execution limits. |
 | [tests/security.test.js](../tests/security.test.js) | Test environment filtering and catalog invariants. |

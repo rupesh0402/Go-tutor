@@ -11,7 +11,12 @@ test('progress skips prior passes and stays complete', () => {
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length)
   assert.ok(delay({ failures: 2 }) < delay({}))
   assert.match(
-    require('../src/lessons/adaptive').miss({}, {}, lessons[1], 'missing return'),
+    require('../src/lessons/adaptive').miss(
+      {},
+      {},
+      lessons[1],
+      'missing return',
+    ),
     /path/,
   )
 })
@@ -28,10 +33,10 @@ test('no overwritten practice files', async () => {
   }
 })
 const fixtures = {
-  bill: 'return price*qty+3',
+  bill: 'const fee=3;subtotal:=price*qty;return subtotal+fee',
   mean: 'return float64(a+b)/2',
   even: 'return n%2==0',
-  clamp: 'return max(0,min(100,n))',
+  clamp: 'if n<0{return 0};if n>100{return 100};return n',
   label:
     'switch code{case 200:return "ok";case 404:return "missing"};return "other"',
   sum: 's:=0;for i:=1;i<=n;i++{s+=i};return s',
@@ -108,7 +113,9 @@ test('empty Docker practice recovers despite welcomed and preserves saved work',
   const state = { welcomed: true, history: { hello: { passes: 1 } } }
   const store = {
     get: (key) => state[key],
-    update: (key, value) => { state[key] = value },
+    update: (key, value) => {
+      state[key] = value
+    },
   }
   const first = await ensureLesson(root, store)
   assert.equal(first.id, 'hello')

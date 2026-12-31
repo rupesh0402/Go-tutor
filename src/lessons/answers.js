@@ -1,9 +1,9 @@
 module.exports = {
-  bill: 'package main\n\nfunc bill(price, qty int) int { return price*qty + 3 }\n',
+  bill: 'package main\n\nfunc bill(price, qty int) int {\n\tconst fee = 3\n\tsubtotal := price * qty\n\treturn subtotal + fee\n}\n',
   mean: 'package main\n\nfunc mean(a, b int) float64 { return float64(a+b) / 2 }\n',
   even: 'package main\n\nfunc even(n int) bool { return n%2 == 0 }\n',
   clamp:
-    'package main\n\nfunc clamp(n int) int { return max(0, min(100, n)) }\n',
+    'package main\n\nfunc clamp(n int) int {\n\tif n < 0 { return 0 }\n\tif n > 100 { return 100 }\n\treturn n\n}\n',
   label:
     'package main\n\nfunc label(code int) string {\n\tswitch code {\n\tcase 200:\n\t\treturn "ok"\n\tcase 404:\n\t\treturn "missing"\n\t}\n\treturn "other"\n}\n',
   sum: 'package main\n\nfunc sum(n int) int {\n\ts := 0\n\tfor i := 1; i <= n; i++ {\n\t\ts += i\n\t}\n\treturn s\n}\n',

@@ -60,7 +60,7 @@ If attachment fails, use **Dev Containers: Attach to Running Container** in the 
 
 ## Live instructor
 
-Click the **Go Tutor** book icon in the activity bar or press F1 and choose **Go Drill Coach: Show Instructor**. On first use in the dedicated Docker workspace the sidebar opens automatically. Close it with the same activity bar icon. Inline coaching continues independently.
+Click the **Go Tutor** book icon in the activity bar or press F1 and choose **Go Drill Coach: Show Instructor**. The sidebar opens automatically with a lesson in a managed practice workspace. Choose **Continue Course** to bring back the lesson and sidebar together. Close it with the same activity bar icon. Inline coaching continues independently.
 
 - **Next step** updates as you edit the active exercise. A line number and highlight point to a parser or compiler error when its location is available.
 - In the first 18 Guided lessons, try **Before you code** in the instructor sidebar. Choose an answer, reconsider a missed prediction, then try a different example. **Just tell me** explains the current question. Later Guided lessons ask you to reason through a case before selecting **Compare your reasoning**. You assess your own explanation. These optional checks stay in memory and never award a pass.
@@ -107,7 +107,7 @@ From a **host terminal** you can also use the installed launcher. It forwards ar
 | `go-tutor version` | `go version` |
 | `go-tutor shell` | Interactive Bash in the current exercise. Type `exit` to leave. |
 
-Run **Run and Check** to record a pass and advance. Terminal practice alone does not update course progress. The grader uses an independent copy of the tests. Changes to practice tests cannot change its expectations. Only run trusted code.
+Open the active lesson and click **▶ Run and Check** above the Go file or **Run and Check** in the sidebar. The shortcut is **Cmd+Option+Enter** on Mac or **Ctrl+Alt+Enter** on Linux and Windows. Use **Continue Course** if you have switched files. Terminal practice alone does not update course progress. The grader uses an independent copy of the tests. Changes to practice tests cannot change its expectations. Only run trusted code.
 
 After updating from an older version, reload the tutor window to see the terminal command. The Docker startup script adds missing module and support files to generated lesson directories without replacing existing files.
 
@@ -140,6 +140,15 @@ npm run build:vsix && code --install-extension ./dist/go-coach.vsix
 ```
 
 Reload the window, open a trusted local practice folder, and use **F1 → Go Drill Coach: Continue Course**. For a specific exercise, open a Go file and use **Start Lesson**. The desktop extension never auto-selects a file. Desktop runs use your local account permissions.
+
+## Understand a lesson before submitting
+
+In **Guided** mode, open **Lesson walkthrough** and select **Next** to move through the example. Predict what will happen before revealing the result. The first 18 lessons include small runnable examples. Later lessons use the exercise, a boundary case and a planning prompt.
+
+- Put the cursor on a line and choose **Explain this line**. For example, in `func add(a, b int) int`, both inputs are integers. The last `int` describes the result. Different types need separate groups, as in `func cost(price float64, qty int) float64`.
+- Select **Experiment**. In the second lesson, remove the conversion around `qty`, predict the error, then choose **Run experiment**. Restore it and try another input. In later lessons the experiment copies your current attempt and runs the lesson checks. Scratch runs require confirmation and leave your score unchanged.
+- Choose **Return to lesson**. Use **Review basics** to revisit a prerequisite or **Explain Terminal Error** to discuss a pasted Go diagnostic. An empty file or a file containing only comments ends before Go sees a package declaration. Start an executable with `package main` and define `func main()` before running it.
+- Choose **Run and Check** to submit. Some lessons also check for the construct you are practicing, such as a loop or switch. Passing the tests alone cannot establish that you understand the code. Try explaining a different input without looking at the example.
 
 ## Learn to mastery
 
@@ -198,7 +207,11 @@ Use **Lab guide** where available. Follow the terminal instructions for real rac
 
 ## Optional projects
 
-Use **Start Project** at any point or after completing the course. Choose **Word Frequency**, **Cancellable pipeline** or **Concurrent counter API**. The pipeline checks early cancellation. The service separates the command and internal Go package, tests concurrent updates and includes a Docker deployment exercise for a host with Docker. Grade projects independently of the core course.
+Choose **Start Project** to see 13 projects ordered by their prerequisite lessons. **Practice with starter code** is available anytime. For a first project, try **Personal introduction** after lesson 3. Then try the checkout and discount calculators, multiplication table, expense tracker, bank account and payment processor. Later projects cover cancellation, files, word frequency, SQL, JSON and a concurrent API. The database exercise uses a local recording driver. It needs no separate database server.
+
+Choose **Review prerequisites** to see which skills to revisit. Reaching level 4 in the listed skills unlocks **Independent assessment** with blank source files, a brief and visible tests. Each attempt gets a new folder. Save your code and choose **Grade Project**. **Progress** records practice and independent passes separately from lesson passes.
+
+For Word Frequency, trace `Go code GO` on paper. Split the text into words, convert them to lowercase, count each word, then sort the keys. Expect `code 1` followed by `go 2`. Use `go doc strings.Fields` and `go doc sort.Strings` to check the library behavior.
 
 ### Word Frequency
 

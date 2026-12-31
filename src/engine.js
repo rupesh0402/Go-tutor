@@ -109,10 +109,12 @@ module.exports = { selected, runnerEnv, go }
 
 const lessons = require('./lesson')
 async function inspect(src) {
-  if (process.env.GO_TUTOR_BROWSER === '1')
-    return JSON.parse(
+  if (process.env.GO_TUTOR_BROWSER === '1') {
+    const data = JSON.parse(
       await go([], os.tmpdir(), src, 5000, '/home/coder/inspect'),
     )
+    if (data.schema === 2) return data
+  }
   return JSON.parse(
     await go(
       ['run', path.join(__dirname, 'inspect.go')],
@@ -121,6 +123,63 @@ async function inspect(src) {
       30000,
     ),
   )
+}
+const objectives = {
+  bill: [
+    ['const', 'Declare a named constant for the fee inside bill.'],
+    ['var', 'Use a local variable for the subtotal inside bill.'],
+  ],
+  sum: [
+    ['loop', 'Use a for loop inside sum to accumulate one term at a time.'],
+  ],
+  clamp: [['if', 'Use an if statement inside clamp to handle the boundaries.']],
+  label: [['switch', 'Use a switch inside label to select the string.']],
+  filter: [['append', 'Use append inside filter to grow your result slice.']],
+}
+const signatures = {
+  add: [['int', 'int'], ['int']],
+  bill: [['int', 'int'], ['int']],
+  mean: [['int', 'int'], ['float64']],
+  even: [['int'], ['bool']],
+  clamp: [['int'], ['int']],
+  label: [['int'], ['string']],
+  sum: [['int'], ['int']],
+  positive: [['[]int'], ['int']],
+  filter: [['[]int'], ['[]int']],
+  clone: [['[]int'], ['[]int']],
+  letters: [['string'], ['int']],
+  count: [['[]string'], ['map[string]int']],
+  find: [
+    ['map[string]int', 'string'],
+    ['int', 'bool'],
+  ],
+  bump: [['*int'], []],
+  area: [['int', 'int'], ['int']],
+  cli: [['[]string'], ['string', 'error']],
+  receive: [['<-chan int'], ['int']],
+}
+function objective(id, info) {
+  const l = lessons.lookup(id)
+  const shape = info['shape:' + l.fn]
+  if (!shape || info.error) return
+  const expected = signatures[id]
+  if (
+    expected &&
+    [shape.inputs, shape.outputs].some(
+      (types, i) => (types || []).join(',') !== expected[i].join(','),
+    )
+  )
+    return (
+      'Check the signature. Expected ' +
+      l.signature +
+      '. Your input types are (' +
+      (shape.inputs || []).join(', ') +
+      ') and results are (' +
+      (shape.outputs || []).join(', ') +
+      '). Parameter names may differ.'
+    )
+  if (!info['func:' + l.fn]) return
+  return objectives[id]?.find(([key]) => !shape[key])?.[1]
 }
 function guidance(id, src, info) {
   const lesson = lessons.lookup(id)
@@ -131,6 +190,8 @@ function guidance(id, src, info) {
       ? 'Put double quotes around "fmt".'
       : 'Import "fmt" to make its printing functions available. An import gives you a tool. What calls it?'
   if (info.error) return info.error.split('\n')[0]
+  const issue = objective(id, info)
+  if (issue) return issue
   const fn = lesson.fn
   const size = info['func:' + fn]
   if (size === undefined && id === 'hello')
@@ -206,6 +267,11 @@ async function check(id, src, review = false, signal) {
       path.join(dir, 'go.mod'),
       'module example.com/grader\n\ngo 1.22\n',
     )
+    if (objectives[id] || id === 'add') {
+      const info = await inspect(src)
+      const issue = objective(id, info)
+      if (issue) throw Error('Practice goal · ' + issue)
+    }
     if (id === 'table') return await checkTests(dir, src, signal)
     await fs.writeFile(path.join(dir, 'main.go'), src)
     if (id !== 'hello') {

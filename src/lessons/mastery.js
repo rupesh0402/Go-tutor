@@ -72,8 +72,8 @@ const final = [
   ],
   [
     'hello',
-    'Which standard package supplies Println for the first lesson?',
-    'fmt',
+    'Does pressing Enter after fmt.Print("Go") in the source add a newline to the output?',
+    'no/false',
   ],
   [
     'pool',
@@ -129,8 +129,8 @@ const final = [
   ],
   [
     'bill',
-    'For price 7, quantity 2 and a fixed per-order fee of 3, what is the total?',
-    '17',
+    'What type does Go infer for the variable in price := 7.5?',
+    'float64',
   ],
   [
     'parallel',
@@ -182,8 +182,8 @@ const final = [
   ['phantom', 'If var p *Fault = nil, is any(p) == nil true?', 'no/false'],
   [
     'add',
-    'func diff(a,b int) int { return a-b }. What does diff(2,5) return?',
-    '-3',
+    'In func cost(a, b int, price float64) float64, what type is b?',
+    'int',
   ],
   [
     'merge',
@@ -384,6 +384,15 @@ function map(s, history) {
       final.length +
       ' · Server practical ' +
       (s.complete ? 'passed' : 'pending'),
+  )
+  lines.push(
+    'Projects · ' +
+      Object.entries(s.projects || {})
+        .map(
+          ([id, status]) =>
+            id + ' (' + (status.independent ? 'independent' : 'practice') + ')',
+        )
+        .join(', '),
   )
   return lines.join('\n')
 }
