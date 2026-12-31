@@ -34,7 +34,12 @@ async function create(root, spec = catalog[0], blank = false) {
   if (spec.files) {
     const tool =
       process.env.GO_TUTOR_BROWSER === '1' ? '/usr/local/go/bin/gofmt' : 'gofmt'
-    await go(['-w', spec.test], dir, '', 10000, tool)
+    const templates = spec.ticket
+      ? spec.sources
+      : spec.chapter && spec.file.endsWith('.go')
+        ? [spec.file]
+        : []
+    await go(['-w', spec.test, ...templates], dir, '', 10000, tool)
   }
   return dir
 }
@@ -61,6 +66,76 @@ async function readSources(dir) {
   return snapshot
 }
 
+async function checkRegression(snapshot, signal, spec) {
+  const { test, file, bad } = spec.mutation
+  for (const broken of [false, true]) {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'coach-regression-'))
+    try {
+      await prepare(dir, spec, [spec.test])
+      for (const name of spec.sources)
+        await write(dir, name, broken && name === file ? bad : snapshot[name])
+      const report = await go(
+        [
+          'test',
+          '-count=1',
+          '-timeout=5s',
+          '-v',
+          '-run',
+          '^' + test + '$',
+          '.',
+        ],
+        dir,
+        '',
+        60000,
+        undefined,
+        signal,
+      ).catch((error) => {
+        if (
+          broken &&
+          error.message.includes('--- FAIL: ' + test + ' ') &&
+          !error.message.includes('panic:')
+        )
+          return null
+        throw error
+      })
+      if (broken && report !== null)
+        throw Error(
+          test +
+            ' missed the original bug. Add an input that distinguishes the broken version.',
+        )
+      if (!broken && !report.includes('--- PASS: ' + test + ' '))
+        throw Error('Write ' + test + ' and run it without skipping.')
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true })
+    }
+  }
+}
+function recipeChecks(snapshot, spec) {
+  if (!spec.chapter) return
+  for (const [name, need] of [
+    ['Dockerfile', [/^FROM /im, /go build/, /COPY --from=/i, /ENTRYPOINT/i]],
+    [
+      '.github/workflows/test.yml',
+      [
+        /pull_request/,
+        /actions\/checkout/,
+        /actions\/setup-go/,
+        /go test/,
+        /go vet/,
+      ],
+    ],
+  ]) {
+    if (spec.sources.includes(name)) {
+      const lines = snapshot[name].replace(/^\s*#.*$/gm, '')
+      if (!need.every((re) => re.test(lines)))
+        throw Error(
+          'Check ' +
+            name +
+            ' against PROJECT.md. The coach checks for required steps only.',
+        )
+    }
+  }
+}
 async function grade(snapshot, signal, spec = catalog[0]) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'grade-' + spec.id + '-'))
   try {
@@ -69,6 +144,8 @@ async function grade(snapshot, signal, spec = catalog[0]) {
     const run = (args) => go(args, dir, '', 60000, undefined, signal)
     const report = await run(['test', '-count=1', '-timeout=5s', '.'])
     if (!/^ok\s/m.test(report)) throw Error('Tests did not complete.')
+    recipeChecks(snapshot, spec)
+    if (spec.mutation) await checkRegression(snapshot, signal, spec)
     const binary = path.join(
       dir,
       process.platform === 'win32' ? 'report.exe' : 'report',

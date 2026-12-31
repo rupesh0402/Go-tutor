@@ -229,6 +229,14 @@ The grader asks before executing code. It uses only the two saved sources, an in
 
 **New Attempt** opens the picker and creates a separate folder. Reopen any file in an earlier `wordfreq-*` folder to resume it. **Continue course** returns to the regular lesson checkpoint. Projects are independent of course progress and automatic checks.
 
+## Build an application over time
+
+Open **Review → Ledger and tickets** or use **F1 → Go Drill Coach: Ledger and Workplace Tickets**. Start Ledger or resume a chapter. Read PROJECT.md, save your code, then choose **Grade Project**. Choose **Next chapter** to copy the graded sources into a fresh module and run earlier requirements again. If you stop, resume that folder and grade it again to continue. Use fictional data only.
+
+Ledger grows from income and expenses through history, category summaries, storage interfaces, JSON persistence, tests, SQL parameter binding, concurrent reporting, HTTP and instrumentation. Account selection uses fake tokens for local testing. The Dockerfile and workflow exercises check text only. Review the actual build, service wiring, CI and deployment separately. No service is deployed by the grader.
+
+In **Workplace** tickets, investigate a stale balance, an aliased receipt or duplicate retries. The grader runs your TestRegression against your repair and the original defect in separate modules. A passing repair with a test that misses the bug fails review. Use the Git and review prompts in each ticket to practice explaining the change.
+
 ## Adaptive teaching
 
 Run and Check uses submitted compiler, runtime and test results. Typing pauses can trigger hints. They never count as errors.

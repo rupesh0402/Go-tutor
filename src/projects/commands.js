@@ -1,5 +1,8 @@
 const path = require('node:path')
 const project = require('./project')
+const fs = require('node:fs/promises')
+const { chapters, nextChapter } = require('./portfolio')
+const tickets = require('./tickets')
 
 function register(
   vscode,
@@ -25,14 +28,26 @@ function register(
     return {
       diagnosis: lastError?.dir === dir ? lastError.diagnosis : undefined,
       title: spec.title,
-      mode: exam ? 'Independent project' : 'Project practice',
+      mode: spec.chapter
+        ? 'Finance project'
+        : spec.ticket
+          ? 'Workplace ticket'
+          : exam
+            ? 'Independent project'
+            : 'Project practice',
       task: spec.task,
       step: grading
         ? 'Grading…'
         : 'Read PROJECT.md, then save all source files before grading.',
       command: 'go test -v ./...',
       why: 'Run the visible tests. Grade Project adds error and executable checks.',
-      actions: ['gradeProject', 'terminal', 'startProject', 'continue'],
+      actions: [
+        'gradeProject',
+        'terminal',
+        'portfolio',
+        'startProject',
+        'continue',
+      ],
       busy: grading,
       solution:
         !exam && attempts(dir) >= 3
@@ -56,6 +71,51 @@ function register(
     }
   }
 
+  async function openPortfolio(dir, spec) {
+    for (const name of [spec.file, 'PROJECT.md'])
+      await ui.showTextDocument(Uri.file(path.join(dir, name)), {
+        preview: false,
+      })
+    await vscode.commands.executeCommand('goDrill.show')
+  }
+  command('portfolio', async () => {
+    const root = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')?.uri
+      .fsPath
+    if (!root || !ws.isTrusted)
+      return ui.showInformationMessage('Open a trusted practice folder first.')
+    const attempts = (await fs.readdir(root, { withFileTypes: true }))
+      .filter((item) => item.isDirectory())
+      .map((item) => {
+        const dir = path.join(root, item.name)
+        return { dir, spec: project.identify(dir) }
+      })
+      .filter((x) => x.spec?.chapter || x.spec?.ticket)
+      .sort((a, b) => (b.spec.chapter || 0) - (a.spec.chapter || 0))
+    const pick = await ui.showQuickPick(
+      [
+        ...attempts.map(({ dir, spec }) => ({
+          label: 'Resume · ' + spec.title,
+          detail: path.basename(dir),
+          dir,
+          spec,
+        })),
+        ...[chapters[0], ...tickets].map((spec) => ({
+          label: 'Start · ' + spec.title,
+          detail: spec.task,
+          spec,
+        })),
+      ],
+      {
+        title: 'Build Ledger over 18 chapters or take a workplace ticket',
+        matchOnDetail: true,
+      },
+    )
+    if (!pick) return
+    await openPortfolio(
+      pick.dir || (await project.create(root, pick.spec)),
+      pick.spec,
+    )
+  })
   command('startProject', async () => {
     const root = ws.workspaceFolders?.find(
       (folder) => folder.uri.scheme === 'file',
@@ -238,6 +298,29 @@ function register(
       await saveSkills(state)
       await context.workspaceState.update(key, undefined)
       log.appendLine('Passed ' + spec.title + ' · ' + dir)
+      if (spec.chapter) {
+        const next = nextChapter(spec, snapshot)
+        if (!next)
+          return ui.showInformationMessage(
+            'Ledger complete. Review the deployment recipe and demonstrate the service with fictional accounts.',
+          )
+        const choice = await ui.showInformationMessage(
+          'Passed ' +
+            spec.title +
+            '. Continue in a new folder using this saved code?',
+          'Next chapter',
+        )
+        if (choice === 'Next chapter' && !dirty() && currentDir() === dir) {
+          const saved = await project.readSources(dir)
+          if (spec.sources.some((name) => saved[name] !== snapshot[name]))
+            return ui.showWarningMessage(
+              'The source changed. Grade again to carry forward your latest edits.',
+            )
+          const root = ws.getWorkspaceFolder(Uri.file(dir))?.uri.fsPath
+          if (root) await openPortfolio(await project.create(root, next), next)
+        }
+        return
+      }
       ui.showInformationMessage(
         spec.title +
           ' passed. Review PROJECT.md for design and complexity questions.',

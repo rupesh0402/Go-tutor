@@ -67,6 +67,7 @@ function controls(el, scenes) {
     stageCheck: 'review',
     startProject: 'review',
     path: 'review',
+    portfolio: 'review',
     profiles: 'review',
     terminal: 'practice',
     explainTerminal: 'practice',

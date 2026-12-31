@@ -30,9 +30,14 @@ function readiness(spec, state, history) {
     untried: skills.filter((l) => !history[l.id]?.passes),
   }
 }
+const all = [
+  ...catalog,
+  ...require('./portfolio').chapters,
+  ...require('./tickets'),
+]
 function identify(dir) {
   const name = path.basename(dir)
-  return catalog.find(
+  return all.find(
     (item) =>
       name.startsWith(item.id + '-') &&
       /^[a-zA-Z0-9]{6}$/.test(name.slice(item.id.length + 1)),

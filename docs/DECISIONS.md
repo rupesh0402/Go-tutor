@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Carry a finance application through 18 chapters
+
+- **Start** — Open Review → Ledger and tickets to start fresh or resume an existing attempt.
+- **Change** — Preserve saved snapshots in new chapter folders using `src/projects/commands.js`. Grade cumulative behavior and run regression tests against original bugs in `src/projects/project.js`.
+- **Verify** — Run all 18 chapter solutions and three workplace fixes, reject no-op regression tests and check snapshot preservation in `tests/portfolio.test.js`. Build the VSIX.
+- **Stop** — Keep the SQL exercise at query binding, simulate account selection with fictional data, and check Docker and workflow recipes as text. Do not deploy.
+- **Next** — Add portable learner profiles and offline study.
+
 ## Extend runnable teaching across the course
 
 - **Start** — Open Experiment on any skill. Predict the result before running it. Use Hint and Ask AI for optional mentoring.

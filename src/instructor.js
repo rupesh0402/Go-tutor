@@ -35,7 +35,14 @@ function model(
       step: mastery?.complete
         ? 'Review your progress or revisit a lesson.'
         : 'Choose Mastery for independent checks and the final assessment.',
-      actions: ['mastery', 'startProject', 'browse', 'progress', 'start'],
+      actions: [
+        'mastery',
+        'startProject',
+        'portfolio',
+        'browse',
+        'progress',
+        'start',
+      ],
     }
   if (session?.paused)
     return {
@@ -55,6 +62,7 @@ function model(
         'mastery',
         'browse',
         'startProject',
+        'portfolio',
         'progress',
       ],
     }
@@ -159,6 +167,7 @@ function model(
       'toggle',
       'browse',
       'startProject',
+      'portfolio',
     ],
   }
 }
@@ -224,7 +233,7 @@ function markup() {
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
  const panel=(${require('./lessons/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
- const names={stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length
