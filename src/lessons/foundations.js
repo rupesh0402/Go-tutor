@@ -167,6 +167,7 @@ const examples = {
     'context.WithCancel',
   ],
 }
+Object.assign(examples, require('./examples'))
 function program(id) {
   const [, , , body, , change, , decl = ''] = examples[id]
   return [

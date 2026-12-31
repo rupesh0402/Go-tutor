@@ -23,6 +23,9 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/lessons/panel.js](../src/lessons/panel.js) | Render instructor sections, progress and illustration controls. |
 | [src/lessons/study.js](../src/lessons/study.js) | Handle path, glossary, stage checks and setup diagnostics. |
 | [src/lessons/visuals.js](../src/lessons/visuals.js) | Define illustrative state transitions for the visualizer. |
+| [src/lessons/examples.js](../src/lessons/examples.js) | Supply real isolated examples and verified edits for lessons 19–75. |
+| [src/lessons/transfer.js](../src/lessons/transfer.js) | Provide new alternate contracts and reference solutions for beginner reviews. |
+| [src/lessons/mentor.js](../src/lessons/mentor.js) | Prepare bounded, previewable coaching prompts for an optional VS Code model. |
 | [package.json](../package.json) | Declare extension entry point, Run and Check toolbar action, commands, menus, shortcuts, sidebar and npm scripts. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
 | [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview and report its visible button labels. |

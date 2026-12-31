@@ -292,6 +292,24 @@ const pairs = {
 
 function card(id, step = 0, misses = 0) {
   const item = pairs[id]?.[step]
+  if (!pairs[id] && step === 1) {
+    const e = require('./examples')[id]
+    if (e) {
+      const { before, after, changed } = e[8]
+      return {
+        prompt:
+          'In Experiment, replace ' +
+          before +
+          ' with ' +
+          after +
+          '. What will it print?',
+        answer: changed,
+        choices: [changed, e[4]].sort(),
+        probe: misses ? e[1] : '',
+        why: e[1],
+      }
+    }
+  }
   if (!item) {
     if (step || pairs[id]) return
     const l = require('../lesson').lookup(id)

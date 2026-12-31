@@ -156,7 +156,9 @@ function register(
           await fs.access(file)
           await require('../course').prepare(
             dir,
-            run.review ? require('./adaptive').review(base) : base,
+            run.review
+              ? require('./adaptive').review(base, run.reviewVersion || 1)
+              : base,
           )
         } catch (e) {
           if (e.code !== 'ENOENT') throw e

@@ -1,5 +1,5 @@
 const { examples, program } = require('./foundations')
-const { go, check, inspect } = require('../engine')
+const { go, inspect } = require('../engine')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const os = require('node:os')
@@ -47,14 +47,12 @@ function register(
     if (!active() || !allowed()) return
     const l = lesson(),
       e = examples[l.id]
-    const content = e ? program(l.id) : current().getText()
+    const content = program(l.id)
     const doc = await ws.openTextDocument({ language: 'go', content })
     drafts.set(doc, {
       lesson: l,
       title: 'Experiment · ' + l.title,
-      task:
-        e?.[5] ||
-        'Change a copy of your attempt. Predict which original test will fail and repair it.',
+      task: e[5],
       step: 'Predict first, then run your changes. This scratch buffer never earns a pass.',
       actions: ['runExperiment', 'explainLine', 'return'],
     })
@@ -85,12 +83,16 @@ function register(
     draft.busy = true
     refresh()
     try {
-      const output = examples[draft.lesson.id]
-        ? await run(source)
-        : await check(draft.lesson.id, source)
-      draft.step =
-        'Output\n' +
-        (output === undefined ? 'Tests passed.' : output || '(no output)')
+      const output = await run(source)
+      const example = examples[draft.lesson.id]
+      const value = output.trim()
+      const note =
+        value === example[4]
+          ? 'Matches the original example.'
+          : value === example[8]?.changed
+            ? 'Matches the predicted change. ' + example[1]
+            : 'What changed from the original?'
+      draft.step = 'Output\n' + (output || '(no output)') + '\n' + note
       draft.diagnosis = undefined
     } catch (error) {
       draft.diagnosis = require('./explain').explain(

@@ -158,11 +158,11 @@ const signatures = {
   cli: [['[]string'], ['string', 'error']],
   receive: [['<-chan int'], ['int']],
 }
-function objective(id, info) {
-  const l = lessons.lookup(id)
+function objective(id, info, transfer) {
+  const l = transfer || lessons.lookup(id)
   const shape = info['shape:' + l.fn]
   if (!shape || info.error) return
-  const expected = signatures[id]
+  const expected = !transfer && signatures[id]
   if (
     expected &&
     [shape.inputs, shape.outputs].some(
@@ -179,7 +179,10 @@ function objective(id, info) {
       '). Parameter names may differ.'
     )
   if (!info['func:' + l.fn]) return
-  return objectives[id]?.find(([key]) => !shape[key])?.[1]
+  const missing = objectives[id]?.find(([key]) => !shape[key])
+  return transfer && missing
+    ? 'Use ' + missing[0] + ' inside ' + l.fn + ' for this review.'
+    : missing?.[1]
 }
 function guidance(id, src, info) {
   const lesson = lessons.lookup(id)
@@ -260,7 +263,9 @@ async function formattedTest(l) {
     process.env.GO_TUTOR_BROWSER === '1' ? '/usr/local/go/bin/gofmt' : 'gofmt'
   return go([], os.tmpdir(), testSource(l), 10000, tool)
 }
-async function check(id, src, review = false, signal) {
+async function check(id, src, review = false, signal, reviewVersion = 2) {
+  const transfer =
+    review && reviewVersion === 2 && require('./lessons/transfer').contract(id)
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'go-drill-'))
   try {
     await fs.writeFile(
@@ -269,14 +274,16 @@ async function check(id, src, review = false, signal) {
     )
     if (objectives[id] || id === 'add') {
       const info = await inspect(src)
-      const issue = objective(id, info)
+      const issue = objective(id, info, transfer)
       if (issue) throw Error('Practice goal · ' + issue)
     }
     if (id === 'table') return await checkTests(dir, src, signal)
     await fs.writeFile(path.join(dir, 'main.go'), src)
     if (id !== 'hello') {
       const base = lessons.lookup(id)
-      const lesson = review ? require('./lessons/adaptive').review(base) : base
+      const lesson = review
+        ? require('./lessons/adaptive').review(base, reviewVersion)
+        : base
       if (!lesson?.test) throw Error('Unknown lesson')
       const suite = testSource(lesson)
       await fs.writeFile(path.join(dir, 'coach_test.go'), suite)
@@ -304,7 +311,7 @@ async function check(id, src, review = false, signal) {
         signal,
       )
       const expected = {
-        hello: 'Hello, Go!\n',
+        hello: transfer ? 'Go\nReady\n' : 'Hello, Go!\n',
         invoice: '2 22.5\n',
         flags: 'Hello, Ada!\n',
       }[id]

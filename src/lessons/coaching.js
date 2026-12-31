@@ -2,6 +2,9 @@ const answers = require('./answers')
 const lessons = require('../lesson')
 function answer(session) {
   return (
+    (session.review &&
+      session.reviewVersion !== 1 &&
+      require('./transfer').contract(session.id)?.solution) ||
     (session.review && answers['review' + session.id]) ||
     lessons.lookup(session.id)?.repair ||
     answers[session.id]

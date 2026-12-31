@@ -66,3 +66,41 @@ test('remembered skills use calendar intervals, then a miss schedules fresh codi
   assert.ok(s.skills.hello.redo)
   assert.equal(s.skills.hello.reviewAt, undefined)
 })
+test('all lessons offer runnable examples and changed inputs have verified outcomes', async () => {
+  const { examples, program } = require('../src/lessons/foundations')
+  const { run } = require('../src/lessons/experiment')
+  assert.equal(Object.keys(examples).length, 75)
+  for (const { id } of lessons.slice(18)) {
+    const { before, after, changed } = examples[id][8]
+    const original = program(id).split('\n').slice(1).join('\n')
+    const source = original.replace(before, after)
+    assert.notEqual(source, original, id)
+    assert.notEqual(changed, examples[id][4], id)
+    assert.equal((await run(source)).trim(), changed, id)
+  }
+})
+test('preserve pre-upgrade reviews while providing new independent contracts', async () => {
+  const { review } = require('../src/lessons/adaptive')
+  const answers = require('../src/lessons/answers')
+  for (const l of lessons.slice(0, 18))
+    assert.notEqual(review(l).task, l.task, l.id)
+  const l = lessons.lookup('bill')
+  assert.equal(review(l, 1).signature, l.signature)
+  await check('bill', answers.bill, true, undefined, 1)
+  await assert.rejects(check('bill', answers.bill, true), /shipping/)
+})
+test('mentor limits code and keeps unrelated learner data out of the preview', () => {
+  const { prompt } = require('../src/lessons/mentor')
+  const text = prompt(
+    'Mock interview',
+    lessons[1],
+    'advanced',
+    { mistakes: { types: 2 }, private: 'do not send' },
+    'Hindi',
+    'why?',
+    'x'.repeat(1500) + 'private',
+  )
+  assert.match(text, /Hindi/)
+  assert.match(text, /types/)
+  assert.doesNotMatch(text, /private|do not send/)
+})

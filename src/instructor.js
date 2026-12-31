@@ -59,7 +59,9 @@ function model(
       ],
     }
   const base = lessons.lookup(session.id)
-  const l = session.review ? require('./lessons/adaptive').review(base) : base
+  const l = session.review
+    ? require('./lessons/adaptive').review(base, session.reviewVersion || 1)
+    : base
   const guided = session.mode === 'Guided' && !session.reduced
   const hello = l.id === 'hello'
   return {
@@ -79,7 +81,10 @@ function model(
     trace: guided ? require('./lessons/guide').guide(l, history) : undefined,
     solution:
       session.failures >= 3
-        ? require('./lessons/coaching').answer(session)
+        ? require('./lessons/coaching').answer({
+            ...session,
+            reviewVersion: session.reviewVersion || 1,
+          })
         : undefined,
     auto,
     mode:

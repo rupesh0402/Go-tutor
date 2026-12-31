@@ -194,12 +194,12 @@ function guide(l, history) {
     frames.push(['Follow the values · ' + (i + 1), text])
   if (e)
     frames.push(['Compare the output', e[4]], ['Break it and repair it', e[5]])
-  else
-    frames.push(
-      ...(require('./traces').trace(l.id) || []),
-      ['Reason through a boundary', bank[l.id].edge],
-      ['Check your reasoning', bank[l.id].rubric],
-    )
+  if (e?.[8]) frames.push(['Check the change', e[8].changed + '\n' + e[1]])
+  frames.push(
+    ...(require('./traces').trace(l.id) || []),
+    ['Reason through a boundary', bank[l.id].edge],
+    ['Check your reasoning', bank[l.id].result + ' · ' + bank[l.id].rubric],
+  )
   frames.push(
     [
       'Read the documentation',

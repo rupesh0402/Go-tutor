@@ -151,10 +151,10 @@ Reload the window, open a trusted local practice folder, and use **F1 → Go Dri
 
 ## Understand a lesson before submitting
 
-In **Guided** mode, open **Lesson walkthrough** and select **Next** to move through the example. Predict what will happen before revealing the result. The first 18 lessons include small runnable examples. Later lessons use the exercise, a boundary case and a planning prompt.
+In **Guided** mode, open **Lesson walkthrough** and select **Next** to move through the example. Predict what will happen before revealing the result. Every lesson includes a runnable example, a prediction, a deliberate change and a boundary case.
 
 - Put the cursor on a line and choose **Explain this line**. For example, in `func add(a, b int) int`, both inputs are integers. The last `int` describes the result. Different types need separate groups, as in `func cost(price float64, qty int) float64`.
-- Select **Experiment**. In the second lesson, remove the conversion around `qty`, predict the error, then choose **Run experiment**. Restore it and try another input. In later lessons the experiment copies your current attempt and runs the lesson checks. Scratch runs require confirmation and leave your score unchanged.
+- Select **Experiment**. In the second lesson try calling double with a string. In the fourth lesson add `fmt.Println(cost(2.5,3))` inside main, remove the conversion around `qty`, predict the error and choose **Run experiment**. Restore it and try another input. Scratch runs require confirmation and leave your score unchanged.
 - Choose **Return to lesson**. Use **Review basics** to revisit a prerequisite or **Explain Terminal Error** to discuss a pasted Go diagnostic. An empty file or a file containing only comments ends before Go sees a package declaration. Start an executable with `package main` and define `func main()` before running it.
 - Choose **Run and Check** to submit. Some lessons also check for the construct you are practicing, such as a loop or switch. Passing the tests alone cannot establish that you understand the code. Try explaining a different input without looking at the example.
 
@@ -236,7 +236,7 @@ Run and Check uses submitted compiler, runtime and test results. Typing pauses c
 1. On the first failure in a category, the instructor asks a question. A repeat brings a more direct clue, then an example. Syntax, types, missing returns, bounds, nils, slice aliasing and failed behavior checks are tracked separately.
 2. Two failures in one category during a guided exercise queue independent practice once you pass. Expect a short prediction or reflection. Escape skips it. An incorrect prediction does not undo a passing solution.
 3. After one more distinct lesson passes, the coach opens a new file with help hidden. At the end of the course, outstanding reviews run immediately. Passing returns you to the course.
-4. Functions, averages, parity, slice copies, word counts and pointer updates have alternate tasks. Other topics repeat the task in a clean file. Passing a challenge or review reduces scaffolding on guided replays. Choose **Hint** to restore it.
+4. All 18 introductory skills have alternate coding tasks in new reviews. Other topics repeat the task in a clean file. Passing a challenge or review reduces scaffolding on guided replays. Choose **Hint** to restore it.
 
 **Progress** lists pending reviews and categorized mistakes. The local history stores counts, review scheduling and prediction outcomes. It does not store raw error logs, submitted source or reflection text. Your source files remain in the practice folder. **Reset Progress** clears this learning history.
 
@@ -246,7 +246,7 @@ Run and Check uses submitted compiler, runtime and test results. Typing pauses c
 - **Challenge** shows the target without coaching. **Interview** starts a 20-minute two-sum exercise. Stopping guidance does not pause the timer. Late submissions receive feedback.
 - **Run and Check** copies one buffer to a temporary folder and runs Go with standard-library exercises. The greeting checks exact output. Most other lessons run Go tests. Passing does not prove complexity or full correctness.
 - **Stop or Resume**, **Progress**, and **Reset Progress** manage workspace state. Progress counts attempts, hints, passes, and unassisted challenge or on-time interview passes.
-- **Ask AI** is optional after a hint. It needs a compatible VS Code model provider, which the container does not bundle. Select text to limit context. Review the prompt, provider, and character count before sending. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
+- **Ask AI** is optional after a hint. It needs a compatible VS Code model provider, which the container does not bundle. Choose a question, a code review, a different explanation, an exercise or a mock interview. Type the reply language. Only selected source is included unless you choose code review with no selection. The preview includes your question, lesson, chosen path and up to three mistake categories. Review the prompt, provider, and character count before sending. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
 
 ## Teaching guide
 

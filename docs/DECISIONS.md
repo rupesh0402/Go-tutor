@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Extend runnable teaching across the course
+
+- **Start** — Open Experiment on any skill. Predict the result before running it. Use Hint and Ask AI for optional mentoring.
+- **Change** — Add experiments and alternate outcomes in `src/lessons/examples.js`. Version introductory review contracts in `src/lessons/transfer.js` and `src/engine.js`. Preserve pre-upgrade reviews.
+- **Verify** — Pass 184 checks including running 75 examples, 57 changed programs and independent solutions. Pass two additional mentor privacy and compatibility checks. Build the VSIX.
+- **Stop** — Keep mentor responses optional and ungraded. No live provider request was made.
+- **Next** — Build the evolving finance project and workplace tickets.
+
 ## Organize guided learning and schedule delayed reviews
 
 - **Start** — Open Choose path, Learn, Practice and Review in the sidebar. Select Stage checks to launch a fresh coding check.

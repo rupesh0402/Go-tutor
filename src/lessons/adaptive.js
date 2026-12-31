@@ -143,7 +143,21 @@ const variants = {
     'x:=8;reset(&x);reset(nil);if x!=0{t.Fatal("Reset the original value")}',
   ],
 }
-function review(l) {
+function review(l, version = 2) {
+  const other = version === 2 && require('./transfer').contract(l.id)
+  if (other) {
+    const { signature, goal, test, fn } = other
+    return {
+      ...l,
+      signature,
+      goal,
+      test,
+      fn,
+      review: true,
+      name: 'Review · ' + l.title,
+      task: signature + ' · ' + goal,
+    }
+  }
   const [signature, goal, test] = variants[l.id] || [
     l.signature,
     l.experiment?.repair || l.goal,
