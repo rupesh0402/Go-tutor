@@ -320,7 +320,7 @@ function markup() {
 
   }
   panel(m)
-  const labels=Array.from(document.querySelectorAll('#dock button,nav button'),b=>b.textContent)
+  const labels=Array.from(document.querySelectorAll('#dock button,nav button:not([hidden])'),b=>b.textContent)
   if(labels.join()!==lastLabels){api.postMessage({rendered:labels});lastLabels=labels.join()}
   for(const b of document.querySelectorAll('#dock button,nav button'))b.disabled=!!m.busy && b.textContent!=='Auto: On'
  })

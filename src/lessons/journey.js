@@ -200,6 +200,34 @@ const glossary = {
 function stage(id) {
   return stages.find((s) => s.ids.includes(id))
 }
+// A chosen path prioritizes its curriculum without removing access to any lesson.
+const priority = {
+  beginner: stages.flatMap((s) => s.ids).join(' '),
+  programmer:
+    'add bill mean even clamp label sum positive filter clone letters count find bump area cli receive describe typed parse unique table',
+  returning:
+    'invoice audit batch window wallet describe typed parse unique table refactor',
+  backend:
+    'cli parse describe reader cleanup stream flags table config transaction sqlquery project jsonReply middleware client receive square send parallel pool merge retry cache limiter observe server',
+  interview:
+    'search tree paths coins rain pair snapshot phantom lostwrites blocked',
+  advanced:
+    'snapshot phantom lostwrites blocked boundsLab assertion reflecttags transform mockstore refactor schedule retain escape collect allocations closedlab sqlquery dedupe quorum health incident',
+}
+function route(path) {
+  if (!Object.hasOwn(priority, path)) return lessons
+  return Array.from(
+    new Set([...priority[path].split(' ').map(lessons.lookup), ...lessons]),
+  )
+}
+function nextOnPath(path, id, history) {
+  const order = route(path)
+  const pos = order.findIndex((l) => l.id === id)
+  return order
+    .slice(pos + 1)
+    .concat(order.slice(0, pos))
+    .find((l) => !history[l.id]?.passes)
+}
 function dashboard(state, history, now = Date.now()) {
   const levels = Object.fromEntries(
     lessons.map((l) => [l.id, mastery.level(state, history, l.id)]),
@@ -226,10 +254,7 @@ function dashboard(state, history, now = Date.now()) {
       state.skills[l.id]?.redo ||
       (state.skills[l.id]?.edgeMiss && !state.skills[l.id]?.edge),
   )
-  const start = paths[state.path]?.[1] || 'hello'
-  const order = lessons
-    .slice(lessons.findIndex((l) => l.id === start))
-    .concat(lessons)
+  const order = route(state.path)
   const next = order.find((l) => !history[l.id]?.passes)
   const advice = due.length
     ? 'Review ' + due[0].title + ' from memory. Its review is due.'
@@ -255,4 +280,13 @@ function dashboard(state, history, now = Date.now()) {
     })),
   }
 }
-module.exports = { stages, stage, paths, glossary, intro, dashboard }
+module.exports = {
+  route,
+  nextOnPath,
+  stages,
+  stage,
+  paths,
+  glossary,
+  intro,
+  dashboard,
+}

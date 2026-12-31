@@ -104,3 +104,42 @@ test('mentor limits code and keeps unrelated learner data out of the preview', (
   assert.match(text, /types/)
   assert.doesNotMatch(text, /private|do not send/)
 })
+test('every learning path prioritizes its own skills and reaches every lesson exactly once', () => {
+  for (const [name, [, first]] of Object.entries(j.paths)) {
+    let current = lessons.lookup(first)
+    const seen = {}
+    while (current) {
+      assert.ok(!seen[current.id])
+      seen[current.id] = { passes: 1 }
+      current = j.nextOnPath(name, current.id, seen)
+    }
+    assert.equal(Object.keys(seen).length, 75)
+  }
+  assert.equal(j.nextOnPath('backend', 'cli', {}).id, 'parse')
+  assert.equal(j.nextOnPath('beginner', 'hello', {}).id, 'add')
+})
+test('terminal hints stay local to simple lesson commands and explain stale saves first', () => {
+  const { diagnosis, commandOf } = require('../src/lessons/terminal')
+  const read = (value) => commandOf({ commandLine: { value } })
+  assert.equal(read('go test -v ./...'), 'test')
+  assert.equal(read('go run main.go'), 'run')
+  for (const value of [
+    'echo go test',
+    'go test && git status',
+    'go test; echo data',
+    'cat example',
+    'go env',
+  ])
+    assert.equal(read(value), undefined)
+  assert.match(
+    diagnosis('run', lessons[0], {
+      failed: true,
+      output: "main.go:17:2: expected 'package', found 'EOF'",
+    }),
+    /end of file/,
+  )
+  assert.match(diagnosis('run', lessons[1], { failed: true }), /go test/)
+  assert.match(diagnosis('run', lessons[1], { dirty: true }), /saved/)
+  assert.match(diagnosis('run', lessons[1], { wrongFolder: true }), /folder/)
+  assert.equal(diagnosis('test', lessons[1], {}), undefined)
+})

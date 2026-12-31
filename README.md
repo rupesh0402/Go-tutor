@@ -80,13 +80,15 @@ The panel shares course progress with inline coaching. It uses local checks and 
 
 ### Plan your next session
 
-Select **Choose path** to start as a new programmer, a returning developer or a specialist. The suggested entry point changes with your choice. Lesson IDs and previous attempts stay intact. Open **Learn** for the walkthrough, Glossary and Visualize execution. Select a scene, step forward or back, play, pause or reset. These diagrams illustrate possible states. Run the real program in Experiment to compare. Use **Aa** to increase text size.
+Select **Choose path** to start as a new programmer, a returning developer or a specialist. Each path starts at a different exercise and prioritizes relevant topics. All paths eventually reach every exercise. The original course sequence is used until you choose a path. Lesson IDs and previous attempts stay intact. Open **Learn** for the walkthrough, Glossary and Visualize execution. Select a scene, step forward or back, play, pause or reset. These diagrams illustrate possible states. Run the real program in Experiment to compare. Use **Aa** to increase text size.
 
 **Practice** groups the terminal, error explanations and Setup check. It can detect unsaved work and missing module files. **Review** shows the 12 skill groups, independent passes, due topics and available project assessments. Choose **Stage checks** for an independent coding task on a previously passed skill. Group numbers organize skills by topic. The lesson sequence revisits earlier groups as applications grow.
 
 After teach-back, Mastery schedules recall at intervals of 1, 3, 7, 14 and 30 days. A miss restarts the sequence and requires another independent coding pass. The dashboard labels a skill retained only after a successful delayed check.
 
 ## Practice real Go commands
+
+With shell integration, the coach recognizes simple go run, test, build and vet commands in terminals opened by the Guided lesson. It flags unsaved work, previous folders and common failures. It processes a bounded output tail locally and discards it. You can still paste a diagnostic manually.
 
 Save your file first. In the editor, press **F1 → Go Drill Coach: Open Lesson Terminal** or click the terminal icon above the Go file. Each new terminal starts in that exercise's folder. Open another after switching lessons.
 
@@ -229,7 +231,7 @@ Use **Lab guide** where available. Follow the terminal instructions for real rac
 
 ## Optional projects
 
-Choose **Start Project** to see 13 projects ordered by their prerequisite lessons. **Practice with starter code** is available anytime. For a first project, try **Personal introduction** after lesson 3. Then try the checkout and discount calculators, multiplication table, expense tracker, bank account and payment processor. Later projects cover cancellation, files, word frequency, SQL, JSON and a concurrent API. The database exercise uses a local recording driver. It needs no separate database server.
+Choose **Start Project** to see 15 projects ordered by their prerequisite lessons. **Practice with starter code** is available anytime. For a first project, try **Personal introduction** after lesson 3. Then try the checkout and discount calculators, multiplication table, number guessing game, expense tracker, bank account and payment processor. Later projects cover cancellation, a concurrent downloader with a simulated fetch function, files, word frequency, SQL, JSON and a concurrent API. The database exercise uses a local recording driver. It needs no separate database server.
 
 Choose **Review prerequisites** to see which skills to revisit. Reaching level 4 in the listed skills unlocks **Independent assessment** with blank source files, a brief and visible tests. Each attempt gets a new folder. Save your code and choose **Grade Project**. **Progress** records practice and independent passes separately from lesson passes.
 

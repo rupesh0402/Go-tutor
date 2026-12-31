@@ -222,3 +222,34 @@ for (const [id, stdout] of [
     { stdin: '', stdout },
   )
 }
+const guesses = milestone(
+  'guess',
+  'Number guessing game',
+  'clamp label sum',
+  'Write compare(secret, guess int) string. Return low, high or correct. In main use the secret 7. Read integer guesses with fmt.Scan, print a clue on its own line and stop on correct or when input ends.',
+  'import "fmt"\nfunc compare(secret,guess int)string{return ""}\nfunc main(){var guess int;_,_=fmt.Scan(&guess)}',
+  'import "fmt"\nfunc compare(secret,guess int) string { switch {case guess < secret:return "low";case guess > secret:return "high"};return "correct"}\nfunc main(){for {var n int;if _,err:=fmt.Scan(&n);err!=nil{return};clue:=compare(7,n);fmt.Println(clue);if clue=="correct"{return}}}',
+  'if compare(10,6)!="low"||compare(10,11)!="high"||compare(10,10)!="correct"{t.Fatal("Compare against the supplied secret")}',
+  'for n:=-3;n<=3;n++{if compare(n,n-1)!="low"||compare(n,n)!="correct"||compare(n,n+1)!="high"{t.Fatal("Check neighbors around",n)}}',
+  '',
+  'Read go doc fmt.Scan. It writes through an address such as &guess and returns a count and an error. Check the error before using the value. First try 3, 9, 7, 1. Why should 1 produce no output?',
+)
+guesses.stdin = '3 9 7 1\n'
+guesses.stdout = 'low\nhigh\ncorrect\n'
+const downloads = milestone(
+  'download',
+  'Concurrent downloader',
+  'client pool',
+  'Implement download(urls []string, fetch func(string) string) []string. Fetch each URL once using at most two simultaneous calls. Overlap the first two calls and preserve input order. Use an injected function so that tests need no network.',
+  'func download(urls []string, fetch func(string) string)[]string{return nil}\nfunc main(){}',
+  'import "sync"\nfunc download(urls []string, fetch func(string) string) []string { out:=make([]string,len(urls));jobs:=make(chan int);var wg sync.WaitGroup;for range 2 {wg.Add(1);go func(){defer wg.Done();for i:=range jobs {out[i]=fetch(urls[i])}}()};for i:=range urls{jobs<-i};close(jobs);wg.Wait();return out }\nfunc main(){}',
+  'fetch:=func(s string)string{return "body:"+s};got:=download([]string{"a","b"},fetch);if len(got)!=2||got[0]!="body:a"||got[1]!="body:b"{t.Fatal("Collect both bodies in order")}',
+  'var active,calls atomic.Int32;gate:=make(chan struct{});var once sync.Once;fetch:=func(s string)string{calls.Add(1);n:=active.Add(1);defer active.Add(-1);if n>2{t.Error("Too many active requests")};if n==2{once.Do(func(){close(gate)})};select{case <-gate:case <-time.After(time.Second):t.Error("Need overlapping requests")};return s};got:=download([]string{"a","b","a","d"},fetch);if len(got)!=4||got[2]!="a"||got[3]!="d"||calls.Load()!=4||len(download(nil,fetch))!=0{t.Fatal("Preserve duplicates and input order")}',
+  '',
+  'Use a queue of indexes. Decide who closes it, and who waits for all results. Run go test -race ./... on a supported setup. For extra practice adapt the HTTP client lesson to report failures and cancellation.',
+)
+downloads.files['grader_test.go'] = downloads.files['grader_test.go'].replace(
+  'import "testing"',
+  'import ("testing";"sync";"sync/atomic";"time")',
+)
+module.exports.push(guesses, downloads)

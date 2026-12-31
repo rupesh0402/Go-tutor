@@ -1,5 +1,6 @@
 const course = require('./course')
 const mastery = require('./lessons/mastery')
+const journey = require('./lessons/journey')
 const { explain } = require('./lessons/explain')
 const { diagnose } = require('./lessons/diagnosis')
 const coaching = require('./lessons/coaching')
@@ -356,7 +357,9 @@ exports.activate = async (context) => {
     const due = adaptive.due(all, lessons)
     const l = due
       ? adaptive.review(due)
-      : course.next(run.resumeAfter || run.id, all)
+      : skills().path
+        ? journey.nextOnPath(skills().path, run.resumeAfter || run.id, all)
+        : course.next(run.resumeAfter || run.id, all)
     if (!l) {
       const unfinished = lessons.find((item) => !history()[item.id]?.passes)
       if (unfinished) {
@@ -513,6 +516,31 @@ exports.activate = async (context) => {
     })
   })
   command('debugging', () => startTrack('debugging'))
+  const trackTerminal = require('./lessons/terminal').watch(
+    ui,
+    context,
+    () => {
+      if (
+        !active() ||
+        session.mode !== 'Guided' ||
+        session.reduced ||
+        session.checked
+      )
+        return
+      return {
+        run: session,
+        doc: current(),
+        version: current().version,
+        lesson: lesson(),
+      }
+    },
+    (note) => {
+      ui.showInformationMessage(note, 'Show instructor').then((choice) => {
+        if (choice) showInstructor()
+      })
+      draw(note)
+    },
+  )
   command('terminal', async () => {
     const cwdProject = projects.currentDir()
     if (cwdProject)
@@ -549,6 +577,7 @@ exports.activate = async (context) => {
         .filter(Boolean)
         .join('\r\n'),
     })
+    trackTerminal(terminal, doc)
     terminal.show()
   })
   command('continue', async () => {
@@ -889,7 +918,28 @@ exports.activate = async (context) => {
             })
           }
         }
-        if (session === run && !run.paused) await advance(run)
+        if (session === run && !run.paused) {
+          const stage = journey.stage(run.id)
+          const finishedStage =
+            !run.review &&
+            run.mode === 'Guided' &&
+            all[run.id].passes === 1 &&
+            stage.ids.every((id) => all[id]?.passes)
+          await advance(run)
+          if (finishedStage)
+            ui.showInformationMessage(
+              'Completed ' + stage.title + '. ' + stage.goal,
+              'Stage checks',
+              'Start project',
+            ).then((choice) => {
+              if (choice)
+                vscode.commands.executeCommand(
+                  choice === 'Stage checks'
+                    ? 'goDrill.stageCheck'
+                    : 'goDrill.startProject',
+                )
+            })
+        }
         if (
           state.placement.length === mastery.placement.length &&
           !state.complete &&

@@ -28,7 +28,7 @@ node -e "console.table(require('./src/lesson').slice(0, 6).map(({id,title}) => (
 node --test tests/lesson.test.js tests/instructor.test.js
 ```
 
-The first six exercises should end with interfaces. A terminal test runs the learner's saved files. A graded check uses the original tests. Avoid testing against your daily practice workspace.
+The first six exercises should start with Hello, Go! and end with Branching. A terminal test runs the learner's saved files. A graded check uses the original tests. Avoid testing against your daily practice workspace.
 
 ## 3. Make one small change
 
@@ -41,6 +41,10 @@ Try improving a hint for a missing return. Read [the diagnostic rules](../src/le
 | Projects | [Registry](../src/projects/catalog.js) and [grader](../src/projects/project.js) | `node --test tests/project.test.js` |
 | Sidebar and commands | [Extension](../src/extension.js) and [view](../src/instructor.js) | `node --test tests/instructor.test.js` then `npm run test:host` |
 | Documentation | [File map](MASTER.md) and [roadmap](ROADMAP.md) | `node --test tests/documentation.test.js` |
+
+## Check the offline reader
+
+Use `npm run build:offline` and `npm run test:offline` to rebuild and verify the optional handout. Its first build needs the pinned Go interpreter module. The ordinary extension build has no dependency on this download. Refresh `Go-Tutor.html` from the verified dist output after changing the reader, examples or glossary.
 
 ## 4. Try your change in an editor
 

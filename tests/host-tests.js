@@ -8,7 +8,13 @@ exports.run = async () => {
     assert.ok(commands.includes(entry.command), entry.command)
   }
   if (process.env.GO_TUTOR_WORKSPACE) {
-    await expectButtons('Run and Check', 'Hint', 'Browse course')
+    await expectButtons(
+      'Run and Check',
+      'Hint',
+      'Browse course',
+      'Glossary',
+      'Choose path',
+    )
     await vscode.commands.executeCommand('goDrill.experiment')
     await expectButtons('Run experiment', 'Return to lesson')
     assert.equal(api.active(), false)

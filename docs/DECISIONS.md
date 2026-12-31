@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Resume from the installed 0.18.0 tutor
+
+- **Start** — Open the existing Docker VS Code attachment with `./go-tutor start`. Resume lesson 4, Number conversions, in Guided mode. Use Developer: Reload Window if an old window is still active.
+- **Record** — Push arithmetic grading in 4400146, paths and review in 7463106, examples and mentoring in 5855baf, Ledger and tickets in 34592e8, profiles in ae06934 and offline practice in 49af3d5. Finish path routing and stage prompts in `src/extension.js`, terminal support in `src/lessons/terminal.js` and two more projects in `src/projects/milestones.js`.
+- **Verify** — Pass all 300 checks, isolated VS Code host, VSIX build, 47 offline programs and a Chrome smoke test of three instructor sections at 360px. Build the separate tutor-dev Docker image and verify 75 lessons, 15 projects and parser schema 2. Start the existing stopped container and install 0.18.0 in its VS Code server with approval. Confirm registration, run a mean reference solution and verify unchanged SHA-256 checksums for the learner file and checkpoint.
+- **Stop** — Leave the learner container running. Preserve all attempts. Do not publish a Marketplace release, deploy a service or send learner data. The existing container's separate browser editor was not rebuilt.
+- **Next** — Run the real-learner and accessibility pilot in `docs/PILOT.md`. Verify optional provider behavior with consent. Read `docs/ROADMAP.md` for remaining limits, including manual progress transfer and the browser interpreter subset.
+
 ## Ship a standalone browser study pack
 
 - **Start** — Open `Go-Tutor.html` from a clone without installing Go. Use `scripts/offline.js` to regenerate the pack and `scripts/check-offline.js` to verify execution.

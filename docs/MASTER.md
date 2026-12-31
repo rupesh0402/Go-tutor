@@ -8,7 +8,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 2. Follow `startTrack → begin → course.create → openSaved`. Debugging asks for a diagnosis before generating files. Cancelling leaves the previous checkpoint in place.
 3. Edit the generated Go file. The parser reads the buffer. The instructor renders the next step. Run confirmed scratch experiments separately from submissions and automatic validation.
 4. Follow `submit → engine.check`. Grading copies the buffer into a temporary Go module. Terminal tests use the learner's saved files. Terminal commands do not award passes.
-5. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual submissions reveal a worked answer. Follow passes through `adaptive.schedule → advance → course.next`.
+5. Choose a learning path to apply `journey.nextOnPath` during advancement. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual submissions reveal a worked answer. Follow passes through `adaptive.schedule → advance → course.next`.
 6. Choose Mastery to run placement and retrieval checks. Route independent coding checks through `begin` and `submit`, then restore the previous checkpoint.
 7. Resume from VS Code workspace state or the dedicated Docker checkpoint. Keep IDs stable across releases. Never commit generated practice folders, credentials or learner history.
 
@@ -39,6 +39,8 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [playground/worker.js](../playground/worker.js) | Run one disposable WebAssembly interpreter per submission. |
 | [scripts/offline.js](../scripts/offline.js) | Build and pack the browser handout. |
 | [scripts/check-offline.js](../scripts/check-offline.js) | Verify the bundled worker against real course examples. |
+| [src/lessons/terminal.js](../src/lessons/terminal.js) | Explain simple Go command failures in tutor-created terminals with shell integration. |
+| [docs/PILOT.md](../docs/PILOT.md) | Guide real-learner testing and release verification. |
 | [package.json](../package.json) | Declare extension entry point, Run and Check toolbar action, commands, menus, shortcuts, sidebar and npm scripts. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
 | [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview and report its visible button labels. |
@@ -90,8 +92,8 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 
 | File | Responsibility |
 | --- | --- |
-| [src/projects/milestones.js](../src/projects/milestones.js) | Define ten projects with briefs, starter files, reference solutions and boundary tests. |
-| [src/projects/catalog.js](../src/projects/catalog.js) | Register 13 projects, derive readiness from prerequisite skills and identify generated folders. |
+| [src/projects/milestones.js](../src/projects/milestones.js) | Define twelve projects with briefs, starter files, reference solutions and boundary tests. |
+| [src/projects/catalog.js](../src/projects/catalog.js) | Register 15 projects, derive readiness from prerequisite skills and identify generated folders. |
 | [src/projects/pipeline.js](../src/projects/pipeline.js) | Package pipeline sources, cancellation tests, reference answer and brief. |
 | [src/projects/service.js](../src/projects/service.js) | Package a multi-package API, Dockerfile, concurrent tests and reference answer. |
 | [src/projects/commands.js](../src/projects/commands.js) | Register launch and grading, render project controls, collect consent, handle cancellation and track failed submissions. |

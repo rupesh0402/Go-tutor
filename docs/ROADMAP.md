@@ -2,17 +2,17 @@
 
 Read [docs/DECISIONS.md](DECISIONS.md) first. Prepend decisions before handoff. Record start, action, evidence and stop condition.
 
-**Baseline** · v0.12.0 · Reviewed 31 December 2026
+**Baseline** · v0.18.0 · Reviewed 1 January 2027
 
 [Delivery plan](#delivery-plan-to-v10) · [First ticket](#first-implementation-ticket) · [Capacity](#capacity-estimate) · [Curriculum](#proposed-curriculum-size)
 
 **Current targets** · P0, P1 and P2
 
 - **P0** · Verify diagnostic explanations, progressive repairs, comparison and spaced review. Expand supported errors using learner feedback.
-- **P1** · Maintain 57 graded exercises, SQLite practice and three optional projects. Extend independent code review and persistent services.
+- **P1** · Maintain 75 graded lessons, SQLite practice, 15 optional projects, 18 Ledger chapters and three workplace tickets. Extend independent code review and persistent services.
 - **P2** · Exercise scheduler traces, memory retention, GC, races, fuzzing, benchmarks, profiles and incident response. Expand realistic incident scenarios.
 
-Defer timed interview expansion and model personalization.
+Run the [learner pilot](PILOT.md) before making claims about independent performance.
 
 Use this document to choose and track work. The [README](../README.md) covers installation, daily use and development. The priority order below is a proposal. No delivery dates are committed.
 
@@ -29,17 +29,16 @@ A learner opens the editor, learns one idea at a time, writes the code, gets use
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.12.0
+## Available in v0.18.0
 
-| Area | What works | Current limit |
-| --- | --- | --- |
-| Workspace | Desktop launcher, dedicated VS Code profile, Docker browser editor and local VSIX | The launcher targets macOS and Linux. Windows needs a supported setup and verification. |
-| Terminal practice | [Native Go commands](../README.md#practice-real-go-commands), per-lesson modules, visible test files and Docker launcher shortcuts | Save first. Terminal practice and graded submission are separate. |
-| Teaching | Inline instructions, examples in generated files, syntax feedback, two hint levels, worked solutions after three failed submissions and timing adjusted by prior performance | Six alternate review tasks. Other topics use a fresh attempt on the same task. |
-| Validation | Local Go parser after a 350 ms pause. Optional automatic checks or confirmed Run and Check compiles or tests the current buffer. One lesson tests learner-written tests against faulty implementations. | Single-file checks sample behavior. They cannot establish race freedom, complexity or overall design quality. |
-| Progress | Guided passes open fresh exercises. History counts attempts, hints, passes and independent passes. Docker editors share saved work and checkpoints. | Use one editor at a time. Independent reviews are queued locally. Export and a visual dashboard remain open. |
-| Curriculum | 57 core exercises plus 18 optional drills. Five refreshers lead into interfaces, concurrency, CLI, HTTP and algorithms | Includes a timed two-sum interview. Full service projects and comprehensive interview tracks remain open. |
-| AI | Optional Ask AI after a hint, with model selection, prompt preview and consent. Routine edits use no model calls. | Requires an available VS Code model provider. No ongoing AI tutoring or automatic code sharing. |
+| Area | Verified capability | Current limit |
+|---|---|---|
+| Getting started | One-command menu, Docker, VSIX and the single-file browser handout | Verify each desktop platform on a clean machine. The handout runs 47 examples with a limited interpreter. |
+| Instructor | Six priority paths through 12 skill groups, illustrated states, walkthroughs, experiments and glossary | Diagrams show example states. The introductory language selector translates first steps only. |
+| Checking | Go tests, targeted syntax checks, beginner review variants, failure explanations and terminal guidance | Later independent tasks may repeat a contract. Automatic terminal hints depend on shell integration. |
+| Retention | Dashboard, dated review, profiles and validated snapshots | Teach-back is self-reviewed. Transferring progress uses a manual snapshot. |
+| Projects | Standalone practice and blank assessments, cumulative finance work and workplace fixes | No production deployment, real identity provider or hosted database is supplied. Recipe checks are textual. |
+| AI | Optional mentor with explicit preview, context limits and chosen language | No model bundled. Exercise the real provider in a consented pilot. |
 
 Implementation references include [lessons](../src/lesson.js), [course flow](../src/course.js), [editor commands](../src/extension.js), [checks](../src/engine.js), [checkpoints](../src/checkpoint.js) and [desktop launcher](../go-tutor).
 
@@ -81,15 +80,17 @@ Implementation references include [lessons](../src/lesson.js), [course flow](../
 
 **Acceptance** · Each new exercise has a learning objective, progressive hints, a valid alternative solution and a failing case. The first multi-file project can be completed without hints, restarted and graded from a clean workspace.
 
-### 5. Personalized AI assistance — planned
+### 5. Personalized AI assistance — local workflow implemented
 
 - [ ] Let learners ask questions from the sidebar. Use the current objective, a minimal selected snippet and relevant diagnostics.
 - [ ] Show the provider, outgoing context and estimated input usage before submission. Keep local checks and hints available when a provider fails or is absent.
-- [ ] Offer a hint before a solution. Check suggested fixes against actual compiler or test results before marking an exercise passed.
+- [x] Offer a hint before a solution. Check suggested fixes against actual compiler or test results before marking an exercise passed.
 
 **Acceptance** · Declining consent sends nothing. A provider outage leaves the course usable. An AI response alone cannot advance progress.
 
 ## Delivery plan to v1.0
+
+The ranges below are earlier planning estimates. Use the current baseline above for shipped functionality. Start with the [pilot checklist](PILOT.md) and prioritize observed gaps.
 
 **First milestone** — Build one complete learning path around an existing service. Let a learner add a feature, break it in a controlled exercise, reproduce the failure, repair it, and explain the fix from a fresh checkout. Start with the [counter API](../src/projects/service.js). Reuse its grader before introducing more infrastructure.
 
@@ -164,6 +165,7 @@ Plan **450 total activities**, including existing material. Tag each activity by
 
 | Version | Evidence | Still unverified |
 | --- | --- | --- |
+| v0.18.0 | Passed 300 automated checks, VS Code host tests and 47 interpreter examples. Verified a Docker build and desktop VSIX registration. | Independent learner pilot, real mentor providers and Marketplace publication |
 | v0.8.0 | 65 automated tests passed. Tested escalating slice hints, follow-up prediction and an independent reversed-copy review in the browser. | Long-term retention and additional alternate tasks |
 | v0.7.0 | 55 automated tests passed. Verified restricted container settings, password retrieval, browser login and course startup. Added [contributor onboarding](../CONTRIBUTING.md) and [security guidance](../SECURITY.md). | GitHub owner settings and hosted CI require separate verification. |
 | v0.6.0 | 53 automated tests passed. Desktop host opened and closed the view. Browser walkthrough covered line feedback, controls, advancement, reload and theme rendering. | Full-course walkthrough with a learner and screen reader testing |
