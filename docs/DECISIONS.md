@@ -2,6 +2,21 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Publish the setup menu and resume learning
+
+- **Start** — Resume the existing Docker course through `./go-tutor start`.
+- **Verify** — Matched GitHub main to `f4ad45b` before publishing. Confirmed the launcher opened VS Code with a saved, unpaused Lesson 3 file.
+- **Stop** — Preserve the current lesson and all previous progress.
+- **Next** — Practice variables and constants. Test the hosted setup separately.
+
+## Offer an opt-in terminal setup menu
+
+- **Start** — Run `./start` on macOS or Linux, or `.\Start.ps1` on Windows. Choose 4 to inspect the installation plan.
+- **Separate** — Keep `go-tutor` and Docker volumes unchanged. Use `scripts/tools.lock` for checked downloads and a dedicated desktop profile. Scope automatic startup in `src/extension.js` to the selected workspace. Configure Codespaces in `.devcontainer/devcontainer.json` and ignore practice directories in `.gitignore`.
+- **Verify** — Passed 193 tests, VSIX build, host tests and diff checks. Verified real extension discovery and Hello, Go! activation in temporary Mac profiles. Tested archive verification and recovery with fixtures in `tests/launcher.test.js`.
+- **Stop** — Leave the existing course running unchanged. No publication or system installation. Windows, native Linux, full publisher downloads and hosted Codespaces remain unverified.
+- **Next** — Test clean installs on each platform and verify Codespaces after publication.
+
 ## Teach and assess all 75 skills
 
 - **Start** — Open Start placement on Lesson 3. Preserve the saved file and coding history.

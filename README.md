@@ -6,6 +6,26 @@ Go Drill Coach is a VS Code extension for learning Go while writing it. The lear
 
 **The goal is independence.** A returning programmer should be able to design, debug, test, and explain a Go service with the coach switched off. Go is the first language. Support for other languages is an open decision.
 
+## Start with the setup menu
+
+Download and extract the repository or clone it. Open a terminal in that folder and run one command.
+
+| Computer | Command |
+| --- | --- |
+| macOS or desktop Linux, Intel or ARM 64-bit | `sh start` |
+| Windows x64, PowerShell | `.\Start.ps1` |
+
+Choose **1** for the simplest setup. Read the installation plan and type **y** to accept it. When VS Code opens, review the trust prompt for your practice folder. The first lesson opens automatically. Run the same command to resume.
+
+- **1** uses compatible installed tools and downloads missing ones.
+- **2** uses private copies of both Go and VS Code. Choose this if you have another development setup.
+- **3** opens the [GitHub Codespaces creation page](https://codespaces.new/rupesh0402/Go-tutor). Check the selected branch includes `.devcontainer/devcontainer.json` before creating a codespace. GitHub requires an account and [usage limits apply](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). Reopen the same codespace to continue.
+- **4** shows what setup would install. **0** quits.
+
+Desktop setup uses `~/.go-tutor/local` for its tools, editor profile and practice files. It checks Go 1.22 or later and VS Code 1.85 or later, then verifies any downloads against [the tool list](scripts/tools.lock). Downloads require internet access. Linux needs a graphical desktop, standard archive and checksum utilities, and curl or wget. If PowerShell blocks scripts, use Codespaces or follow your administrator’s guidance. Only run code you trust. Local exercises run with your account permissions.
+
+**Already using Docker?** Keep using `./go-tutor start` for your existing progress. The menu uses a separate practice folder. Docker, the new desktop profile and Codespaces each keep their own progress.
+
 ## What success looks like
 
 | Skill | Evidence of mastery |

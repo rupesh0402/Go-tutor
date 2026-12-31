@@ -82,6 +82,10 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 
 | File | Responsibility |
 | --- | --- |
+| [start](../start) | Offer a separate terminal setup menu for macOS and Linux. |
+| [Start.ps1](../Start.ps1) | Offer the desktop setup menu in Windows PowerShell. |
+| [scripts/tools.lock](../scripts/tools.lock) | Pin download URLs and SHA-256 checksums for Go and VS Code. |
+| [.devcontainer/devcontainer.json](../.devcontainer/devcontainer.json) | Build and install the course extension on Codespaces attachment. |
 | [go-tutor](../go-tutor) | Launch desktop practice, manage Compose and forward native Go commands to the active lesson. |
 | [compose.yaml](../compose.yaml) | Bind the local browser port, restrict capabilities and mount practice and state volumes. |
 | [Dockerfile](../Dockerfile) | Assemble code-server, Go, the extension and the compiled inspector. |
@@ -108,6 +112,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [tests/gemini.test.js](../tests/gemini.test.js) | Mock API calls and verify request shape, credential handling and error messages. |
 | [tests/instructor.test.js](../tests/instructor.test.js) | Verify sidebar states, locations, commands and answer visibility. |
 | [tests/mastery.test.js](../tests/mastery.test.js) | Verify assessment coverage, evidence boundaries, delayed review and final recovery. |
+| [tests/launcher.test.js](../tests/launcher.test.js) | Exercise menu choices, verified installation, recovery and draft preservation using temporary tools. |
 | [tests/lesson.test.js](../tests/lesson.test.js) | Check step-by-step parser guidance for Hello, Go. |
 | [tests/project.test.js](../tests/project.test.js) | Check restarts, isolated grading, source validation, error handling and CLI builds. |
 | [tests/refresher.test.js](../tests/refresher.test.js) | Grade every reference answer, including incident repairs. Check feedback and automatic execution limits. |

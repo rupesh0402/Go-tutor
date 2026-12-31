@@ -1,0 +1,17 @@
+{
+  "name": "Go Tutor",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "remoteEnv": {
+    "GO_TUTOR_WORKSPACE": "${containerWorkspaceFolder}"
+  },
+  "postCreateCommand": "sh scripts/build.sh",
+  "postAttachCommand": "code --install-extension ./dist/go-coach.vsix --force",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "workbench.startupEditor": "none",
+        "editor.wordWrap": "on"
+      }
+    }
+  }
+}

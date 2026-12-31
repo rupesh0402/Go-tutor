@@ -11,21 +11,26 @@ const { window: ui, workspace: ws } = vscode
 const { selected, lessons, inspect, guidance, check } = require('./engine')
 
 exports.activate = async (context) => {
-  const root = '/home/coder/practice'
-  const container =
-    process.env.GO_TUTOR_BROWSER === '1' &&
-    ws.workspaceFolders?.length === 1 &&
-    ws.workspaceFolders[0].uri.fsPath === root
-  const store = container
-    ? require('./checkpoint')(
-        context.workspaceState,
-        '/home/coder/state/go-tutor.json',
-        root,
-      )
-    : context.workspaceState
+  const workspace =
+    ws.workspaceFolders?.length === 1 && ws.workspaceFolders[0].uri
+  const docker = process.env.GO_TUTOR_BROWSER === '1'
+  const root = docker ? '/home/coder/practice' : process.env.GO_TUTOR_WORKSPACE
+  const managed =
+    !!root &&
+    workspace?.scheme === 'file' &&
+    path.relative(root, workspace.fsPath) === ''
+
+  const store =
+    managed && docker
+      ? require('./checkpoint')(
+          context.workspaceState,
+          '/home/coder/state/go-tutor.json',
+          root,
+        )
+      : context.workspaceState
   let idle,
     busy = false
-  let session = container
+  let session = managed
       ? await course.ensureLesson(root, store)
       : store.get('session'),
     timer,
@@ -281,6 +286,7 @@ exports.activate = async (context) => {
     try {
       const doc = await ws.openTextDocument(vscode.Uri.parse(target.uri))
       if (target !== session) return
+      if (managed && !docker) target.uri = doc.uri.toString()
       const end = doc.lineAt(doc.lineCount - 1).range.end
       await ui.showTextDocument(doc, {
         preview: false,
@@ -528,7 +534,7 @@ exports.activate = async (context) => {
   })
   command('continue', async () => {
     if (busy || !ws.isTrusted) return
-    if (container && !session?.complete && !session?.checked) {
+    if (managed && !session?.complete && !session?.checked) {
       session = await course.ensureLesson(root, store)
     }
     if (session?.complete && lessons.some((l) => !history()[l.id]?.passes))
@@ -1077,7 +1083,7 @@ exports.activate = async (context) => {
     session &&
     !lessons.some((l) => l.id === session.id) &&
     !session.paused &&
-    container
+    managed
   ) {
     ui.showInformationMessage(
       'Your saved exercise is still available. Switch to the faster five-lesson refresher?',
@@ -1086,11 +1092,11 @@ exports.activate = async (context) => {
       if (choice) vscode.commands.executeCommand('goDrill.refresher')
     })
   }
-  if (session && !session.paused && !session.complete && container) {
+  if (session && !session.paused && !session.complete && managed) {
     if (session.checked) advance(session)
     else openSaved()
   }
-  if (container && !context.workspaceState.get('instructorIntroduced')) {
+  if (managed && !context.workspaceState.get('instructorIntroduced')) {
     vscode.commands.executeCommand('goDrill.show').then(
       () => context.workspaceState.update('instructorIntroduced', true),
       (e) => log.appendLine(e.message),

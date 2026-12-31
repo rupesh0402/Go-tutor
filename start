@@ -1,0 +1,127 @@
+#!/bin/sh
+# Install missing desktop tools only for this account. No Docker or npm required.
+set -eu
+umask 077
+cd "$(dirname "$0")"
+base="$HOME/.go-tutor/local"
+fail() { echo "$*" >&2; echo 'You can also use GitHub Codespaces from the README.' >&2; exit 1; }
+case "$(uname -s)" in
+  Darwin) os=darwin ;;
+  Linux) os=linux ;;
+  *) fail 'Use Start.ps1 on Windows.' ;;
+esac
+case "$(uname -m)" in
+  arm64|aarch64) arch=arm64 ;;
+  x86_64|amd64) arch=amd64 ;;
+  *) fail 'This processor needs a different installer.' ;;
+esac
+tool_info() {
+  while read -r tool platform digest url; do
+    [ "$tool" = "$1" ] && [ "$platform" = "$os-$arch" ] || continue
+    dest="$base/tools/$tool-$digest"
+    return
+  done < scripts/tools.lock
+  fail "No $1 release for $os-$arch."
+}
+install_tool() {
+  tool_info "$1"
+  if [ -x "$dest/$2" ]; then return; fi
+  echo "Downloading $tool from its publisher. This can take a few minutes."
+  archive="$stage/$tool.archive"
+  if command -v curl >/dev/null; then
+    curl --proto '=https' --proto-redir '=https' -fL --retry 3 --connect-timeout 30 -o "$archive" "$url" || fail "Download interrupted. Check your connection and run ./start again."
+  elif command -v wget >/dev/null; then
+    wget -O "$archive" "$url" || fail 'Download interrupted. Run ./start again.'
+  else fail 'This system needs curl or wget.'; fi
+  if command -v sha256sum >/dev/null; then actual=$(sha256sum < "$archive")
+  else actual=$(shasum -a 256 < "$archive"); fi
+  [ "${actual%% *}" = "$digest" ] || fail "The $tool download failed verification. Nothing was extracted."
+  mkdir "$stage/$tool"
+  case "$url" in
+    *.zip) ditto -x -k "$archive" "$stage/$tool" ;;
+    *) tar -xzf "$archive" --strip-components=1 -C "$stage/$tool" ;;
+  esac
+  [ -x "$stage/$tool/$2" ] || fail "The $tool archive has an unexpected layout."
+  mv "$stage/$tool" "$dest"
+}
+app=bin/code
+if [ "$os" = darwin ]; then app='Visual Studio Code.app/Contents/Resources/app/bin/code'; fi
+unset GOROOT
+plan() {
+  editor=''
+  use_go=no
+  if [ "$1" != 2 ]; then
+    editor=$(command -v code || true)
+    if [ -z "$editor" ] && [ "$os" = darwin ]; then
+      for prefix in /Applications "$HOME/Applications"; do
+        if [ -x "$prefix/$app" ]; then editor="$prefix/$app"; break; fi
+      done
+    fi
+    if [ -n "$editor" ] && ! "$editor" --version 2>/dev/null | grep -Eq '^1\.(8[5-9]|9[0-9]|[1-9][0-9]{2,})\.'; then editor=''; fi
+    if go version 2>/dev/null | grep -Eq 'go1\.(2[2-9]|[3-9][0-9])\.' && command -v gofmt >/dev/null; then use_go=yes; fi
+  fi
+  tool_info go
+  if [ "$use_go" = yes ]; then echo 'Go: use installed version'
+  elif [ -x "$dest/bin/go" ]; then echo 'Go: reuse private copy'
+  else echo 'Go: download a private copy from go.dev'; fi
+  tool_info code
+  if [ -n "$editor" ]; then echo 'VS Code: use installed version'
+  elif [ -x "$dest/$app" ]; then echo 'VS Code: reuse private copy'
+  else echo 'VS Code: download a private copy from Microsoft'; fi
+  echo "Tutor and practice files: $base"
+}
+while :; do
+  cat <<'MENU'
+
+Go Tutor | Choose how to learn
+
+  1  Start on this computer (recommended)
+     Use installed tools and download only what is missing.
+  2  Start with private copies of Go and VS Code
+     Use the course versions even if other versions are installed.
+  3  Learn in your browser with GitHub Codespaces
+     Requires a GitHub account. Usage limits or charges can apply.
+  4  Check this computer without installing anything
+  0  Quit
+MENU
+  printf 'Your choice [1]: '
+  IFS= read -r choice || exit 0
+  choice=${choice:-1}
+  case "$choice" in
+    0) exit 0 ;;
+    3)
+      url=https://codespaces.new/rupesh0402/Go-tutor
+      echo "Open $url and review GitHub's options before creating a codespace."
+      if [ "$os" = darwin ]; then open "$url" || true
+      elif command -v xdg-open >/dev/null; then xdg-open "$url" || true; fi
+      exit 0 ;;
+    4) plan 1; continue ;;
+    1|2) plan "$choice" ;;
+    *) echo 'Enter 0, 1, 2, 3 or 4.'; continue ;;
+  esac
+  printf 'Set up the tutor and open it? [y/N]: '
+  IFS= read -r answer || exit 0
+  case "$answer" in y|Y|yes|YES) break ;; *) echo 'No changes made.' ;; esac
+done
+mkdir -p "$base/tools" "$base/practice" "$base/data/User" "$base/extensions"
+stage=$(mktemp -d "$base/tools/setup.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+if [ "$use_go" = no ]; then
+  install_tool go bin/go
+  export PATH="$dest/bin:$PATH"
+fi
+go version
+if [ -z "$editor" ]; then
+  install_tool code "$app"
+  editor="$dest/$app"
+fi
+ext="$base/extensions/localcoach.go-drill-coach"
+mkdir -p "$ext"
+cp -R src package.json LICENSE README.md "$ext/"
+if [ ! -e "$base/data/User/settings.json" ]; then
+  printf '%s\n' '{"workbench.startupEditor":"none","editor.wordWrap":"on","telemetry.telemetryLevel":"off"}' > "$base/data/User/settings.json"
+fi
+export GO_TUTOR_WORKSPACE="$base/practice"
+echo 'Opening Go Tutor. If asked, review the trust prompt for your practice folder.'
+"$editor" --user-data-dir "$base/data" --extensions-dir "$base/extensions" "$GO_TUTOR_WORKSPACE" || fail 'VS Code could not open the tutor.'
