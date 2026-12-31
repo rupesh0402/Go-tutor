@@ -198,6 +198,8 @@
     "dev": "code --extensionDevelopmentPath=. --new-window",
     "check": "sh scripts/check.sh",
     "gemini": "bash scripts/gemini.sh cli",
-    "draft": "bash scripts/gemini.sh draft"
+    "draft": "bash scripts/gemini.sh draft",
+    "build:offline": "node scripts/offline.js",
+    "test:offline": "node scripts/check-offline.js"
   }
 }

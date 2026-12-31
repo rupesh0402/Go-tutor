@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Ship a standalone browser study pack
+
+- **Start** — Open `Go-Tutor.html` from a clone without installing Go. Use `scripts/offline.js` to regenerate the pack and `scripts/check-offline.js` to verify execution.
+- **Change** — Bundle the course, searchable glossary, illustrated states, first steps in three languages and a worker running Yaegi WebAssembly from `playground/main.go`.
+- **Verify** — Exercise 47 runnable examples against expected output including the first 18. Run a temporary Chrome smoke test for navigation, Hindi and the greeting. Build the isolated tutor-dev image.
+- **Stop** — Mark 28 programs requiring full Go as reading examples. Never share browser code or score browser runs.
+- **Next** — Verify all local delivery paths and prepare a learner pilot.
+
 ## Preserve learners when restarting or transferring progress
 
 - **Start** — Use Review → Learner profiles. Export to a new JSON file, start fresh or switch learners.

@@ -6,6 +6,14 @@ Go Drill Coach is a VS Code extension for learning Go while writing it. The lear
 
 **The goal is independence.** A returning programmer should be able to design, debug, test, and explain a Go service with the coach switched off. Go is the first language. Support for other languages is an open decision.
 
+## Try Go before installing anything
+
+[Download the offline Go Tutor](https://github.com/rupesh0402/Go-tutor/raw/refs/heads/main/Go-Tutor.html) and open the downloaded **Go-Tutor.html** in a modern browser. If you already cloned the repository, double-click that file. It works without a server or account. Change Print to Println, predict the difference and press **Run example**.
+
+Search all 75 lessons, step through diagrams and use the glossary. The first introduction is available in English, Hindi and Spanish. The local [Yaegi](https://github.com/traefik/yaegi) interpreter runs 47 examples including all first 18. It supports a subset of Go, fmt and strings. Examples requiring unsupported semantics or packages are marked **Full Go required**. Use trusted snippets only. Browser drafts last until you close or reload the page. Use the desktop or Docker tutor for graded submissions and projects.
+
+To regenerate the single-file handout, run `npm run build:offline` and `npm run test:offline`. The optional build fetches the pinned interpreter on first use. Copy `dist/Go-Tutor.html` to the repository root when refreshing the downloadable version. The extension and its core tests require no interpreter download.
+
 ## Start with the setup menu
 
 Download and extract the repository or clone it. Open a terminal in that folder and run one command.

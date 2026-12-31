@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:">
+<title>Go Tutor · Offline practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:1rem/1.55 system-ui,sans-serif;color:#142f38;background:#f5f6f1}
+:root{--accent:#00695f;--surface:white;--sub:#45616a;--line:#cbd8d5}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+header{padding:1rem 4vw;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-size:1.3rem;font-weight:800;letter-spacing:-.06em}.symbol{display:inline-block;background:#0a655c;color:white;font:bold 1.1rem monospace;padding:.47rem;border-radius:10px;margin-right:.6rem}
+main{width:min(94%,1350px);margin:2rem auto;display:grid;grid-template-columns:minmax(16rem,24%) 1fr;gap:3vw}
+h1{font-size:clamp(1.75rem,4vw,2.9rem);line-height:1.16;margin:.35rem 0 1rem;letter-spacing:-.05em}
+h2{font-size:1rem;margin:1rem 0 .5rem}small,.sub{color:var(--sub)}
+.eyebrow{color:var(--accent);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750}
+button,select,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.48rem .8rem;max-width:100%}
+button,select,summary{cursor:pointer}button:hover:not(:disabled),button[aria-current=true]{background:#c8f0df;color:#063e32}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #d68a13;outline-offset:2px}
+aside input{width:100%}#list{max-height:63vh;overflow:auto;margin:.65rem 0 1rem;scrollbar-width:thin}
+#list button{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;padding:.52rem .6rem}
+#list button[aria-current=true],#list button:hover{background:#c8f0df;color:#063e32}
+article{min-width:0}p{margin:.58rem 0 1rem;max-width:80ch}
+#lab{background:#102934;color:#f2fcff;border-radius:14px;margin:1.3rem 0 1rem;overflow:hidden;box-shadow:0 8px 20px #142f3810}
+#lab .row{padding:.7rem 1rem;background:#193846}#lab button{color:#f2fcff;border-color:#587782;background:#234958;font-size:.9rem}#lab #run{font-weight:700;background:#81e8bd;color:#082f2b;border-color:#81e8bd}
+textarea,pre{font:1em/1.55 ui-monospace,monospace;tab-size:4;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{display:block;resize:vertical;width:100%;min-height:17rem;border:none;padding:1.1rem;background:none;color:inherit}
+textarea:focus-visible{outline-offset:-3px}#output{margin:0;min-height:4.4em;padding:1rem 1.15rem;color:#baf5d7;border-top:1px solid #44616c}
+details{margin:.75rem 0;background:var(--surface);padding:.85rem 1rem;border:1px solid var(--line);border-radius:10px}
+summary{font-weight:650}#starter{border-left:4px solid var(--accent);padding:.2rem 1rem;margin:1rem 0;background:var(--surface)}#starter:empty{display:none}
+#terms{max-height:32vh;overflow:auto}dt{font-weight:bold}dd{margin:0 0 .6rem}
+footer{max-width:94%;margin:1.5rem auto;color:var(--sub)}footer pre{max-height:20rem}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:1rem auto;gap:1rem}#list{max-height:8rem}header{padding:.6rem 3vw}#lab .row{padding:.7rem}}
+@media(prefers-color-scheme:dark){body{color:#ecf7fb;background:#12252e;--surface:#1c3540;--accent:#87edc5;--line:#43606c;--sub:#c2d6d9}}
+@media(forced-colors:active){#list button[aria-current=true]{border:2px solid Highlight}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="symbol">{ }</span>Go Tutor</div><div class="row"><span class="sub">Offline practice</span><select aria-label="First steps language" id="language"><option value="en">First steps · English</option><option value="hi">शुरुआत · हिन्दी</option><option value="es">Primeros pasos · Español</option></select><button id="scale" aria-label="Cycle text size">Aa</button></div></header>
+<main>
+<aside>
+<label for="search" class="eyebrow">Course library</label>
+<input id="search" type="search" placeholder="Search topics and code">
+<div id="list" aria-label="Lesson list"></div>
+<details><summary>Glossary</summary><input type="search" id="lookup" aria-label="Find a term" placeholder="Find a term"><dl id="terms"></dl></details>
+</aside>
+<article>
+<div class="row"><span id="position" class="eyebrow"></span><div><button id="prev">← Back</button> <button id="next">Next →</button></div></div>
+<h1 id="title"></h1>
+<div id="starter"></div>
+<p id="why"></p>
+<p id="syntax"></p>
+<div id="lab">
+<div class="row"><label for="source">main.go</label><div><button id="restore">Reset example</button> <button id="run">▶ Run example</button></div></div>
+<textarea id="source" spellcheck="false" autocapitalize="off" aria-label="Edit the example"></textarea>
+<pre id="output" role="status"></pre>
+</div>
+<p class="sub" id="support"></p>
+<h2>Change one thing</h2><p id="edit"></p>
+<details id="reveal"><summary>Compare your prediction</summary><pre id="expected"></pre><p id="rule"></p></details>
+<details id="quiz"><summary>Check your understanding</summary><p id="question"></p><button id="answer">Show explanation</button><p id="explanation" hidden></p></details>
+<details><summary>Visualize execution</summary><p>Illustrative states for one possible execution.</p><select id="scene" aria-label="Choose an illustration"></select><pre id="frame" aria-live="polite"></pre><button id="back">Previous step</button> <button id="forward">Next step</button></details>
+<h2>Now try it yourself</h2><p id="task"></p>
+<p class="sub">Use the VS Code tutor for grading, saved progress, projects and full Go packages. Browser edits stay in this tab until you close or refresh it.</p>
+</article>
+</main>
+<footer><details><summary>Interpreter and licenses</summary><pre id="credits"></pre></details></footer>
+<script>
+'use strict'
+const data=@@DATA@@
+const workerSource=@@WORKER@@
+const binary=@@WASM@@
+const $=id=>document.getElementById(id)
+const show=(id,text)=>{$(id).textContent=text}
+const drafts=new Map()
+let selected=0, step=0, worker, timer, size=0
+const intro={
+ en:'A file holds your code. Look at main.go below. Go starts at func main(). Guess which words will share a line. Press Run example. Change Print to Println and run it again.',
+ hi:'आपका कोड main.go फ़ाइल में है। Go प्रोग्राम func main() से शुरू होता है। अनुमान लगाएँ कि कौन से शब्द एक ही पंक्ति पर दिखेंगे। Run example दबाएँ। Print की जगह Println लिखकर फिर से चलाएँ।',
+ es:'El archivo main.go contiene tu código. Go empieza en func main(). ¿Qué palabras compartirán una línea? Pulsa Run example. Cambia Print por Println y vuelve a ejecutar.'
+}
+function list(){
+ const q=$('search').value.toLowerCase().trim()
+ $('list').replaceChildren()
+ data.lessons.forEach((l,i)=>{
+   if(![l.name,l.goal,l.code,l.concept,l.stage].join(' ').toLowerCase().includes(q))return
+   const b=document.createElement('button')
+   b.textContent=l.name
+   b.setAttribute('aria-current',i===selected?'true':'false')
+   b.onclick=()=>openLesson(i)
+   $('list').append(b)
+ })
+ if(!$('list').children.length)show('list','No matches. Try another term.')
+}
+function glossary(){
+ $('terms').replaceChildren()
+ for(const [key,value] of Object.entries(data.terms)){
+   if(!(key+' '+value).toLowerCase().includes($('lookup').value.toLowerCase()))continue
+   const dt=document.createElement('dt'),dd=document.createElement('dd')
+   dt.textContent=key;dd.textContent=value;$('terms').append(dt,dd)
+ }
+}
+function draw(){
+ const frames=data.scenes[$('scene').value]
+ show('frame',(step+1)+' / '+frames.length+'\n\n'+frames[step])
+ $('back').disabled=step===0
+ $('forward').disabled=step===frames.length-1
+}
+function stop(){
+ clearTimeout(timer)
+ if(worker)worker.terminate()
+ worker=null
+ show('run','▶ Run example')
+}
+function openLesson(index){
+ stop()
+ selected=index
+ const l=data.lessons[index]
+ show('position','Lesson '+(index+1)+' of '+data.lessons.length+' · '+l.stage)
+ show('title',l.title);show('why',l.concept);show('syntax',l.rule)
+ const language=$('language').value
+ $('starter').lang=language
+ show('starter',index===0?intro[language]:'')
+ $('source').value=drafts.get(index)??l.code
+ show('output','Predict the result before you run.')
+ $('run').disabled=!l.browser
+ $('source').readOnly=!l.browser
+ $('restore').hidden=!l.browser
+ show('run',l.browser?'▶ Run example':'Full Go required')
+ show('support',l.browser?'Local Yaegi interpreter · limited fmt and strings support. Use trusted snippets only. Confirm results in the Go tutor.':'Read and predict here. This example uses language features or packages that need the full Go tutor.')
+ show('edit',l.change)
+ show('expected',l.output)
+ show('rule',l.extra)
+ show('question',l.question)
+ show('explanation',l.explanation)
+ $('explanation').hidden=true
+ $('answer').hidden=false
+ $('quiz').open=$('reveal').open=false
+ $('scene').selectedIndex=l.scene;step=0;draw()
+ show('task',l.task)
+ $('prev').disabled=!index
+ $('next').disabled=index===data.lessons.length-1
+ list()
+}
+function execute(){
+ if(worker){stop();show('output','Stopped.');return}
+ const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
+ try{worker=new Worker(url)}catch(e){show('output',e.message);return}
+ finally{URL.revokeObjectURL(url)}
+ const active=worker
+ function finish(message){
+   if(active!==worker)return
+   stop();show('output',message)
+ }
+ show('run','Stop')
+ show('output','Running locally…')
+ worker.onmessage=e=>finish(e.data)
+ worker.onerror=e=>finish(e.message||'Worker failed. Check browser support.')
+ timer=setTimeout(()=>finish('Time limit reached. Check loops, sends and receives.'),6000)
+ worker.postMessage({source:$('source').value,binary})
+}
+$('run').onclick=execute
+$('restore').onclick=()=>{if(!drafts.has(selected)||confirm('Discard edits to this example?')){drafts.delete(selected);openLesson(selected)}}
+$('source').oninput=()=>drafts.set(selected,$('source').value)
+$('language').onchange=()=>openLesson(0)
+$('search').oninput=list
+$('lookup').oninput=glossary
+$('prev').onclick=()=>openLesson(selected-1)
+$('next').onclick=()=>openLesson(selected+1)
+$('answer').onclick=()=>{$('explanation').hidden=false;$('answer').hidden=true}
+$('scale').onclick=()=>{size=(size+1)%3;document.documentElement.style.fontSize=[100,115,130][size]+'%'}
+for(const name of Object.keys(data.scenes))$('scene').add(new Option(name,name))
+$('scene').onchange=()=>{step=0;draw()}
+$('back').onclick=()=>{step--;draw()}
+$('forward').onclick=()=>{step++;draw()}
+show('credits',data.credits)
+glossary()
+openLesson(0)
+</script>
+</body></html>

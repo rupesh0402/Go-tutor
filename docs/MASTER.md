@@ -31,6 +31,14 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [tests/portfolio.test.js](../tests/portfolio.test.js) | Verify chapter continuity and test each repair against its defect. |
 | [src/lessons/profiles.js](../src/lessons/profiles.js) | Switch learner histories, validate portable data and support clean starts. |
 | [tests/profiles.test.js](../tests/profiles.test.js) | Test profile restoration, data minimization and malformed backups. |
+| [Go-Tutor.html](../Go-Tutor.html) | Distribute the generated standalone study pack with interpreter and notices. |
+| [playground/go.mod](../playground/go.mod) | Pin Yaegi for optional browser builds. |
+| [playground/go.sum](../playground/go.sum) | Verify the pinned interpreter download. |
+| [playground/main.go](../playground/main.go) | Restrict WebAssembly interpreter imports and return captured output. |
+| [playground/template.html](../playground/template.html) | Render the offline course reader, glossary, walkthrough and editor. |
+| [playground/worker.js](../playground/worker.js) | Run one disposable WebAssembly interpreter per submission. |
+| [scripts/offline.js](../scripts/offline.js) | Build and pack the browser handout. |
+| [scripts/check-offline.js](../scripts/check-offline.js) | Verify the bundled worker against real course examples. |
 | [package.json](../package.json) | Declare extension entry point, Run and Check toolbar action, commands, menus, shortcuts, sidebar and npm scripts. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
 | [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview and report its visible button labels. |
