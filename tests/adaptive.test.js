@@ -1,9 +1,9 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { miss, review, question, schedule, due } = require('../lessons/adaptive')
-const { lessons, check } = require('../engine')
-const { starter } = require('../course')
-const { model } = require('../instructor')
+const { miss, review, question, schedule, due } = require('../src/lessons/adaptive')
+const { lessons, check } = require('../src/engine')
+const { starter } = require('../src/course')
+const { model } = require('../src/instructor')
 const clone = lessons.lookup('clone')
 test('same submitted error escalates from question to clue to example', () => {
   const run = { id: 'clone', mode: 'Guided' },

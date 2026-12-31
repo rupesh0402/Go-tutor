@@ -13,7 +13,7 @@ while [ -L "$self" ]; do
 done
 root=$(cd "$(dirname "$self")" && pwd)
 source=https://github.com/rupesh0402/Go-tutor.git
-if [ -f "$root/compose.yaml" ] && [ -f "$root/inspect.go" ]; then source=$root/compose.yaml; fi
+if [ -f "$root/compose.yaml" ] && [ -f "$root/src/inspect.go" ]; then source=$root/compose.yaml; fi
 name=go-tutor-tutor-1
 require() { command -v "$1" >/dev/null || { echo "Install $1 and add it to PATH first." >&2; exit 1; }; }
 require docker

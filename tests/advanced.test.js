@@ -1,11 +1,11 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { Script } = require('node:vm')
-const { check, lessons } = require('../engine')
-const { explain } = require('../lessons/explain')
-const { practice } = require('../lessons/practice')
-const { reviewSource } = require('../lessons/review')
-const instructor = require('../instructor')
+const { check, lessons } = require('../src/engine')
+const { explain } = require('../src/lessons/explain')
+const { practice } = require('../src/lessons/practice')
+const { reviewSource } = require('../src/lessons/review')
+const instructor = require('../src/instructor')
 const experiments = lessons.filter((l) => l.experiment)
 test('two deliberate failures across the full course', () => {
   assert.equal(experiments.length, 2)
@@ -59,7 +59,7 @@ test('render valid sidebar script and expose relevant controls', () => {
   assert.ok(practice('sqlquery')['sqlite.cjs'].includes('DatabaseSync'))
   assert.match(reviewSource('go func(){}()', {}), /goroutine/)
 })
-for (const [id, choice] of Object.entries(require('../lessons/alternatives'))) {
+for (const [id, choice] of Object.entries(require('../src/lessons/alternatives'))) {
   test('grade alternative · ' + id, async () => {
     const show = (failures) =>
       instructor.model({ id, mode: 'Guided', failures }, {}, true).alternative

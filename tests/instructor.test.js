@@ -1,6 +1,6 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { model, location } = require('../instructor')
+const { model, location } = require('../src/instructor')
 const guided = { id: 'mean', mode: 'Guided' }
 test('guided state includes progress, examples and the correct terminal command', () => {
   const m = model(
@@ -55,7 +55,7 @@ test('only source diagnostics inside the current document get highlights', () =>
     assert.equal(location(str, doc), undefined)
 })
 test('keeps guided hints and previous feedback while editing', () => {
-  const lesson = require('../lesson').lookup('mean')
+  const lesson = require('../src/lesson').lookup('mean')
   const m = model(
     { ...guided, hints: 1 },
     {},

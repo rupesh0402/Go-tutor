@@ -1,6 +1,6 @@
 # Go Tutor
 
-[Developer map](MASTER.md) · [Decision log](DECISIONS.md) · [Product planner](PLANNER.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+[Start contributing](docs/START_HERE.md) · [Developer map](docs/MASTER.md) · [Decision log](docs/DECISIONS.md) · [Product planner](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 Go Drill Coach is a VS Code extension for learning Go while writing it. The learner types every line. The coach reads the current exercise, gives one short instruction in the editor, and updates it as the learner works. No chat prompt is needed between steps.
 
@@ -113,7 +113,7 @@ The editor listens on the local machine at port 8787. This is a single-user lear
 With Go 1.22+, VS Code 1.85+, Node.js 22+, a POSIX shell and zip installed, run the following from the project directory.
 
 ```sh
-sh build.sh && code --install-extension ./go-coach.vsix
+npm run build:vsix && code --install-extension ./dist/go-coach.vsix
 ```
 
 Reload the window, open a trusted local practice folder, and use **F1 → Go Drill Coach: Continue Course**. For a specific exercise, open a Go file and use **Start Lesson**. The desktop extension never auto-selects a file. Desktop runs use your local account permissions.
@@ -157,7 +157,7 @@ Use **Start Project** at any point or after completing the course. Choose **Word
 
 ### Word Frequency
 
-Choose **F1 → Go Drill Coach: Start Project** in a trusted local practice workspace and select Word Frequency. Read [PROJECT.md](projects/wordfreq/PROJECT.md). Implement the counter in `words.go` and the sorted CLI report in `main.go`. Use **Terminal** to run `go test -v`. Save both files before choosing **Grade Project**.
+Choose **F1 → Go Drill Coach: Start Project** in a trusted local practice workspace and select Word Frequency. Read [PROJECT.md](src/projects/wordfreq/PROJECT.md). Implement the counter in `words.go` and the sorted CLI report in `main.go`. Use **Terminal** to run `go test -v`. Save both files before choosing **Grade Project**.
 
 The grader asks before executing code. It uses only the two saved sources, an independent module and the original tests. It checks Unicode input, ordering, wrapped I/O errors and the compiled command. After three failed grades in the same attempt, the sidebar shows both worked files. Use the review checklist to assess design and complexity.
 
@@ -212,7 +212,7 @@ Keep the editor responsible for display and the lesson engine responsible for de
 
 ## Roadmap
 
-The [product planner](PLANNER.md#prioritized-roadmap) tracks upcoming work, including timed interview practice. Use its acceptance walkthroughs when contributing.
+The [product planner](docs/ROADMAP.md#prioritized-roadmap) tracks upcoming work, including timed interview practice. Use its acceptance walkthroughs when contributing.
 
 ## Gemini for developers
 
@@ -227,26 +227,16 @@ Enter your API key at the hidden prompt or provide `GEMINI_API_KEY` through your
 
 The draft command sends a fixed instruction and the topic to Google. It prints a draft for review without executing or saving generated code. Avoid sensitive topics. Provider charges may apply. Override the default `gemini-3.1-flash-lite` with `GEMINI_MODEL` for API requests.
 
-Reuse [gemini.js](gemini.js) in trusted Node.js code with `await require('./gemini').generate(prompt)`. Keep credentials outside the editor container and the VSIX. Neither command changes the tutor UI.
+Reuse [scripts/gemini.js](scripts/gemini.js) in trusted Node.js code with `await require('./scripts/gemini').generate(prompt)`. Keep credentials outside the editor container and the VSIX. Neither command changes the tutor UI.
 
 ## Developer guide
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md) for an isolated workspace, example lesson and review checklist.
+Follow [Start here](docs/START_HERE.md) for setup, a first change, isolated editor testing and troubleshooting. Use the [file map](docs/MASTER.md) to trace an exercise and the [contributor checklist](CONTRIBUTING.md) before submitting.
 
-- `extension.js` manages editor commands, decorations, local session state, and optional model requests.
-- `instructor.js` renders the sidebar and filters guidance by mode.
-- `course.js` creates exercise files, selects the next lesson and adjusts hint timing.
-- `lesson.js` orders the topic modules in [lessons/](lessons/). `engine.js` manages prompts and checks. `inspect.go` reads syntax with the Go parser.
-- `Dockerfile`, `start.sh`, and `compose.yaml` package the browser workspace. The base image digests are pinned. Review and refresh them periodically.
-- `build.sh` builds a desktop VSIX. The JavaScript tests use Node's built-in test runner.
-
-Run from the project directory with Go and Node.js installed.
-
-```sh
-node --check extension.js
-node --test tests/*.test.js
-sh test-host.sh
-docker compose up --build
-```
-
-The host test opens an isolated VS Code profile and checks activation, commands, and an unselected document. Verify inline rendering and persistence with the browser walkthrough as well. For each new lesson, test an alternative valid solution, invalid input, and incorrect output.
+| Directory | Purpose |
+| --- | --- |
+| [src/](src/) | Extension, Go inspector, lessons and projects |
+| [scripts/](scripts/) | Development, packaging, container startup and optional Gemini tools |
+| [tests/](tests/) | Unit, grading and VS Code host checks |
+| [docs/](docs/) | Onboarding, file map, decisions and roadmap |
+| `dist/` | Generated local VSIX, excluded from Git |

@@ -1,4 +1,4 @@
-const { generate } = require('../gemini')
+const { generate } = require('./gemini')
 const topic = process.argv.slice(2).join(' ').trim()
 if (!topic || topic.length > 250) {
   console.error('Supply a topic of 1–250 characters.')

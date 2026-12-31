@@ -1,20 +1,30 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")"
-out="$PWD/go-coach.vsix"
+cd "$(dirname "$0")/.."
+mkdir -p dist
+out="$PWD/dist/go-coach.vsix"
 stage=$(mktemp -d)
-mkdir "$stage/extension"
-cp package.json extension.js instructor.js instructor.svg checkpoint.js course.js lesson.js README.md "$stage/extension/"
-mkdir -p "$stage/extension/projects/wordfreq"
-cp projects/*.js "$stage/extension/projects/"
-cp projects/wordfreq/*.go projects/wordfreq/PROJECT.md "$stage/extension/projects/wordfreq/"
-mkdir "$stage/extension/lessons"
-cp lessons/*.js "$stage/extension/lessons/"
-cp LICENSE "$stage/extension/LICENSE.txt"
-for f in engine.js inspect.go; do
-  if test -f "$f"; then cp "$f" "$stage/extension/"; fi
-done
+dest="$stage/extension"
+mkdir -p "$dest/src/projects/wordfreq" "$dest/src/lessons"
+cp package.json README.md "$dest/"
+cp LICENSE "$dest/LICENSE.txt"
+cp src/*.js src/inspect.go src/instructor.svg "$dest/src/"
+cp src/projects/*.js "$dest/src/projects/"
+cp src/projects/wordfreq/*.go src/projects/wordfreq/PROJECT.md "$dest/src/projects/wordfreq/"
+cp src/lessons/*.js "$dest/src/lessons/"
 version=$(node -p 'require("./package.json").version')
+# Catch missing runtime modules or stale manifest paths before distributing.
+(
+  cd "$dest"
+  node -e '
+    const fs = require("node:fs")
+    const pkg = require("./package.json")
+    fs.accessSync(pkg.main)
+    for (const view of pkg.contributes.viewsContainers.activitybar) fs.accessSync(view.icon)
+    require("./src/engine")
+    require("./src/projects/commands")
+  '
+)
 cd "$stage"
 cat > extension.vsixmanifest <<XML
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">

@@ -3,15 +3,15 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs/promises')
 const os = require('node:os')
 const path = require('node:path')
-const { lessons, check } = require('../engine')
-const { create, next, delay, starter } = require('../course')
+const { lessons, check } = require('../src/engine')
+const { create, next, delay, starter } = require('../src/course')
 test('progress skips prior passes and stays complete', () => {
   assert.equal(next('invoice', { audit: { passes: 1 } }).id, 'batch')
   assert.equal(next('pair', {}), undefined)
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length)
   assert.ok(delay({ failures: 2 }) < delay({}))
   assert.match(
-    require('../lessons/adaptive').miss({}, {}, lessons[1], 'missing return'),
+    require('../src/lessons/adaptive').miss({}, {}, lessons[1], 'missing return'),
     /path/,
   )
 })

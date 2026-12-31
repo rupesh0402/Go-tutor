@@ -6,8 +6,8 @@ const os = require('node:os')
 const exec = require('node:util').promisify(
   require('node:child_process').execFile,
 )
-const { create, upgrade } = require('../course')
-const lessons = require('../lesson')
+const { create, upgrade } = require('../src/course')
+const lessons = require('../src/lesson')
 
 async function setup(t, id) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'tutor commands '))

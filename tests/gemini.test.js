@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { generate } = require('../gemini')
+const { generate } = require('../scripts/gemini')
 test('send only the prompt and return visible text', async () => {
   const apiKey = 'mock-secret'
   const result = await generate('test prompt', {

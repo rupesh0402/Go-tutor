@@ -10,7 +10,7 @@
     "onLanguage:go",
     "workspaceContains:main.go"
   ],
-  "main": "./extension.js",
+  "main": "./src/extension.js",
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false
@@ -116,7 +116,7 @@
         {
           "id": "goTutor",
           "title": "Go Tutor",
-          "icon": "instructor.svg"
+          "icon": "src/instructor.svg"
         }
       ]
     },
@@ -137,10 +137,10 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "test:host": "sh test-host.sh",
-    "build:vsix": "sh build.sh",
+    "test:host": "sh scripts/test-host.sh",
+    "build:vsix": "sh scripts/build.sh",
     "dev": "code --extensionDevelopmentPath=. --new-window",
-    "check": "sh check.sh",
+    "check": "sh scripts/check.sh",
     "gemini": "bash scripts/gemini.sh cli",
     "draft": "bash scripts/gemini.sh draft"
   }

@@ -1,8 +1,8 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { lessons, check } = require('../engine')
-const { answer, detail, eligible, scheduler } = require('../lessons/coaching')
-const adaptive = require('../lessons/adaptive')
+const { lessons, check } = require('../src/engine')
+const { answer, detail, eligible, scheduler } = require('../src/lessons/coaching')
+const adaptive = require('../src/lessons/adaptive')
 test('interfaces follow five combined exercises', () => {
   assert.equal(lessons[5].id, 'describe')
   assert.ok(lessons.every(Boolean))

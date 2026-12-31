@@ -3,8 +3,8 @@ const assert = require('node:assert/strict')
 const os = require('node:os')
 const path = require('node:path')
 const fs = require('node:fs/promises')
-const project = require('../projects/project')
-const solution = require('../projects/solution')
+const project = require('../src/projects/project')
+const solution = require('../src/projects/solution')
 
 async function setup(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'practice project '))

@@ -1,8 +1,8 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { starter, next } = require('../course')
-const { check, lessons } = require('../engine')
-const { diagnose } = require('../lessons/diagnosis')
+const { starter, next } = require('../src/course')
+const { check, lessons } = require('../src/engine')
+const { diagnose } = require('../src/lessons/diagnosis')
 const incidents = lessons.filter((l) => l.track === 'debugging')
 
 test('debugging follows services and leads to interviews', () => {

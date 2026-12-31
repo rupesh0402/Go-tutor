@@ -9,12 +9,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev \
     && ln -s /usr/lib/code-server/lib/node /usr/local/bin/node
 RUN ln -s /usr/local/go/bin/go /usr/local/bin/go && ln -s /usr/local/go/bin/gofmt /usr/local/bin/gofmt
 RUN mkdir -p /home/coder/practice /home/coder/state && mkdir -p /opt/coach && chown coder:coder /opt/coach /home/coder/practice /home/coder/state
-COPY --chown=coder:coder package.json extension.js instructor.js instructor.svg checkpoint.js course.js lesson.js engine.js inspect.go LICENSE README.md /opt/coach/localcoach.go-drill-coach/
-COPY projects/ /opt/coach/localcoach.go-drill-coach/projects/
-COPY lessons/*.js /opt/coach/localcoach.go-drill-coach/lessons/
-COPY start.sh /opt/start.sh
+COPY --chown=coder:coder package.json LICENSE README.md /opt/coach/localcoach.go-drill-coach/
+COPY src/ /opt/coach/localcoach.go-drill-coach/src/
+COPY scripts/start.sh /opt/start.sh
 USER coder
 ENV GO_TUTOR_BROWSER=1
-RUN go build -o /home/coder/inspect /opt/coach/localcoach.go-drill-coach/inspect.go
+RUN go build -o /home/coder/inspect /opt/coach/localcoach.go-drill-coach/src/inspect.go
 WORKDIR /home/coder/practice
 ENTRYPOINT ["sh", "/opt/start.sh"]

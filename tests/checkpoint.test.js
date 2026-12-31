@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
-const checkpoint = require('../checkpoint')
+const checkpoint = require('../src/checkpoint')
 
 test('browser and desktop resume the same file and reset together', async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'go-tutor-state-'))

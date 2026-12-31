@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const test = require('node:test')
-const { runnerEnv } = require('../engine')
-const lessons = require('../lesson')
+const { runnerEnv } = require('../src/engine')
+const lessons = require('../src/lesson')
 
 test('managed checks exclude credentials and shell integrations', () => {
   const env = runnerEnv({

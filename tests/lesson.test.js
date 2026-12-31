@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { inspect, guidance } = require('../engine')
+const { inspect, guidance } = require('../src/engine')
 const start = 'package main\n\n'
 const imports = start + 'import "fmt"\n\n'
 const body = imports + 'func main() {\n'

@@ -12,3 +12,5 @@ node_modules/
 .go-tutor/
 coverage.*
 go-tutor.json
+
+dist/
