@@ -333,6 +333,6 @@ function register(
     }
   }
   command('gradeProject', grade)
-  return { currentDir, grade, model }
+  return { currentDir, grade, model, grading: () => grading }
 }
 module.exports = { register }

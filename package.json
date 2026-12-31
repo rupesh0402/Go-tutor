@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -134,6 +134,10 @@
       {
         "command": "goDrill.portfolio",
         "title": "Go Drill Coach: Ledger and Workplace Tickets"
+      },
+      {
+        "command": "goDrill.profiles",
+        "title": "Go Drill Coach: Learner Profiles and Backups"
       }
     ],
     "keybindings": [

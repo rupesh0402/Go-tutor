@@ -29,6 +29,8 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/projects/portfolio.js](../src/projects/portfolio.js) | Build 18 cumulative finance chapters, snapshots and original tests. |
 | [src/projects/tickets.js](../src/projects/tickets.js) | Supply workplace incidents and regression fixtures. |
 | [tests/portfolio.test.js](../tests/portfolio.test.js) | Verify chapter continuity and test each repair against its defect. |
+| [src/lessons/profiles.js](../src/lessons/profiles.js) | Switch learner histories, validate portable data and support clean starts. |
+| [tests/profiles.test.js](../tests/profiles.test.js) | Test profile restoration, data minimization and malformed backups. |
 | [package.json](../package.json) | Declare extension entry point, Run and Check toolbar action, commands, menus, shortcuts, sidebar and npm scripts. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
 | [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview and report its visible button labels. |

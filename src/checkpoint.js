@@ -2,7 +2,15 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
-const keys = ['session', 'history', 'welcomed', 'mastery', 'beforeAssessment']
+const keys = [
+  'session',
+  'history',
+  'welcomed',
+  'mastery',
+  'beforeAssessment',
+  'learner',
+  'savedLearners',
+]
 
 function checkpoint(local, file, root) {
   function read() {
@@ -34,12 +42,15 @@ function checkpoint(local, file, root) {
       return read()[key] ?? fallback
     },
     async update(key, value) {
-      const data = read()
-      data[key] = value
+      return this.updateMany({ [key]: value })
+    },
+    async updateMany(values) {
+      const data = { ...read(), ...values }
       const tmp = file + '.' + randomUUID()
       fs.writeFileSync(tmp, JSON.stringify(data), { flag: 'wx', mode: 0o600 })
       fs.renameSync(tmp, file)
-      await local.update(key, value)
+      for (const [key, value] of Object.entries(values))
+        await local.update(key, value)
     },
   }
 }

@@ -118,7 +118,9 @@ function controls(el, scenes) {
       select.selectedIndex = m.scene || 0
       move(0)
     }
-    el('stage').textContent = m.stage || ''
+    el('stage').textContent = [m.mastery?.learner, m.stage]
+      .filter(Boolean)
+      .join(' · ')
     el('save').textContent = m.mastery?.unsaved
       ? 'Unsaved edits · Terminal uses the saved file.'
       : ''

@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Preserve learners when restarting or transferring progress
+
+- **Start** — Use Review → Learner profiles. Export to a new JSON file, start fresh or switch learners.
+- **Change** — Validate portable learning evidence and separate local resumes in `src/lessons/profiles.js`. Group checkpoint writes in `src/checkpoint.js`. Stop automatic checking on learner changes in `src/extension.js`.
+- **Verify** — Pass 22 profile, checkpoint, mastery and sidebar tests. Package 0.17.0.
+- **Stop** — Share practice folders across local profiles. Never import executable source, sessions or paths. Use user-selected snapshots for transfers.
+- **Next** — Add the offline browser pack and verify all delivery paths.
+
 ## Carry a finance application through 18 chapters
 
 - **Start** — Open Review → Ledger and tickets to start fresh or resume an existing attempt.

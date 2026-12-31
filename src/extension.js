@@ -176,6 +176,7 @@ exports.activate = async (context) => {
             : undefined),
         {
           ...mastery.summary(skills(), history(), session?.id),
+          learner: store.get('learner', 'Default'),
           unsaved: active() && current().isDirty,
         },
       ),
@@ -1125,10 +1126,59 @@ exports.activate = async (context) => {
     }
     log.show(true)
   })
+  require('./lessons/profiles').register(
+    vscode,
+    command,
+    store,
+    () => session,
+    () =>
+      !busy &&
+      !tutoring &&
+      !projects.grading() &&
+      !session?.assessment &&
+      ws.isTrusted,
+    async (values, resume) => {
+      disable()
+      clearTimeout(idle)
+      clearTimeout(timer)
+      ++revision
+      busy = true
+      try {
+        if (store.updateMany) await store.updateMany(values)
+        else {
+          const previous = Object.keys(values).map((key) => [
+            key,
+            store.get(key),
+          ])
+          try {
+            for (const [key, value] of Object.entries(values))
+              await store.update(key, value)
+          } catch (error) {
+            for (const [key, value] of previous) await store.update(key, value)
+            throw error
+          }
+        }
+        session = values.session
+        passedDoc = lastFeedback = undefined
+      } finally {
+        busy = false
+        refresh()
+      }
+      if (session) {
+        if (!session.paused) await openSaved()
+        return
+      }
+      const selected =
+        lessons.lookup(resume) ||
+        lessons.find((l) => !history()[l.id]?.passes) ||
+        lessons[0]
+      await startTrack(selected.track, selected)
+    },
+  )
   command('reset', async () => {
     if (
       await ui.showWarningMessage(
-        'Clear all coaching progress for this workspace?',
+        'Clear coaching progress for this learner? Other profiles and practice files stay in place.',
         { modal: true },
         'Reset',
       )

@@ -39,6 +39,7 @@ function model(
         'mastery',
         'startProject',
         'portfolio',
+        'profiles',
         'browse',
         'progress',
         'start',
@@ -63,6 +64,7 @@ function model(
         'browse',
         'startProject',
         'portfolio',
+        'profiles',
         'progress',
       ],
     }
@@ -168,6 +170,7 @@ function model(
       'browse',
       'startProject',
       'portfolio',
+      'profiles',
     ],
   }
 }
@@ -233,7 +236,7 @@ function markup() {
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
  const panel=(${require('./lessons/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
- const names={portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length

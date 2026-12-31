@@ -158,6 +158,12 @@ In **Guided** mode, open **Lesson walkthrough** and select **Next** to move thro
 - Choose **Return to lesson**. Use **Review basics** to revisit a prerequisite or **Explain Terminal Error** to discuss a pasted Go diagnostic. An empty file or a file containing only comments ends before Go sees a package declaration. Start an executable with `package main` and define `func main()` before running it.
 - Choose **Run and Check** to submit. Some lessons also check for the construct you are practicing, such as a loop or switch. Passing the tests alone cannot establish that you understand the code. Try explaining a different input without looking at the example.
 
+## Manage learners and move progress
+
+Use **Review → Learner profiles**. **Start fresh** archives the current profile and starts a new one. Switch back by name to recover its progress and resume the existing generated lesson. Practice folders and project files remain shared across profiles on the same machine. Profiles separate scores and provide no access control.
+
+For another device, choose **Export progress** and save a new JSON file. Transfer it yourself or use a folder that you already synchronize. Choose **Import as a new profile** on the other device. It restores progress, review dates, project outcomes and the lesson ID. It opens a fresh exercise file. Keep source files separately. Transfers are snapshots with no automatic merge.
+
 ## Learn to mastery
 
 Open **Start placement** in the instructor or **F1 → Go Drill Coach: Mastery**. Answer five short questions, one at a time. Choose the suggested exercise, keep your current lesson or begin checks for exercises you already passed. Placement suggests a starting point. It awards no levels.
