@@ -113,6 +113,7 @@ function model(
       'check',
       ...(session.failures >= 3 ? ['compare'] : []),
       'terminal',
+      ...(guided ? ['explainTerminal'] : []),
       ...(session.generated && require('./lessons/practice').practice(l.id)
         ? ['lab']
         : []),
@@ -160,7 +161,7 @@ function markup() {
  <section id="commands"><h2>In your terminal</h2><small>Save your file first</small><code id="command"></code><p id="why"></p></section>
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
- const names={compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length

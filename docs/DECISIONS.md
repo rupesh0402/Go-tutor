@@ -2,6 +2,24 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## 2026-12-31 · Begin with Hello, Go!
+
+- **Start** — Resume Hello, Go! in the local tutor. Keep prior files and history.
+- **Order** — Promote 18 drills in `src/lesson.js`. Keep Start Refresher at 19 in `src/extension.js`.
+- **Explain** — Add pasted diagnostics in `src/instructor.js`, `package.json` and `src/lessons/explain.js`. Guide first runs in `src/course.js`. Stop creating an empty root file in `scripts/start.sh`.
+- **Verify** — Passed 171 tests before interruption and the remaining seven separately. Passed VSIX build and host check. Verified Docker HTTP 302, Hello checkpoint, Functions next and 75 lessons.
+- **Stop** — Leave the local build running. Browser sign-in and interactive dialog remain unverified.
+- **Next** — Save the first program and run it from the lesson terminal.
+
+## 2026-12-31 · Reset local Docker course
+
+- **Start** — Continue Lesson 1 in `go-invoice-8qP7Vt/main.go`.
+- **Reset** — Clear `/home/coder/state/go-tutor.json` and restart the tutor. Preserve practice files.
+- **Archive** — Move six old exercises and root Go files to `/home/coder/state/practice-backup.4JIrnX`.
+- **Verify** — Confirmed the fresh invoice checkpoint and only Lesson 1 in practice.
+- **Stop** — Leave the tutor running.
+- **Next** — Resume the roadmap after the learner reset.
+
 ## 2026-12-31 · Organize repository and publish roadmap
 
 - **Start** — Follow [Start here](START_HERE.md). Trace one action in [MASTER.md](MASTER.md).

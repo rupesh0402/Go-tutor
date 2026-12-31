@@ -21,7 +21,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
 | [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview with its button handlers. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |
-| [src/lesson.js](../src/lesson.js) | Register lesson IDs, validate order, group tracks and number core exercises. |
+| [src/lesson.js](../src/lesson.js) | Register lesson IDs, validate order, group tracks and number all 75 exercises from Hello, Go!. |
 | [src/course.js](../src/course.js) | Select the next exercise, generate starters, create modules and upgrade existing folders without replacing work. |
 | [src/checkpoint.js](../src/checkpoint.js) | Validate Docker checkpoint paths and persist shared progress through atomic file replacement. |
 | [src/engine.js](../src/engine.js) | Limit subprocesses, invoke the parser, format tests and grade source, executables and learner-written tests. |
@@ -32,7 +32,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | File | Responsibility |
 | --- | --- |
 | [src/lessons/alternatives.js](../src/lessons/alternatives.js) | Compare second implementations and their trade-offs after repeated failures. |
-| [src/lessons/explain.js](../src/lessons/explain.js) | Classify diagnostics, extract source locations and prepare progressive explanations. |
+| [src/lessons/explain.js](../src/lessons/explain.js) | Classify pasted terminal errors and grader diagnostics, extract source locations and prepare progressive explanations. |
 | [src/lessons/lab.js](../src/lessons/lab.js) | Build exercises with embedded repairs and optional deliberate failures. |
 | [src/lessons/language.js](../src/lessons/language.js) | Teach assertions, reflection, generics, test doubles, bounds and refactoring. |
 | [src/lessons/practice.js](../src/lessons/practice.js) | Generate optional SQLite, trace, memory, benchmark, profiling and fuzz files. |
@@ -82,7 +82,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [compose.yaml](../compose.yaml) | Bind the local browser port, restrict capabilities and mount practice and state volumes. |
 | [Dockerfile](../Dockerfile) | Assemble code-server, Go, the extension and the compiled inspector. |
 | [.dockerignore](../.dockerignore) | Allow only required files into the Docker build context. |
-| [scripts/start.sh](../scripts/start.sh) | Generate a login, initialize practice files, upgrade old folders and launch code-server. |
+| [scripts/start.sh](../scripts/start.sh) | Generate a login, initialize the workspace module without an empty main.go, upgrade old folders and launch code-server. |
 | [scripts/build.sh](../scripts/build.sh) | Stage and package a local VSIX with its manifest and assets. |
 | [scripts/check.sh](../scripts/check.sh) | Check shell and JS syntax, Go formatting and vet results, then run Node tests. |
 | [scripts/gemini.js](../scripts/gemini.js) | Call Google from a trusted Node process with bounded prompts and sanitized errors. |

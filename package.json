@@ -8,7 +8,8 @@
   },
   "activationEvents": [
     "onLanguage:go",
-    "workspaceContains:main.go"
+    "workspaceContains:main.go",
+    "workspaceContains:go.mod"
   ],
   "main": "./src/extension.js",
   "capabilities": {
@@ -18,6 +19,10 @@
   },
   "contributes": {
     "commands": [
+      {
+        "command": "goDrill.explainTerminal",
+        "title": "Go Drill Coach: Explain Terminal Error"
+      },
       {
         "command": "goDrill.compare",
         "title": "Go Drill Coach: Compare Worked Solution"

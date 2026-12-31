@@ -22,6 +22,9 @@ const lookup = (id) => catalog.get(id)
 
 // Each track builds on the previous one. Keep persisted IDs stable.
 const tracks = {
+  basics: 'hello add bill mean even clamp label sum',
+  collections: 'positive filter clone letters count find',
+  foundations: 'bump area cli receive',
   refresher: 'invoice audit batch window wallet',
   types: 'describe typed parse unique',
   concurrency: 'square send parallel pool merge retry',
@@ -41,7 +44,7 @@ const lessons = Object.entries(tracks).flatMap(([track, ids]) =>
     return lesson
   }),
 )
-for (const l of all) l.name = 'Practice · ' + l.title
+if (lessons.length !== all.length) throw Error('Missing course lesson')
 lessons.forEach(
   (l, i) => (l.name = String(i + 1).padStart(2, '0') + ' · ' + l.title),
 )

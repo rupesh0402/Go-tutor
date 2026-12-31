@@ -53,6 +53,8 @@ The panel shares course progress with inline coaching. It uses local checks and 
 
 Save your file first. In the editor, press **F1 → Go Drill Coach: Open Lesson Terminal** or click the terminal icon above the Go file. Each new terminal starts in that exercise's folder. Open another after switching lessons.
 
+For **Hello, Go!**, write a complete program under the comments, save it, then run `go run main.go`. If Go reports `expected 'package', found 'EOF'`, the saved file has no package declaration. Check the path shown in the lesson terminal, start with `package main`, add your import and main function, then save again. Choose **Explain Terminal Error** in the guided sidebar or via F1 and paste the error line for local help.
+
 For **Invoice calculator**, compile and run the program, then build an executable and run it separately.
 
 ```sh
@@ -97,12 +99,12 @@ docker compose -f https://github.com/rupesh0402/Go-tutor.git up --build
 ```
 
 1. Wait for the first build. Open [the local editor](http://127.0.0.1:8787) and open a second private terminal. Run `docker exec go-tutor-tutor-1 sed -n 's/^password: //p' /home/coder/.config/go-tutor/config.yaml` and enter the displayed password. Never share this output.
-2. If the editor shows **Restricted Mode**, click **Manage → Trust** for the new, empty practice folder. Only trust folders whose contents you know. On a fresh workspace the coach opens an empty `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
+2. If the editor shows **Restricted Mode**, click **Manage → Trust** for the new, empty practice folder. Only trust folders whose contents you know. On a fresh workspace the coach opens the Hello, Go! starter in `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
 3. Click the book in the status bar to run the current buffer. Review the confirmation before running. Read failures in **Output → Go Drill Coach**.
 4. After a guided pass, the coach saves the file and opens a fresh exercise. Keep typing below the comments. Save unfinished attempts before closing the window. On return, the browser reopens the active lesson. Use **F1 → Go Drill Coach: Continue Course** if needed.
 5. Stop with Ctrl+C. Repeat the command to restart. Docker volumes retain your files and progress. The password changes at each startup.
 
-If you have the launcher installed, use `go-tutor password` instead. For upgrades from earlier versions see [the migration guidance](SECURITY.md#updating-older-installations). If the first prompt is missing, open `main.go`, press F1 and select **Go Drill Coach: Start Refresher**.
+If you have the launcher installed, use `go-tutor password` instead. For upgrades from earlier versions see [the migration guidance](SECURITY.md#updating-older-installations). If the first prompt is missing, press F1 and select **Go Drill Coach: Continue Course**.
 
 If your Compose version cannot load a remote repository, download and extract the [source archive](https://github.com/rupesh0402/Go-tutor/archive/refs/heads/main.zip), open a terminal in that folder, and run `docker compose up --build`. Use the same command from an existing clone.
 
@@ -120,20 +122,23 @@ Reload the window, open a trusted local practice folder, and use **F1 → Go Dri
 
 ## Continuous course
 
-Use **F1 → Go Drill Coach: Start Refresher** to start with the invoice calculator. **Continue Course** resumes a checkpoint. Existing files remain in their exercise folders. The main path has 57 exercises. Another 18 older drills remain available for targeted practice.
+Start with **Hello, Go!** and use **Continue Course** to resume. The course includes 75 lessons. **Start Refresher** skips to the invoice calculator at lesson 19. Existing files remain in their exercise folders.
 
 | Lessons | Practice |
 | --- | --- |
-| 01–05 | Invoice math, log parsing with maps, slice ownership, Unicode, structs and pointer receivers |
-| 06–09 | Interfaces, typed nils, error wrapping and generics |
-| 10–15 | Goroutines, cancellation, locks, bounded workers, fan-in, leaks and retries |
-| 16–22 | Streaming I/O, defer and panic recovery, writers, runnable CLI, table tests, files and transaction boundaries |
-| 23–28 | Boundary errors, assertions, reflection, generics, mocks and refactoring |
-| 29–34 | Scheduling, lifetime, escape analysis, GC, profiling and channels |
-| 35–39 | SQL reports, idempotency, quorums, health probes and retry storms |
-| 40–47 | HTTP, JSON, middleware, clients, cache expiry, backpressure, logs, metrics and a concurrent HTTP service |
-| 48–51 | Diagnose and repair slice aliasing, typed nils, data races and blocked sends |
-| 52–57 | Binary search, tree depth, shortest path, dynamic programming, trapping rain water and timed two sum |
+| 01–08 | Hello, Go!, functions, variables, conversions, booleans, branches, switch and loops |
+| 09–14 | Slices, range, aliasing, Unicode, maps and multiple returns |
+| 15–18 | Pointers, structs, methods, CLI arguments and receiving from channels |
+| 19–23 | Invoice math, log parsing with maps, slice ownership, Unicode, structs and pointer receivers |
+| 24–27 | Interfaces, typed nils, error wrapping and generics |
+| 28–33 | Goroutines, cancellation, locks, bounded workers, fan-in, leaks and retries |
+| 34–40 | Streaming I/O, defer and panic recovery, writers, runnable CLI, table tests, files and transaction boundaries |
+| 41–46 | Boundary errors, assertions, reflection, generics, mocks and refactoring |
+| 47–52 | Scheduling, lifetime, escape analysis, GC, profiling and channels |
+| 53–57 | SQL reports, idempotency, quorums, health probes and retry storms |
+| 58–65 | HTTP, JSON, middleware, clients, cache expiry, backpressure, logs, metrics and a concurrent HTTP service |
+| 66–69 | Diagnose and repair slice aliasing, typed nils, data races and blocked sends |
+| 70–75 | Binary search, tree depth, shortest path, dynamic programming, trapping rain water and timed two sum |
 
 **F1 → Go Drill Coach: Start Debugging** jumps to the first unfinished incident. Read the log, choose the likely cause and repair the generated program. The diagnosis gives feedback. Only your repair earns a pass. Save and run `go test -v` to reproduce the failure. For lost updates, also try `go test -race` on a supported Go installation with cgo and a C compiler. The built-in check tests counts and cannot prove race freedom.
 
@@ -145,7 +150,7 @@ The table-driven testing exercise runs your test against a correct implementatio
 
 ## Explore the course
 
-Choose **Browse Course** to start any exercise in a fresh folder. Lessons 23 and 34 invite you to type a small bug and submit it manually. The first matching panic explains the failure without counting it toward solution disclosure. You can also solve the problem directly.
+Choose **Browse Course** to start any exercise in a fresh folder. Lessons 41 and 52 invite you to type a small bug and submit it manually. The first matching panic explains the failure without counting it toward solution disclosure. You can also solve the problem directly.
 
 Expand **Compiler and test output** for the original diagnostic. **Compare code** opens a read-only reference beside your source after three failed manual submissions. Selected exercises also compare two approaches. A fourth failure adds repair steps. Passing prompts a short review based on local code patterns.
 

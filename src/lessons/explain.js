@@ -1,6 +1,13 @@
 // Prefer a concrete runtime or compiler diagnosis over the surrounding test failure.
 const rules = [
   [
+    /expected ['`]?package['`]?, found ['`]?EOF/i,
+    'Missing package declaration',
+    'EOF means end of file. Go reached the end of the saved file before finding a package declaration. It may be empty or contain only comments.',
+    'Open the lesson’s main.go. Start with package main, add func main() and save. Use Open Lesson Terminal so Go reads the same file. Run go run main.go for Hello, Go! or go test -v for function exercises.',
+    'package main\n\nfunc main() {}',
+  ],
+  [
     /DATA RACE/i,
     'Concurrent access',
     'Two goroutines accessed one location without synchronization. At least one access wrote to it.',

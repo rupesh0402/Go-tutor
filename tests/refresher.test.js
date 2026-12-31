@@ -4,7 +4,11 @@ const { lessons, check } = require('../src/engine')
 const { answer, detail, eligible, scheduler } = require('../src/lessons/coaching')
 const adaptive = require('../src/lessons/adaptive')
 test('interfaces follow five combined exercises', () => {
-  assert.equal(lessons[5].id, 'describe')
+  assert.equal(lessons.length, 75)
+  assert.equal(lessons[0].name, '01 · Hello, Go!')
+  assert.equal(lessons[1].id, 'add')
+  assert.equal(lessons[18].id, 'invoice')
+  assert.equal(lessons[23].id, 'describe')
   assert.ok(lessons.every(Boolean))
   assert.equal(lessons.lookup('mean').id, 'mean')
 })
@@ -60,7 +64,7 @@ test('a stub main cannot pass the invoice task', async () => {
   await assert.rejects(
     check(
       'invoice',
-      answer(lessons[0]).replace(/fmt.Println\(invoice.*\)/, 'fmt.Println(0)'),
+      answer(lessons.lookup('invoice')).replace(/fmt.Println\(invoice.*\)/, 'fmt.Println(0)'),
     ),
     /Expected.*22.5/,
   )

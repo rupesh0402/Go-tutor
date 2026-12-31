@@ -11,6 +11,7 @@ test('guided state includes progress, examples and the correct terminal command'
     4,
     false,
   )
+  assert.ok(m.actions.includes('explainTerminal'))
   assert.equal(m.count, 1)
   assert.equal(m.line, 4)
   assert.ok(m.example && m.concept && m.actions.includes('help'))

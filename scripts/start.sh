@@ -10,9 +10,6 @@ password=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
 printf 'password: %s\n' "$password" > "$tmp"
 mv -f "$tmp" "$config/config.yaml"
 unset password PASSWORD HASHED_PASSWORD
-if [ ! -e main.go ] && [ ! -L main.go ]; then
-  touch main.go
-fi
 if [ ! -e go.mod ] && [ ! -L go.mod ]; then
   printf 'module example.com/practice\n\ngo 1.22\n' > go.mod
 fi

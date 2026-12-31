@@ -13,7 +13,7 @@ function plan(l) {
     'Example — ' + l.example,
     'Your turn — ' + l.task,
     l.id === 'hello'
-      ? 'Save. Type go run main.go to compile and run. Try go build -o hello . and then ./hello to run the saved executable.'
+      ? 'Start with package main below these comments. Import "fmt" and define func main(). Save before running go run main.go. EOF means Go reached the end of the file. For help use F1 → Go Drill Coach: Explain Terminal Error.'
       : l.id === 'table'
         ? 'Save and run go test -run TestAllowed -v. The coach also checks that your test catches broken implementations.'
         : 'Save. Run go test -v in the lesson terminal. It runs the package tests in coach_test.go.',

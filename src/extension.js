@@ -452,7 +452,19 @@ exports.activate = (context) => {
       viewColumn: vscode.ViewColumn.Beside,
     })
   })
-  command('refresher', () => startTrack())
+  command('refresher', () => startTrack('refresher', lessons.lookup('invoice')))
+  command('explainTerminal', async () => {
+    const raw = await ui.showInputBox({
+      prompt: 'Paste one Go error line from the terminal',
+      placeHolder: "main.go:1:1: expected 'package', found 'EOF'",
+    })
+    if (!raw?.trim()) return
+    const { title, where, meaning, fix } = explain(raw)
+    await ui.showInformationMessage(title, {
+      modal: true,
+      detail: [where, meaning, fix].filter(Boolean).join('\n\n'),
+    })
+  })
   command('debugging', () => startTrack('debugging'))
   command('terminal', async () => {
     const cwdProject = projects.currentDir()
@@ -481,7 +493,12 @@ exports.activate = (context) => {
     const terminal = ui.createTerminal({
       name: 'Go Tutor · ' + lesson().title,
       cwd,
-      message: text,
+      message: [
+        'File: ' + doc.uri.fsPath,
+        doc.isDirty ? 'Unsaved edits! Save before running Go.' : '',
+        text,
+        'For help press F1 → Go Drill Coach: Explain Terminal Error and paste the error line.',
+      ].filter(Boolean).join('\r\n'),
     })
     terminal.show()
   })
