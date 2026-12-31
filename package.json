@@ -9,7 +9,8 @@
   "activationEvents": [
     "onLanguage:go",
     "workspaceContains:main.go",
-    "workspaceContains:go.mod"
+    "workspaceContains:go.mod",
+    "onStartupFinished"
   ],
   "main": "./src/extension.js",
   "capabilities": {

@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Recover an empty practice workspace
+
+- **Start** — Open the local tutor at Lesson 1.
+- **Recover** — Check the saved file in `src/course.js` and `src/extension.js`. Activate even without Go files via `package.json`. Keep drafts and history.
+- **Verify** — Passed 179 tests including `tests/course.test.js`, host checks and VSIX build. Observed empty Docker practice with welcomed set, then one Hello folder after deployment. Repeated startup preparation preserved the checkpoint and file. HTTP returned 302.
+- **Stop** — Leave Docker running. Browser sign-in remains unverified.
+- **Next** — Continue Hello, Go! in the editor.
+
 ## 2026-12-31 · Begin with Hello, Go!
 
 - **Start** — Resume Hello, Go! in the local tutor. Keep prior files and history.

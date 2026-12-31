@@ -101,3 +101,25 @@ test('learner tests must reject broken implementations', async () => {
     /missed.*19/,
   )
 })
+test('empty Docker practice recovers despite welcomed and preserves saved work', async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'go startup '))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const { ensureLesson } = require('../src/course')
+  const state = { welcomed: true, history: { hello: { passes: 1 } } }
+  const store = {
+    get: (key) => state[key],
+    update: (key, value) => { state[key] = value },
+  }
+  const first = await ensureLesson(root, store)
+  assert.equal(first.id, 'hello')
+  const file = new URL(first.uri)
+  assert.match(await fs.readFile(file, 'utf8'), /01 · Hello, Go!/)
+  await fs.writeFile(file, 'my draft')
+  assert.equal((await ensureLesson(root, store)).uri, first.uri)
+  assert.equal(await fs.readFile(file, 'utf8'), 'my draft')
+  await fs.rename(new URL('.', file), path.join(root, 'archived'))
+  const replacement = await ensureLesson(root, store)
+  assert.notEqual(replacement.uri, first.uri)
+  assert.equal(replacement.id, 'hello')
+  assert.equal(state.history.hello.passes, 1)
+})

@@ -77,8 +77,46 @@ async function upgrade(root) {
     if (lesson) await prepare(path.join(root, item.name), lesson)
   }
 }
+// Prepare the dedicated Docker workspace before the editor or CLI opens it.
+async function ensureLesson(root, store) {
+  const saved = store.get('session')
+  if (saved) {
+    try {
+      if ((await fs.stat(new URL(saved.uri))).isFile()) return saved
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+    }
+  }
+  const first = lessons[0]
+  const file = await create(root, first)
+  const session = {
+    id: first.id,
+    generated: true,
+    review: false,
+    uri: require('node:url').pathToFileURL(file).href,
+    mode: 'Guided',
+    hints: 0,
+    root,
+    pace: 60,
+    started: Date.now(),
+    continuous: true,
+  }
+  await store.update('session', session)
+  return session
+}
+async function startup(root) {
+  if (process.env.GO_TUTOR_BROWSER === '1' && root === '/home/coder/practice') {
+    const store = require('./checkpoint')(
+      { get: () => undefined, update: () => {} },
+      '/home/coder/state/go-tutor.json',
+      root,
+    )
+    await ensureLesson(root, store)
+  }
+  await upgrade(root)
+}
 if (require.main === module)
-  upgrade(process.cwd()).catch((error) => {
+  startup(process.cwd()).catch((error) => {
     console.error(error.message)
     process.exitCode = 1
   })
@@ -89,4 +127,4 @@ function delay(run) {
     1000
   )
 }
-module.exports = { upgrade, next, plan, starter, create, delay }
+module.exports = { ensureLesson, upgrade, next, plan, starter, create, delay }

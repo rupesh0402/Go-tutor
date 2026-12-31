@@ -99,7 +99,7 @@ docker compose -f https://github.com/rupesh0402/Go-tutor.git up --build
 ```
 
 1. Wait for the first build. Open [the local editor](http://127.0.0.1:8787) and open a second private terminal. Run `docker exec go-tutor-tutor-1 sed -n 's/^password: //p' /home/coder/.config/go-tutor/config.yaml` and enter the displayed password. Never share this output.
-2. If the editor shows **Restricted Mode**, click **Manage → Trust** for the new, empty practice folder. Only trust folders whose contents you know. On a fresh workspace the coach opens the Hello, Go! starter in `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
+2. If the editor shows **Restricted Mode**, click **Manage → Trust** for the new, empty practice folder. Only trust folders whose contents you know. In Docker, startup and **Continue Course** recreate Lesson 1 if the saved exercise is missing. Existing drafts and pass history stay intact. On a fresh workspace the coach opens the Hello, Go! starter in `main.go`. Type `package main` and pause. The next prompt appears inline and in the status bar.
 3. Click the book in the status bar to run the current buffer. Review the confirmation before running. Read failures in **Output → Go Drill Coach**.
 4. After a guided pass, the coach saves the file and opens a fresh exercise. Keep typing below the comments. Save unfinished attempts before closing the window. On return, the browser reopens the active lesson. Use **F1 → Go Drill Coach: Continue Course** if needed.
 5. Stop with Ctrl+C. Repeat the command to restart. Docker volumes retain your files and progress. The password changes at each startup.

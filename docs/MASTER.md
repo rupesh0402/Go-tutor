@@ -22,7 +22,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview with its button handlers. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |
 | [src/lesson.js](../src/lesson.js) | Register lesson IDs, validate order, group tracks and number all 75 exercises from Hello, Go!. |
-| [src/course.js](../src/course.js) | Select the next exercise, generate starters, create modules and upgrade existing folders without replacing work. |
+| [src/course.js](../src/course.js) | Recover missing Docker lessons at startup, select the next exercise, generate starters, create modules and upgrade existing folders without replacing work. |
 | [src/checkpoint.js](../src/checkpoint.js) | Validate Docker checkpoint paths and persist shared progress through atomic file replacement. |
 | [src/engine.js](../src/engine.js) | Limit subprocesses, invoke the parser, format tests and grade source, executables and learner-written tests. |
 | [src/inspect.go](../src/inspect.go) | Parse Go source from stdin and emit JSON facts about syntax, imports and functions. |
@@ -98,7 +98,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [tests/advanced.test.js](../tests/advanced.test.js) | Reproduce panics, test sidebar behavior and grade alternate solutions. |
 | [tests/adaptive.test.js](../tests/adaptive.test.js) | Check diagnostic categories, review timing, predictions and alternate exercises. |
 | [tests/checkpoint.test.js](../tests/checkpoint.test.js) | Verify shared state and checkpoint path handling. |
-| [tests/course.test.js](../tests/course.test.js) | Test progression, file preservation and solution fixtures. |
+| [tests/course.test.js](../tests/course.test.js) | Test empty workspace recovery, progression, file preservation and solution fixtures. |
 | [tests/debugging.test.js](../tests/debugging.test.js) | Check track order, diagnosis choices, cancellation and broken starters. |
 | [tests/engine.test.js](../tests/engine.test.js) | Verify active file selection, parser integration and grading failures. |
 | [tests/gemini.test.js](../tests/gemini.test.js) | Mock API calls and verify request shape, credential handling and error messages. |

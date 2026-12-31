@@ -9,7 +9,7 @@ const vscode = require('vscode')
 const { window: ui, workspace: ws } = vscode
 const { selected, lessons, inspect, guidance, check } = require('./engine')
 
-exports.activate = (context) => {
+exports.activate = async (context) => {
   const root = '/home/coder/practice'
   const container =
     process.env.GO_TUTOR_BROWSER === '1' &&
@@ -24,7 +24,9 @@ exports.activate = (context) => {
     : context.workspaceState
   let idle,
     busy = false
-  let session = store.get('session'),
+  let session = container
+      ? await course.ensureLesson(root, store)
+      : store.get('session'),
     timer,
     revision = 0
   const log = ui.createOutputChannel('Go Drill Coach')
@@ -504,15 +506,18 @@ exports.activate = (context) => {
   })
   command('continue', async () => {
     if (busy || !ws.isTrusted) return
+    if (container && !session?.complete && !session?.checked) {
+      session = await course.ensureLesson(root, store)
+    }
     if (session?.complete && lessons.some((l) => !history()[l.id]?.passes))
       return startTrack()
     if (session?.continuous || session?.mode === 'Guided') {
       if (session.checked && !session.complete) return advance(session)
       return openSaved()
     }
-    const root = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')?.uri
+    const folder = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')?.uri
       .fsPath
-    if (!root)
+    if (!folder)
       return ui.showInformationMessage(
         'Open a trusted local practice folder first.',
       )
@@ -524,7 +529,7 @@ exports.activate = (context) => {
       return ui.showInformationMessage(
         'All exercises passed. Start Lesson lets you revisit one.',
       )
-    await begin(l, root, session)
+    await begin(l, folder, session)
   })
   command('start', async () => {
     const doc = current()
@@ -929,17 +934,6 @@ exports.activate = (context) => {
     }),
   )
   refresh()
-  // Only the dedicated container starts a first lesson automatically.
-  if (
-    container &&
-    !session &&
-    !store.get('welcomed') &&
-    ws.workspaceFolders?.[0]?.uri.fsPath === '/home/coder/practice'
-  ) {
-    begin(lessons[0], root, undefined)
-      .then(() => store.update('welcomed', true))
-      .catch((e) => log.appendLine(e.message))
-  }
   if (
     session &&
     !lessons.some((l) => l.id === session.id) &&
