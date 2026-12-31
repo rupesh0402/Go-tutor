@@ -43,6 +43,7 @@ If attachment fails, use **Dev Containers: Attach to Running Container** in the 
 Click the **Go Tutor** book icon in the activity bar or press F1 and choose **Go Drill Coach: Show Instructor**. On first use in the dedicated Docker workspace the sidebar opens automatically. Close it with the same activity bar icon. Inline coaching continues independently.
 
 - **Next step** updates as you edit the active exercise. A line number and highlight point to a parser or compiler error when its location is available.
+- In the first 18 Guided lessons, try **Before you code** in the instructor sidebar. Choose an answer, reconsider a missed prediction, then try a different example. **Just tell me** explains the current question. Later Guided lessons ask you to reason through a case before selecting **Compare your reasoning**. You assess your own explanation. These optional checks stay in memory and never award a pass.
 - In Guided mode, read the concept and example, or choose **Hint**. Challenge and Interview modes hide explanations, examples and hints.
 - **Terminal** opens the lesson folder for hands-on commands. Save your work first. **Run and Check** asks for confirmation, grades the current buffer and advances on a guided pass.
 - **Stop** suspends coaching. **Resume** reopens the exercise. The interview timer keeps running. Press Tab to navigate buttons and Enter to activate one.
@@ -119,6 +120,25 @@ npm run build:vsix && code --install-extension ./dist/go-coach.vsix
 ```
 
 Reload the window, open a trusted local practice folder, and use **F1 → Go Drill Coach: Continue Course**. For a specific exercise, open a Go file and use **Start Lesson**. The desktop extension never auto-selects a file. Desktop runs use your local account permissions.
+
+## Learn to mastery
+
+Open **Start placement** in the instructor or **F1 → Go Drill Coach: Mastery**. Answer five short questions, one at a time. Choose the suggested exercise, keep your current lesson or begin checks for exercises you already passed. Placement suggests a starting point. It awards no levels.
+
+**Mastery** resumes your next check. **Progress** prints a 75-skill map and your most frequently missed topics in Go Drill Coach output. Code passes and mastery are tracked separately. Esc pauses between questions. The local checkpoint stores outcomes and review timing. The tutor discards typed explanations after comparison.
+
+| Level | Evidence |
+|---|---|
+| 0 | Still needs a coding pass and unaided recall |
+| 1 | A boundary case needs another attempt |
+| 2 | Recalled the concept after earlier difficulty |
+| 3 | Passed the exercise and recalled the idea |
+| 4 | Also handled an edge case and passed an independent coding check |
+| 5 | Also explained a rule, example and failure mode, then self-reviewed against a checklist |
+
+For a short practice question, type **easier** for a worked example, **harder** for a coding challenge or **?** for the answer. A prompted correction schedules another check. After a miss or initial recall, practice two other items or return after a day. Older topics return between lessons. Independent checks open fresh folders. Use **Run and Check** to submit or **Mastery → Leave assessment** to return to the previous lesson.
+
+At level 5 across all 75 skills, **Mastery** opens a mixed final with one short answer per skill and an independent HTTP server practical. A miss reopens the affected skill and restarts the final after review. The tutor checks short answers against accepted forms and runs code with Go. You judge the completeness of your own explanation. The score is a personal learning record.
 
 ## Continuous course
 

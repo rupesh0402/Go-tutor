@@ -9,7 +9,8 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 3. Edit the generated Go file. The parser reads the buffer. The instructor renders the next step. Only confirmed submission or explicitly enabled automatic validation executes learner code.
 4. Follow `submit → engine.check`. Grading copies the buffer into a temporary Go module. Terminal tests use the learner's saved files. Terminal commands do not award passes.
 5. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual submissions reveal a worked answer. Follow passes through `adaptive.schedule → advance → course.next`.
-6. Resume from VS Code workspace state or the dedicated Docker checkpoint. Keep IDs stable across releases. Never commit generated practice folders, credentials or learner history.
+6. Choose Mastery to run placement and retrieval checks. Route independent coding checks through `begin` and `submit`, then restore the previous checkpoint.
+7. Resume from VS Code workspace state or the dedicated Docker checkpoint. Keep IDs stable across releases. Never commit generated practice folders, credentials or learner history.
 
 ## Find a file
 
@@ -32,6 +33,8 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | File | Responsibility |
 | --- | --- |
 | [src/lessons/alternatives.js](../src/lessons/alternatives.js) | Compare second implementations and their trade-offs after repeated failures. |
+| [src/lessons/exam.js](../src/lessons/exam.js) | Define recall, edge cases and self-review criteria for 75 skills. |
+| [src/lessons/mastery.js](../src/lessons/mastery.js) | Run placement, schedule retrieval practice, score the skill map and administer the mixed final. |
 | [src/lessons/explain.js](../src/lessons/explain.js) | Classify pasted terminal errors and grader diagnostics, extract source locations and prepare progressive explanations. |
 | [src/lessons/lab.js](../src/lessons/lab.js) | Build exercises with embedded repairs and optional deliberate failures. |
 | [src/lessons/language.js](../src/lessons/language.js) | Teach assertions, reflection, generics, test doubles, bounds and refactoring. |
@@ -52,6 +55,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/lessons/algorithms.js](../src/lessons/algorithms.js) | Define binary search and timed two sum. |
 | [src/lessons/debugging.js](../src/lessons/debugging.js) | Pair incident logs and choices with broken Go programs, repairs and regression tests. |
 | [src/lessons/diagnosis.js](../src/lessons/diagnosis.js) | Present a log before source, handle cancellation and explain the selected cause. |
+| [src/lessons/dialogue.js](../src/lessons/dialogue.js) | Ask paired questions in the first 18 guided lessons and offer self-assessment afterward. Track retries in memory. |
 | [src/lessons/adaptive.js](../src/lessons/adaptive.js) | Classify failures, escalate clues, ask predictions and schedule independent review variants. |
 | [src/lessons/coaching.js](../src/lessons/coaching.js) | Select worked answers, interpret errors and debounce or cancel eligible auto checks. |
 | [src/lessons/answers.js](../src/lessons/answers.js) | Store reference Go programs for regular lessons and alternate reviews. Debugging keeps repairs beside starters. |
@@ -103,6 +107,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [tests/engine.test.js](../tests/engine.test.js) | Verify active file selection, parser integration and grading failures. |
 | [tests/gemini.test.js](../tests/gemini.test.js) | Mock API calls and verify request shape, credential handling and error messages. |
 | [tests/instructor.test.js](../tests/instructor.test.js) | Verify sidebar states, locations, commands and answer visibility. |
+| [tests/mastery.test.js](../tests/mastery.test.js) | Verify assessment coverage, evidence boundaries, delayed review and final recovery. |
 | [tests/lesson.test.js](../tests/lesson.test.js) | Check step-by-step parser guidance for Hello, Go. |
 | [tests/project.test.js](../tests/project.test.js) | Check restarts, isolated grading, source validation, error handling and CLI builds. |
 | [tests/refresher.test.js](../tests/refresher.test.js) | Grade every reference answer, including incident repairs. Check feedback and automatic execution limits. |

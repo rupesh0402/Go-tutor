@@ -90,3 +90,81 @@ test('worked solution appears on the third failed submission in each mode', () =
     assert.equal(show(0), undefined)
   }
 })
+test('guided discussions probe, explain and retest without grading', () => {
+  const { discussion, card } = require('../src/lessons/dialogue')
+  const ask = discussion()
+  for (const l of require('../src/lesson').slice(0, 18)) {
+    const run = { id: l.id, mode: 'Guided', started: 1 }
+    const d = model(run, {}, true).discussion
+    assert.ok(d)
+    const first = ask(d)
+    const wrong = first.choices.find((x) => x !== first.answer)
+    assert.ok(ask(d, wrong).probe)
+    assert.equal(ask(d).feedback, undefined)
+    assert.match(ask(d, wrong).feedback, /./)
+    const second = ask(d, 'next')
+    assert.notEqual(second.prompt, first.prompt)
+    assert.equal(second.probe, '')
+    assert.equal(ask(d, second.answer).more, false)
+    assert.deepEqual(ask(d, 'again'), card(l.id))
+    assert.ok(ask(d, 'tell').feedback.includes(first.why))
+    assert.equal(
+      model({ ...run, mode: 'Challenge' }, {}, true).discussion,
+      undefined,
+    )
+    assert.equal(
+      model({ ...run, reduced: true }, {}, true).discussion,
+      undefined,
+    )
+  }
+})
+test('later lessons invite reflection without scoring a free response', () => {
+  const ask = require('../src/lessons/dialogue').discussion()
+  for (const l of require('../src/lesson').slice(18)) {
+    const d = model({ id: l.id, mode: 'Guided' }, {}, true).discussion
+    assert.match(ask(d).prompt, /\?$/)
+    assert.deepEqual(ask(d).choices, [])
+    const result = ask(d, 'tell')
+    assert.ok(result.feedback.includes(l.concept))
+    assert.doesNotMatch(result.feedback, /undefined/)
+  }
+})
+test('sidebar keeps the discussion through editor refreshes and rejects stale answers', () => {
+  let provider, receive, shown
+  const update = require('../src/instructor').register(
+    {
+      window: {
+        registerWebviewViewProvider: (_, p) => {
+          provider = p
+        },
+      },
+    },
+    { subscriptions: [] },
+  )
+  provider.resolveWebviewView({
+    visible: true,
+    onDidChangeVisibility() {},
+    onDidDispose() {},
+    webview: {
+      onDidReceiveMessage(fn) {
+        receive = fn
+      },
+      postMessage(value) {
+        shown = value
+      },
+    },
+  })
+  const run = { id: 'bill', mode: 'Guided', started: 1 }
+  update(model(run, {}, true))
+  const discussion = shown.discussion.key
+  receive({ discussion, answer: 'Item count' })
+  update(model(run, {}, true, 'Edited'))
+  assert.match(shown.card.probe, /stays the same/)
+  receive({ discussion, answer: 'Delivery fee' })
+  assert.match(shown.card.feedback, /constant/)
+  receive({ discussion, answer: 'next' })
+  assert.match(shown.card.prompt, /fee = 2/)
+  update(model({ ...run, started: 2 }, {}, true))
+  receive({ discussion, answer: 'tell' })
+  assert.equal(shown.card.feedback, undefined)
+})

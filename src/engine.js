@@ -124,20 +124,21 @@ async function inspect(src) {
 }
 function guidance(id, src, info) {
   const lesson = lessons.lookup(id)
-  if (!src.trim() || info.pkg !== 'main') return 'Start with package main.'
+  if (!src.trim() || info.pkg !== 'main')
+    return 'Go ignores // comments. A runnable program belongs to package main. Write that declaration on its own line below the comments.'
   if (id === 'hello' && !info.fmt)
     return /import\s+fmt\b/.test(src)
       ? 'Put double quotes around "fmt".'
-      : 'Import "fmt" for printing.'
+      : 'Import "fmt" to make its printing functions available. An import gives you a tool. What calls it?'
   if (info.error) return info.error.split('\n')[0]
   const fn = lesson.fn
   const size = info['func:' + fn]
   if (size === undefined && id === 'hello')
-    return 'Add func main() {}. Go starts here.'
+    return 'Go calls func main() after initialization. Its braces enclose the instructions to run. What would empty braces do?'
   if (size === undefined) return 'Declare ' + lesson.signature + ' { }'
   if (!size)
     return id === 'hello'
-      ? 'Inside main, type fmt.Println("Hello, Go!")'
+      ? 'Inside main, call fmt.Println with your greeting in quotes. Which characters should appear on screen?'
       : lesson.goal
   return id === 'hello'
     ? 'Save, type go run main.go in the lesson terminal, then Run and Check.'

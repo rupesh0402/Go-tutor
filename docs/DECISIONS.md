@@ -2,6 +2,23 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Teach and assess all 75 skills
+
+- **Start** — Open Start placement on Lesson 3. Preserve the saved file and coding history.
+- **Assess** — Define 75 recall and edge-case pairs in `src/lessons/exam.js`. Run five placement questions, spaced retrieval, independent exercises, self-reviewed explanations, 75 mixed questions and the server practical in `src/lessons/mastery.js`.
+- **Integrate** — Register Mastery in `package.json`, `src/extension.js` and `src/instructor.js`. Persist outcomes and validate the return lesson in `src/checkpoint.js`. Explain the scale in `README.md` and map files in `docs/MASTER.md`.
+- **Verify** — Passed 188 checks after restoring Go cache access, then 20 focused checks including two new tests in `tests/mastery.test.js`. Passed VS Code host, VSIX, Compose and diff checks. Rebuilt Docker, verified identical lesson path, modification time and history, placement at 0/5 and HTTP 302.
+- **Stop** — Leave the local tutor running. Do not assign mastery from old passes. Interactive learner answers and browser clicks remain unverified.
+- **Next** — Complete placement in the tutor. Review short-answer alternatives after real learner feedback.
+
+## Teach through predictions in Guided mode
+
+- **Start** — Open the instructor sidebar on Lesson 3. Keep the learner's current file.
+- **Teach** — Add paired questions and narrower prompts for lessons 1–18 in `src/lessons/dialogue.js`. Offer later self-assessment in `src/instructor.js`. Explain first-program steps in `src/engine.js`. Document the interaction in `README.md`.
+- **Verify** — Passed 180 tests before adding later reflection and message tests, then 20 focused tests including `tests/instructor.test.js`. Passed host and VSIX checks. Rebuilt Docker and confirmed the Lesson 3 prompt, file path and modification time.
+- **Stop** — Keep discussion optional and in memory. Leave grading unchanged. Live browser clicks remain unverified.
+- **Next** — Evaluate whether learners can apply constants to a new case before expanding graded questions beyond Lesson 18.
+
 ## Recover an empty practice workspace
 
 - **Start** — Open the local tutor at Lesson 1.

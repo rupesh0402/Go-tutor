@@ -65,6 +65,10 @@
         "title": "Go Drill Coach: Hint"
       },
       {
+        "command": "goDrill.mastery",
+        "title": "Go Drill Coach: Mastery"
+      },
+      {
         "command": "goDrill.progress",
         "title": "Go Drill Coach: Progress"
       },

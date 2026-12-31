@@ -1,4 +1,5 @@
 const course = require('./course')
+const mastery = require('./lessons/mastery')
 const { explain } = require('./lessons/explain')
 const { diagnose } = require('./lessons/diagnosis')
 const coaching = require('./lessons/coaching')
@@ -46,6 +47,11 @@ exports.activate = async (context) => {
   }
   const save = () => store.update('session', session)
   const history = () => store.get('history', {})
+  const skills = () => store.get('mastery', mastery.initial())
+  const saveSkills = async (state) => {
+    await store.update('mastery', state)
+    refresh()
+  }
   const remaining = () =>
     Math.max(0, Math.ceil((session.deadline - Date.now()) / 1000))
   const record = async (key) => {
@@ -153,6 +159,7 @@ exports.activate = async (context) => {
                 stale: lastFeedback.version !== current()?.version,
               }
             : undefined),
+        mastery.summary(skills(), history(), session?.id),
       ),
     )
     status.hide()
@@ -193,7 +200,11 @@ exports.activate = async (context) => {
     if (!active()) return
     const doc = current()
     if (session.complete)
-      return draw('Course complete. Use Progress to review your work.')
+      return draw(
+        skills().complete
+          ? 'Mastery complete. Open Progress for your skill map.'
+          : 'Coding path complete. Choose Mastery to keep learning.',
+      )
     if (busy) return draw('Checking your work…')
     if (
       lastFeedback?.run === session &&
@@ -285,7 +296,7 @@ exports.activate = async (context) => {
       )
     }
   }
-  async function begin(l, root, previous) {
+  async function begin(l, root, previous, assessment) {
     if (!(await diagnose(l, ui)) || session !== previous) return
     const file = await course.create(root, l)
     if (session !== previous) return
@@ -301,6 +312,7 @@ exports.activate = async (context) => {
     session = {
       id: l.id,
       generated: true,
+      assessment,
       review: !!l.review,
       resumeAfter: l.review ? previous?.resumeAfter || previous?.id : undefined,
       uri: vscode.Uri.file(file).toString(),
@@ -335,10 +347,18 @@ exports.activate = async (context) => {
       await save()
       refresh()
       const choice = await ui.showInformationMessage(
-        'Course complete. Choose an independent project when ready.',
+        'Coding path complete. Continue with mastery checks or an independent project.',
+        'Mastery',
         'Start Project',
       )
-      if (choice) return vscode.commands.executeCommand('goDrill.startProject')
+      if (choice)
+        setTimeout(
+          () =>
+            vscode.commands.executeCommand(
+              choice === 'Mastery' ? 'goDrill.mastery' : 'goDrill.startProject',
+            ),
+          0,
+        )
       return
     }
     try {
@@ -500,7 +520,9 @@ exports.activate = async (context) => {
         doc.isDirty ? 'Unsaved edits! Save before running Go.' : '',
         text,
         'For help press F1 → Go Drill Coach: Explain Terminal Error and paste the error line.',
-      ].filter(Boolean).join('\r\n'),
+      ]
+        .filter(Boolean)
+        .join('\r\n'),
     })
     terminal.show()
   })
@@ -515,8 +537,8 @@ exports.activate = async (context) => {
       if (session.checked && !session.complete) return advance(session)
       return openSaved()
     }
-    const folder = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')?.uri
-      .fsPath
+    const folder = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')
+      ?.uri.fsPath
     if (!folder)
       return ui.showInformationMessage(
         'Open a trusted local practice folder first.',
@@ -630,6 +652,29 @@ exports.activate = async (context) => {
         await check(run.id, source, run.review, signal)
       } catch (error) {
         if (!same()) return
+        if (run.assessment) {
+          if (
+            /ENOENT|permission denied|no space left|Time limit exceeded|Cancelled/i.test(
+              error.message,
+            )
+          ) {
+            ui.showErrorMessage(
+              'Check interrupted. Your assessment is still open. ' +
+                error.message,
+            )
+            return
+          }
+          const state = skills()
+          mastery.record(state, { kind: run.assessment, id: run.id }, false)
+          await saveSkills(state)
+          log.appendLine(error.message)
+          log.show(true)
+          await restoreLesson()
+          ui.showInformationMessage(
+            'Review scheduled. See Go Drill Coach output for the failing check.',
+          )
+          return
+        }
         const lab = lesson().experiment
         if (
           lab &&
@@ -722,9 +767,26 @@ exports.activate = async (context) => {
       if (!run.review) row.passes++
       if (run.mode !== 'Guided' && !run.hints && !(run.failures >= 3) && !late)
         row.independent++
-      adaptive.schedule(all, lessons, run)
+      if (!run.assessment) adaptive.schedule(all, lessons, run)
       await store.update('history', all)
       if (session !== run || !active() || doc.getText() !== source) return
+      const state = skills()
+      if (run.assessment) {
+        mastery.record(state, { kind: run.assessment, id: run.id }, true)
+        await saveSkills(state)
+        await restoreLesson()
+        if (state.complete) showMap()
+        ui.showInformationMessage(
+          state.complete
+            ? 'Mastery complete. Review your skill map.'
+            : 'Independent check passed. Choose Mastery for your next check.',
+        )
+        return
+      }
+      if (state.placement.length === mastery.placement.length) {
+        state.turn++
+        await saveSkills(state)
+      }
       if (run.continuous || run.mode === 'Guided') {
         run.checked = true
         await save()
@@ -758,6 +820,19 @@ exports.activate = async (context) => {
           }
         }
         if (session === run && !run.paused) await advance(run)
+        if (
+          state.placement.length === mastery.placement.length &&
+          !state.complete &&
+          !session?.complete &&
+          !['learn', 'wait'].includes(mastery.next(state, all).kind)
+        ) {
+          ui.showInformationMessage(
+            'A mastery check is ready.',
+            'Practice now',
+          ).then((choice) => {
+            if (choice) vscode.commands.executeCommand('goDrill.mastery')
+          })
+        }
         return
       }
       ui.showInformationMessage(
@@ -850,7 +925,65 @@ exports.activate = async (context) => {
     log.appendLine('AI hint: ' + answer)
     log.show(true)
   })
+  function showMap() {
+    log.appendLine(mastery.map(skills(), history()))
+    log.show(true)
+  }
+  let tutoring = false
+  command('mastery', async () => {
+    if (busy || tutoring || !ws.isTrusted) return
+    if (session?.assessment) {
+      const action = await ui.showInformationMessage(
+        'Independent exercise in progress. Submit with Run and Check.',
+        'Return to exercise',
+        'Leave assessment',
+      )
+      if (action === 'Return to exercise') return openSaved()
+      if (action === 'Leave assessment') await restoreLesson()
+      return
+    }
+    tutoring = true
+    pending.cancel()
+    try {
+      await mastery.tutor(
+        ui,
+        skills(),
+        history(),
+        saveSkills,
+        async (task) => {
+          const l = lessons.lookup(task.id)
+          if (task.kind === 'learn') {
+            if (session?.id === task.id && !session.checked) return openSaved()
+            return startTrack(l.track, l)
+          }
+          const folder = ws.workspaceFolders?.find(
+            (f) => f.uri.scheme === 'file',
+          )
+          if (!folder)
+            return ui.showInformationMessage(
+              'Open a trusted practice folder first.',
+            )
+          disable()
+          await store.update('beforeAssessment', session)
+          await begin(adaptive.review(l), folder.uri.fsPath, session, task.kind)
+        },
+        showMap,
+      )
+    } finally {
+      tutoring = false
+      refresh()
+    }
+  })
+  async function restoreLesson() {
+    const prior = store.get('beforeAssessment')
+    session = prior
+    await save()
+    await store.update('beforeAssessment', undefined)
+    if (prior && !prior.complete && !prior.paused) await openSaved()
+    refresh()
+  }
   command('progress', () => {
+    log.appendLine(mastery.map(skills(), history()))
     log.appendLine(
       'Course · ' +
         lessons.filter((l) => history()[l.id]?.passes).length +
@@ -900,7 +1033,13 @@ exports.activate = async (context) => {
       disable()
       session = undefined
       refresh()
-      await Promise.all([save(), store.update('history', undefined)])
+      await Promise.all([
+        save(),
+        store.update('history', undefined),
+        store.update('mastery', undefined),
+        store.update('beforeAssessment', undefined),
+      ])
+      refresh()
     }
   })
   const clock = setInterval(() => {

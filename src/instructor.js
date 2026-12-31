@@ -21,16 +21,19 @@ function model(
   auto,
   project,
   diagnosis,
+  mastery,
 ) {
   const count = lessons.filter((l) => history[l.id]?.passes).length
-  const common = { count, total: lessons.length }
+  const common = { count, total: lessons.length, mastery }
   if (project) return { ...common, ...project }
   if (session?.complete)
     return {
       ...common,
-      title: 'Course complete',
-      step: 'Review your progress or revisit a lesson.',
-      actions: ['startProject', 'browse', 'progress', 'start'],
+      title: mastery?.complete ? 'Mastery complete' : 'Coding path complete',
+      step: mastery?.complete
+        ? 'Review your progress or revisit a lesson.'
+        : 'Choose Mastery for independent checks and the final assessment.',
+      actions: ['mastery', 'startProject', 'browse', 'progress', 'start'],
     }
   if (session?.paused)
     return {
@@ -47,6 +50,7 @@ function model(
       step: 'Open a lesson to begin.',
       actions: [
         session ? 'return' : 'continue',
+        'mastery',
         'browse',
         'startProject',
         'progress',
@@ -59,6 +63,9 @@ function model(
   return {
     ...common,
     title: l.name,
+    discussion: guided
+      ? { id: l.id, key: l.id + '/' + session.started }
+      : undefined,
     diagnosis,
     alternative:
       session.failures >= 3 && !session.review
@@ -70,7 +77,14 @@ function model(
         ? require('./lessons/coaching').answer(session)
         : undefined,
     auto,
-    mode: session.review ? 'Independent review' : session.mode,
+    mode:
+      session.assessment === 'practical'
+        ? 'Final practical'
+        : session.assessment
+          ? 'Independent coding check'
+          : session.review
+            ? 'Independent review'
+            : session.mode,
     task:
       session.observed && l.experiment
         ? l.signature + ' · ' + l.experiment.repair
@@ -110,7 +124,10 @@ function model(
               : 'Run the package tests and see each result. This exercise defines a function, so it needs no main entry point.',
     busy,
     actions: [
-      'check',
+      ...(mastery?.placement && guided
+        ? ['mastery', 'check']
+        : ['check', 'mastery']),
+      'progress',
       ...(session.failures >= 3 ? ['compare'] : []),
       'terminal',
       ...(guided ? ['explainTerminal'] : []),
@@ -136,6 +153,7 @@ function markup() {
  progress{display:block;width:100%;height:5px;margin:8px 0 15px;accent-color:var(--vscode-progressBar-background)}
  h1{font-size:1.32em;line-height:1.25;margin:0 0 10px}h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px}
  section{margin-top:17px}p{margin:0 0 8px}#stepbox{padding:10px 11px;border-left:3px solid var(--vscode-focusBorder);background:var(--vscode-textBlockQuote-background)}
+ #responses{display:grid;gap:5px}#responses button{text-align:left}#responses button:last-child:not(:only-child){background:transparent;color:var(--vscode-textLink-foreground)}
  #step{margin:0}code{display:block;padding:8px;font:var(--vscode-editor-font-size) var(--vscode-editor-font-family);white-space:pre-wrap;background:var(--vscode-textCodeBlock-background);margin:6px 0}
  button{cursor:pointer;font:inherit;padding:6px;border:1px solid var(--vscode-contrastBorder,transparent);border-radius:3px;background:var(--vscode-button-secondaryBackground);color:var(--vscode-button-secondaryForeground);flex:1 1 74px}
  button:hover{background:var(--vscode-button-secondaryHoverBackground)}button:focus-visible{outline:2px solid var(--vscode-focusBorder);outline-offset:2px}
@@ -143,7 +161,11 @@ function markup() {
  button:first-child:hover{background:var(--vscode-button-hoverBackground)}button:disabled{opacity:.6}nav{margin-top:12px}
  </style></head><body>
  <header><span id="mode"></span><span id="count"></span></header><progress aria-label="Course progress"></progress>
+ <small id="level"></small>
  <h1 id="title"></h1><p id="task"></p>
+ <section id="discussion" hidden aria-live="polite">
+ <h2 id="phase"></h2><p id="question"></p><p id="probe"></p><div id="responses"></div>
+ </section>
  <section id="stepbox" aria-live="polite"><h2 id="label"></h2><p id="step"></p></section>
  <nav aria-label="Lesson controls"></nav>
  <section id="explain" hidden>
@@ -161,7 +183,7 @@ function markup() {
  <section id="commands"><h2>In your terminal</h2><small>Save your file first</small><code id="command"></code><p id="why"></p></section>
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
- const names={compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length
@@ -173,6 +195,32 @@ function markup() {
  }
  el('back').onclick=()=>{if(index>0)index--;renderTrace()}
  el('forward').onclick=()=>{if(index+1<frames.length)index++;renderTrace()}
+ let lastCard=''
+ function discuss(m){
+   const c=m.card
+   el('discussion').hidden=!c
+   const key=JSON.stringify([c,m.discussion?.key])
+   if(!c || key===lastCard)return
+   lastCard=key
+   el('phase').textContent=c.feedback?'Why it works':c.probe?'Think it through':'Before you code'
+   el('question').textContent=c.feedback||c.prompt
+   el('probe').textContent=c.probe||''
+   const box=el('responses')
+   box.replaceChildren()
+   function option(label,answer){
+     const b=document.createElement('button')
+     b.textContent=label
+     b.onclick=()=>api.postMessage({discussion:m.discussion.key,answer})
+     box.append(b)
+   }
+   if(c.feedback){
+     if(c.more)option('Try a different example','next')
+     else option('Practice again','again')
+   }else{
+     for(const choice of c.choices)option(choice,choice)
+     option(c.choices.length?'Just tell me':'Compare your reasoning','tell')
+   }
+ }
  let previous=''
  window.addEventListener('message',({data:m})=>{
   for(const id of ['title','task','step','mode','concept','example','command','why','hint','previous','solution']){
@@ -196,17 +244,20 @@ function markup() {
   traceTitle=m.title
   renderTrace()
   el('count').textContent=m.count+' / '+m.total+' passed'
+  el('level').textContent=m.mastery?.label||''
+  discuss(m)
   const progress=document.querySelector('progress')
   progress.max=m.total;progress.value=m.count
   el('label').textContent=m.line?'Line '+m.line+' · Check this':'Next step'
   el('solutionbox').hidden=!m.solution;el('learn').hidden=!m.concept;el('commands').hidden=!m.command;el('hintbox').hidden=!m.hint;el('previousbox').hidden=!m.previous
   el('task').hidden=m.task===m.step||!m.task
-  const nav=document.querySelector('nav'), key=m.actions.join()+m.title+m.auto
+  const nav=document.querySelector('nav'), key=m.actions.join()+m.title+m.auto+m.mastery?.placement
   if(previous!==key){
    previous=key;nav.replaceChildren()
    for(const action of m.actions){
     const b=document.createElement('button')
     b.textContent=action==='auto'?(m.auto?'Auto: On':'Auto: Off'):m.paused?'Resume':names[action]
+    if(action==='mastery'&&m.mastery?.placement)b.textContent='Start placement'
     if(action==='startProject'&&m.mode==='Independent project')b.textContent='New Attempt'
     b.onclick=()=>api.postMessage(action)
     nav.append(b)
@@ -219,8 +270,10 @@ function markup() {
 }
 function register(vscode, context) {
   let view, state
+  const discuss = require('./lessons/dialogue').discussion()
   const send = () => {
-    if (view?.visible && state) view.webview.postMessage(state)
+    if (view?.visible && state)
+      view.webview.postMessage({ ...state, card: discuss(state.discussion) })
   }
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('goDrill.instructor', {
@@ -230,6 +283,12 @@ function register(vscode, context) {
         v.webview.onDidReceiveMessage((action) => {
           if (action === 'ready') send()
           else if (
+            state?.discussion &&
+            action?.discussion === state.discussion.key
+          ) {
+            discuss(state.discussion, action.answer)
+            send()
+          } else if (
             (!state?.busy || action === 'auto') &&
             state?.actions.includes(action)
           )

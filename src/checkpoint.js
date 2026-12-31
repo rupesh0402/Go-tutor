@@ -2,7 +2,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
-const keys = ['session', 'history', 'welcomed']
+const keys = ['session', 'history', 'welcomed', 'mastery', 'beforeAssessment']
 
 function checkpoint(local, file, root) {
   function read() {
@@ -13,17 +13,18 @@ function checkpoint(local, file, root) {
       if (error.code !== 'ENOENT') throw error
       data = Object.fromEntries(keys.map((k) => [k, local.get(k)]))
     }
-    if (data.session) {
-      const uri = new URL(data.session.uri)
+    for (const key of ['session', 'beforeAssessment']) {
+      if (!data[key]) continue
+      const uri = new URL(data[key].uri)
       const filename = path.resolve(decodeURIComponent(uri.pathname))
       if (
         uri.protocol !== 'file:' ||
         uri.host ||
         !filename.startsWith(root + path.sep)
       ) {
-        delete data.session
+        delete data[key]
       } else {
-        data.session.root = root
+        data[key].root = root
       }
     }
     return data

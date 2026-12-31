@@ -29,3 +29,14 @@ test('browser and desktop resume the same file and reset together', async (t) =>
   await browser.update('session', { uri: 'file:///etc/hosts' })
   assert.equal(desktop.get('session'), undefined)
 })
+
+test('mastery and the return lesson are shared with path validation', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'go-mastery-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const file = path.join(root, 'state.json')
+  const open = () => checkpoint({ get() {}, update() {} }, file, root)
+  await open().update('mastery', { final: 7 })
+  await open().update('beforeAssessment', { uri: 'file:///outside/main.go' })
+  assert.equal(open().get('mastery').final, 7)
+  assert.equal(open().get('beforeAssessment'), undefined)
+})
