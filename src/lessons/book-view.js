@@ -44,7 +44,13 @@ function read(entries, initial) {
     const results = byId('results')
     results.replaceChildren()
     let count = 0
-    for (const group of ['Cheatsheet', 'Basics', 'Lessons', 'Projects']) {
+    for (const group of [
+      'Cheatsheet',
+      'Interview',
+      'Basics',
+      'Lessons',
+      'Projects',
+    ]) {
       const matches = all.filter(
         (p) =>
           p.group === group &&
@@ -100,6 +106,24 @@ function read(entries, initial) {
       }
       add(main, 'p', item.trap, 'trap')
       example(item)
+      main.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+      return
+    }
+    if (item.hint) {
+      add(main, 'p', item.task, 'plan')
+      add(main, 'p', 'Write your own answer first, then compare.')
+      for (const [label, tag, text] of [
+        ['Hint', 'p', item.hint],
+        ['Solution', 'pre', item.program],
+        ['Expected output', 'pre', item.output],
+      ]) {
+        const box = add(main, 'details')
+        add(box, 'summary', label)
+        add(box, tag, text)
+      }
+      const nav = add(main, 'footer')
+      for (const p of group) link(nav, p.title, p.id, undefined, p === item)
       main.focus({ preventScroll: true })
       window.scrollTo(0, 0)
       return
@@ -162,6 +186,7 @@ function read(entries, initial) {
   byId('home').onclick = () => go(home)
   byId('first').onclick = () => go('start')
   byId('cheats').onclick = () => go('cheat-types')
+  byId('interview').onclick = () => go('iv-evenodd')
   byId('search').oninput = contents
   byId('index').ontoggle = () => {
     if (byId('index').open) {
@@ -211,7 +236,7 @@ main>button{margin:.2rem .3rem .2rem 0}
 @media print{header,button{display:none}pre{color:black;background:white;border:1px solid}body{color:black;background:white}}
 </style></head><body>
 <header><strong>Go from zero</strong>
-<button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button><button id="cheats">Cheatsheet</button>
+<button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button><button id="cheats">Cheatsheet</button><button id="interview">Interview practice</button>
 <details id="index"><summary>Find a topic, lesson or project</summary>
 <input id="search" type="search" aria-label="Search the guide" placeholder="Try append, maps or a project name">
 <div id="results"></div></details></header>
