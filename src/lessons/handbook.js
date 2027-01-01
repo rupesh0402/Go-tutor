@@ -222,6 +222,19 @@ const ledgerSteps = [
   'Run go test and go vet locally. Put setup ahead of those steps in the workflow.',
   'Trace one request through the wrapper. Count the call, record only permitted details and forward it once.',
 ]
+// Which quick-reference page helps with each reading topic.
+const refs = {}
+for (const [sheet, topics] of Object.entries({
+  types: 'start values functions',
+  math: 'arithmetic',
+  slices: 'slices append copying loops',
+  maps: 'maps lookup',
+  strings: 'text',
+  channels: 'channels coordination',
+  more: 'pointers structs errors io',
+}))
+  for (const t of topics.split(' ')) refs[t] = 'cheat-' + sheet
+
 function library() {
   const entries = Object.fromEntries(
     chapters.map((c) => [c.id, { ...c, group: 'Basics' }]),
@@ -248,6 +261,9 @@ function library() {
       question: help.edge,
       answer: help.explain,
       related: prerequisites(l.id).map((x) => x.id),
+      refs: [...new Set(routes[l.id].map((t) => refs[t]).filter(Boolean))],
+      // The 18th lesson closes the beginner stretch.
+      recap: l === lessons[17],
     }
   }
   for (const p of [...catalog, ...ledger, ...tickets]) {

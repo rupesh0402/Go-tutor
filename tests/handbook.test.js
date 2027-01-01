@@ -72,6 +72,14 @@ for (const page of sheets)
     assert.ok(page.rows.length >= 5 && page.trap)
     assert.equal((await run(page.program)).trim(), page.output)
   })
+test('lessons link to quick references and the 18th offers a recap', () => {
+  const entries = book.library()
+  for (const l of lessons)
+    for (const id of entries[l.id].refs) assert.ok(entries[id]?.rows, l.id)
+  assert.deepEqual(entries.count.refs.includes('cheat-maps'), true)
+  assert.equal(entries[lessons[17].id].recap, true)
+  assert.equal(lessons.filter((l) => entries[l.id].recap).length, 1)
+})
 test('a map write still needs initialization after adding return, but assignment first is valid', async () => {
   const code =
     'package main\nfunc counts(words []string)map[string]int{var m map[string]int; for _,word:=range words {m[word]++}; return m}'

@@ -123,6 +123,16 @@ function read(entries, initial) {
       if (item.intro) add(main, 'p', item.intro)
       if (item.program) example(item)
       list(main, item.steps.slice(1))
+      if (item.refs?.length) {
+        add(main, 'h3', 'Quick reference')
+        for (const other of item.refs)
+          link(main, entries[other].title, other)
+      }
+      if (item.recap) {
+        add(main, 'h3', 'Beginner lessons complete? Review before you move on')
+        for (const p of all.filter((p) => p.group === 'Cheatsheet'))
+          link(main, p.title, p.id)
+      }
       quiz(item.question, item.answer)
       const next = topics[topics.indexOf(topic) + 1]
       if (next) link(main, 'Read next · ' + entries[next].title, id, next)

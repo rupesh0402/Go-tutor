@@ -1,5 +1,10 @@
 # Decision log
 
+## Link the cheatsheet into lessons
+
+- Show quick references on lesson pages and a recap on lesson 18 in `handbook.js` and `book-view.js`.
+- Verify with `npm run check`.
+
 ## Add a beginner cheatsheet
 
 - Add `src/lessons/cheatsheet.js`; show it in the guide and link it from the instructor.
