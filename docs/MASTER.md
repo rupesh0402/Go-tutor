@@ -14,6 +14,25 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 ## Find a file
 
+### Practice and assessment
+
+| File | Responsibility |
+| --- | --- |
+| [src/lessons/workbench.js](../src/lessons/workbench.js) | Share self-help prompts, 18 runnable rehearsal starters and output comparisons. |
+| [scripts/workbook.js](../scripts/workbook.js) | Build a portable 75-exercise ZIP and local command-line checker. |
+| [tests/workbook.test.js](../tests/workbook.test.js) | Check exported content, saved attempts, error feedback and pass detection. |
+| [tests/workbench.test.js](../tests/workbench.test.js) | Run placeholders and completed starters with Go and verify mode restrictions. |
+| [src/definitions.js](../src/definitions.js) | Validate course and project definitions, paths, teaching fields and references. |
+| [src/lessons/interviews.js](../src/lessons/interviews.js) | Define six timed interviews, grading cases, comparison solutions and debriefs. |
+| [src/lessons/notebook.js](../src/lessons/notebook.js) | Rank mistakes by review status and open a fresh attempt. |
+| [src/lessons/prediction-cards.js](../src/lessons/prediction-cards.js) | Share 36 output predictions and eight counterexample exercises with the offline reader. |
+| [src/lessons/predictions.js](../src/lessons/predictions.js) | Schedule practice, track streaks and validate per-learner data. |
+| [tests/definitions.test.js](../tests/definitions.test.js) | Reject malformed lesson and project definitions. |
+| [tests/interviews.test.js](../tests/interviews.test.js) | Verify timed grading, alternative solutions, generated files and portable outcomes. |
+| [tests/predictions.test.js](../tests/predictions.test.js) | Execute snippets and counterexamples with Go and exercise spacing, cancellation and backups. |
+| [tests/reader.test.js](../tests/reader.test.js) | Test offline question feedback, review lists and navigation with a simulated document. |
+| [tests/study.test.js](../tests/study.test.js) | Test notebook ordering, mentor privacy, cancellation and clipboard fallback. |
+
 ### Editor and grading
 
 | File | Responsibility |
@@ -25,7 +44,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/lessons/visuals.js](../src/lessons/visuals.js) | Choose a relevant illustration for each lesson and compare tested experiment outcomes. |
 | [src/lessons/examples.js](../src/lessons/examples.js) | Supply real isolated examples and verified edits for lessons 19–75. |
 | [src/lessons/transfer.js](../src/lessons/transfer.js) | Provide new alternate contracts and reference solutions for beginner reviews. |
-| [src/lessons/mentor.js](../src/lessons/mentor.js) | Prepare bounded, previewable coaching prompts for an optional VS Code model. |
+| [src/lessons/mentor.js](../src/lessons/mentor.js) | Preview selected code, optional diagnostics and destination before copying a prompt or asking a VS Code model. |
 | [src/projects/portfolio.js](../src/projects/portfolio.js) | Build 18 cumulative finance chapters, snapshots and original tests. |
 | [src/projects/tickets.js](../src/projects/tickets.js) | Supply workplace incidents and regression fixtures. |
 | [tests/portfolio.test.js](../tests/portfolio.test.js) | Verify chapter continuity and test each repair against its defect. |
@@ -35,7 +54,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [playground/go.mod](../playground/go.mod) | Pin Yaegi for optional browser builds. |
 | [playground/go.sum](../playground/go.sum) | Verify the pinned interpreter download. |
 | [playground/main.go](../playground/main.go) | Restrict WebAssembly interpreter imports and return captured output. |
-| [playground/template.html](../playground/template.html) | Render the offline course reader, glossary, walkthrough and editor. |
+| [playground/template.html](../playground/template.html) | Render offline lessons, quizzes, code review, saved topics, glossary and editor. |
 | [playground/worker.js](../playground/worker.js) | Run one disposable WebAssembly interpreter per submission. |
 | [scripts/offline.js](../scripts/offline.js) | Build and pack the browser handout. |
 | [scripts/check-offline.js](../scripts/check-offline.js) | Verify the bundled worker against real course examples. |

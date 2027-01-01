@@ -1,3 +1,4 @@
+const bench = require('./workbench')
 const { examples, program } = require('./foundations')
 const { go, inspect } = require('../engine')
 const fs = require('node:fs/promises')
@@ -43,26 +44,39 @@ function register(
       detail: text + '\n\n' + detail,
     })
   })
-  command('experiment', async () => {
+  command('experiment', () => open(false))
+  command('rehearse', () => open(true))
+  async function open(rehearse) {
     if (!active() || !allowed()) return
     const l = lesson(),
       e = examples[l.id]
-    const content = program(l.id)
+    const practice = rehearse && bench.exercise(l)
+    if (rehearse && !practice)
+      return ui.showInformationMessage(
+        'Practice starters are available in lessons 1–18. Choose Experiment for a complete example.',
+      )
+    const content = practice ? practice.start : program(l.id)
     const doc = await ws.openTextDocument({ language: 'go', content })
     drafts.set(doc, {
       lesson: l,
-      title: 'Experiment · ' + l.title,
-      task: e[5],
-      step: 'Predict first, then run your changes. This scratch buffer never earns a pass.',
+      expected: practice?.output,
+      title: (practice ? 'Practice · ' : 'Experiment · ') + l.title,
+      task: practice
+        ? l.goal + '\n\nExpected output\n' + practice.output
+        : e[5],
+      step: practice
+        ? 'Edit the TODO in this scratch file. Run it and compare the output. Your original work stays in place.'
+        : 'Predict first, then run your changes. This scratch buffer never earns a pass.',
       actions: ['runExperiment', 'explainLine', 'return'],
     })
     await ui.showTextDocument(doc, { preview: false })
     refresh()
-  })
+  }
   async function execute() {
     const doc = current(),
       draft = drafts.get(doc)
     if (!draft || draft.busy || !ws.isTrusted) return
+    const version = doc.version
     const source = doc.getText()
     const answer = await ui.showWarningMessage(
       'Run this scratch buffer with your account permissions?',
@@ -84,10 +98,12 @@ function register(
     refresh()
     try {
       const output = await run(source)
+      if (doc.version !== version) return
       const example = examples[draft.lesson.id]
       const value = output.trim()
-      const note =
-        value === example[4]
+      const note = draft.expected
+        ? bench.feedback(value, draft.expected)
+        : value === example[4]
           ? 'Matches the original example.'
           : value === example[8]?.changed
             ? 'Matches the predicted change. ' + example[1]
@@ -95,6 +111,7 @@ function register(
       draft.step = 'Output\n' + (output || '(no output)') + '\n' + note
       draft.diagnosis = undefined
     } catch (error) {
+      if (doc.version !== version) return
       draft.diagnosis = require('./explain').explain(
         error.message,
         source,
@@ -102,11 +119,25 @@ function register(
       )
       draft.step = error.message.slice(0, 500)
     } finally {
+      if (doc.version !== version) {
+        draft.step =
+          'The code changed during the run. Run this version to compare.'
+        draft.diagnosis = undefined
+      }
       draft.busy = false
       refresh()
     }
   }
   command('runExperiment', execute)
+  context.subscriptions.push(
+    ws.onDidChangeTextDocument((e) => {
+      const draft = drafts.get(e.document)
+      if (!draft || !e.contentChanges.length) return
+      draft.step = 'Run this version to compare your output.'
+      draft.diagnosis = undefined
+      if (e.document === current()) refresh()
+    }),
+  )
   function model() {
     const draft = drafts.get(current())
     if (!draft) return

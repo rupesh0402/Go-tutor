@@ -28,8 +28,18 @@ async function run(source) {
 }
 async function verify() {
   assert.equal(data.lessons.length, 75)
+  assert.deepEqual(data.cards, require('../src/lessons/prediction-cards'))
+  for (const lesson of data.lessons)
+    assert.deepEqual(lesson.quiz, require('../src/lessons/exam')[lesson.id])
   assert.ok(data.lessons.slice(0, 18).every((l) => l.browser))
   assert.ok(data.lessons.filter((l) => l.browser).length >= 47)
+  const starters = data.lessons.filter((l) => l.practice)
+  assert.equal(starters.length, 18)
+  for (const { practice, id } of starters) {
+    assert.equal((await run(practice.solved)).trim(), practice.output, id)
+    assert.notEqual((await run(practice.start)).trim(), practice.output, id)
+  }
+  console.log('18 browser starters and repairs verified')
   let passed = 0
   for (const lesson of data.lessons.filter((l) => l.browser)) {
     const result = await run(lesson.code)

@@ -1,5 +1,7 @@
 const course = require('./course')
+const interviews = require('./lessons/interviews')
 const mastery = require('./lessons/mastery')
+const predictions = require('./lessons/predictions')
 const journey = require('./lessons/journey')
 const { explain } = require('./lessons/explain')
 const { diagnose } = require('./lessons/diagnosis')
@@ -48,7 +50,7 @@ exports.activate = async (context) => {
   const current = () => ui.activeTextEditor?.document
   const active = () => selected(session, current()?.uri.toString())
   const lesson = () => {
-    const base = lessons.lookup(session?.id)
+    const base = lessons.lookup(session?.id) || interviews.lookup(session?.id)
     return session?.review
       ? adaptive.review(base, session.reviewVersion || 1)
       : base
@@ -90,7 +92,13 @@ exports.activate = async (context) => {
     borderColor: new vscode.ThemeColor('editorError.foreground'),
   })
   context.subscriptions.push(highlight)
-  let lastFeedback, autoRoot, verified, lessonActive, canSubmit
+  let lastFeedback,
+    autoRoot,
+    verified,
+    lessonActive,
+    canSubmit,
+    currentDiagnostic,
+    mentorReply
   function currentPass() {
     return verified &&
       verified.run === session &&
@@ -171,39 +179,47 @@ exports.activate = async (context) => {
       canSubmit = ready
       vscode.commands.executeCommand('setContext', 'goDrill.canSubmit', ready)
     }
-    updateInstructor(
-      instructor.model(
-        session,
-        history(),
-        active(),
-        text,
-        line,
-        busy,
-        lastFeedback?.kind === 'check' &&
-          lastFeedback.run === session &&
-          lastFeedback.doc === current() &&
-          lastFeedback.version !== current()?.version
-          ? lastFeedback.text
-          : undefined,
-        autoState,
-        other,
-        live ||
-          (lastFeedback?.run === session &&
-          lastFeedback?.doc === current() &&
-          lastFeedback?.diagnosis
-            ? {
-                ...lastFeedback.diagnosis,
-                stale: lastFeedback.version !== current()?.version,
-              }
-            : undefined),
-        {
-          ...mastery.summary(skills(), history(), session?.id),
-          learner: store.get('learner', 'Default'),
-          unsaved: active() && current().isDirty,
-        },
-        result && { review: result.review, submitted: result.submitted },
-      ),
+    const view = instructor.model(
+      session,
+      history(),
+      active(),
+      text,
+      line,
+      busy,
+      lastFeedback?.kind === 'check' &&
+        lastFeedback.run === session &&
+        lastFeedback.doc === current() &&
+        lastFeedback.version !== current()?.version
+        ? lastFeedback.text
+        : undefined,
+      autoState,
+      other,
+      live ||
+        (lastFeedback?.run === session &&
+        lastFeedback?.doc === current() &&
+        lastFeedback?.diagnosis
+          ? {
+              ...lastFeedback.diagnosis,
+              stale: lastFeedback.version !== current()?.version,
+            }
+          : undefined),
+      {
+        ...mastery.summary(skills(), history(), session?.id),
+        learner: store.get('learner', 'Default'),
+        predictions: predictions.summary(skills().predictions),
+        unsaved: active() && current().isDirty,
+      },
+      result && { review: result.review, submitted: result.submitted },
     )
+    currentDiagnostic = view.diagnosis
+    if (
+      view.discussion &&
+      mentorReply?.run === session &&
+      mentorReply.doc === current() &&
+      mentorReply.version === current().version
+    )
+      view.mentorReply = mentorReply.text
+    updateInstructor(view)
     status.hide()
     for (const editor of ui.visibleTextEditors) {
       const doc = editor.document
@@ -255,6 +271,7 @@ exports.activate = async (context) => {
       lastFeedback.version === doc.version
     )
       return draw(lastFeedback.text, lastFeedback.line)
+    if (session.assessment === 'interview') return draw('')
     if (session.deadline) {
       const left = remaining()
       return draw(
@@ -340,11 +357,14 @@ exports.activate = async (context) => {
       ? (Date.now() - previous.started) / 1000
       : 180
     const pace = previous?.failures ? 35 : duration < 90 ? 90 : 60
-    const mode = l.review
-      ? 'Challenge'
-      : l.id === 'pair'
+    const mode =
+      assessment === 'interview'
         ? 'Interview'
-        : 'Guided'
+        : l.review
+          ? 'Challenge'
+          : l.id === 'pair'
+            ? 'Interview'
+            : 'Guided'
     session = {
       id: l.id,
       generated: true,
@@ -360,7 +380,8 @@ exports.activate = async (context) => {
       started: Date.now(),
       continuous: true,
     }
-    if (mode === 'Interview') session.deadline = Date.now() + 1200000
+    if (mode === 'Interview')
+      session.deadline = session.started + (l.minutes || 20) * 60000
     verified = undefined
     await save()
     await openSaved(true)
@@ -442,6 +463,7 @@ exports.activate = async (context) => {
     }
   })
   async function startTrack(track, selectedLesson) {
+    if (session?.assessment) return openSaved()
     const folder = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')
     if (!folder || busy || !ws.isTrusted)
       return ui.showInformationMessage('Open a trusted practice folder first.')
@@ -621,6 +643,7 @@ exports.activate = async (context) => {
     await begin(l, folder, session)
   })
   command('start', async () => {
+    if (session?.assessment) return openSaved()
     const doc = current()
     if (doc?.languageId !== 'go' || doc.uri.scheme !== 'file')
       return ui.showInformationMessage('Open a local .go file first.')
@@ -753,7 +776,7 @@ exports.activate = async (context) => {
       const ok =
         signal ||
         (await ui.showWarningMessage(
-          run.assessment
+          run.assessment && run.assessment !== 'interview'
             ? 'Run this assessment with your permissions? A failed check ends this attempt and schedules review.'
             : 'Run this buffer with your permissions? Only run trusted code.',
           { modal: true },
@@ -761,14 +784,35 @@ exports.activate = async (context) => {
         ))
       if (!ok || !same()) return
       verified = lastFeedback = undefined
-      const late = run.deadline && remaining() === 0
+      const checkedAt = Date.now()
+      const late = run.deadline && checkedAt >= run.deadline
       refresh()
-      if (!signal) await record('attempts')
+      if (run.assessment === 'interview') {
+        run.runs = (run.runs || 0) + 1
+        await save()
+      } else if (!signal) await record('attempts')
       if (!same()) return
       try {
         await check(run.id, source, run.review, signal, run.reviewVersion || 1)
       } catch (error) {
         if (!same()) return
+        if (run.assessment === 'interview') {
+          lastFeedback = {
+            run,
+            doc,
+            version,
+            kind: 'check',
+            text: 'Check failed. See test output.',
+            diagnosis: {
+              title: 'Test output',
+              raw: error.message.slice(0, 6000),
+              evidence: error.message.slice(0, 240),
+            },
+          }
+          log.appendLine(error.message)
+          await showInstructor()
+          return
+        }
         if (run.assessment) {
           if (
             /ENOENT|permission denied|no space left|Time limit exceeded|Cancelled/i.test(
@@ -852,7 +896,15 @@ exports.activate = async (context) => {
       }
       if (!same()) return
       const review = require('./lessons/review').reviewSource(source, lesson())
-      verified = { run, doc, version, review, late, automatic: !!signal }
+      verified = {
+        run,
+        doc,
+        version,
+        review,
+        late,
+        checkedAt,
+        automatic: !!signal,
+      }
       if (!signal) await showInstructor()
     } finally {
       busy = false
@@ -886,6 +938,8 @@ exports.activate = async (context) => {
           )
       }
       if (currentPass() !== result) return
+      if (run.assessment === 'interview')
+        return await finishRound(run, true, result.checkedAt)
       if (result.automatic) await record('attempts')
       if (currentPass() !== result) return
       log.appendLine('Review · ' + lesson().title + '\n' + review)
@@ -894,7 +948,11 @@ exports.activate = async (context) => {
       if (!run.review) row.passes++
       if (run.mode !== 'Guided' && !run.hints && !(run.failures >= 3) && !late)
         row.independent++
-      if (!run.assessment) adaptive.schedule(all, lessons, run)
+      if (
+        !run.assessment ||
+        (run.assessment === 'code' && run.review && row.reviewDue != null)
+      )
+        adaptive.schedule(all, lessons, run)
       await store.update('history', all)
       result.submitted = true
       if (session !== run) return
@@ -1014,108 +1072,39 @@ exports.activate = async (context) => {
     await record('hints')
     await showInstructor()
   })
-  command('mentor', async () => {
-    if (!active() || session.mode !== 'Guided' || session.reduced) return
+  command('mentor', async (question) => {
+    if (
+      !active() ||
+      session.mode !== 'Guided' ||
+      session.reduced ||
+      session.complete
+    )
+      return
     const run = session,
       doc = current(),
       version = doc.version
-    let models = []
-    try {
-      models = (await vscode.lm?.selectChatModels?.()) || []
-    } catch {
-      // A local prompt remains available without a provider.
-    }
-    const copy = {
-      label: 'Copy prompt for another chat',
-      description: 'Preview before copying',
-    }
-    const pick = models.length
-      ? await ui.showQuickPick(
-          [
-            copy,
-            ...models.map((model) => ({
-              label: model.name,
-              description: model.vendor,
-              model,
-            })),
-          ],
-          { title: 'Ask a mentor' },
-        )
-      : copy
-    if (
-      !pick ||
-      session !== run ||
-      current() !== doc ||
-      doc.version !== version
-    )
-      return
-    const prompt = await require('./lessons/mentor').prepare(
+    const same = () =>
+      session === run &&
+      active() &&
+      current() === doc &&
+      doc.version === version
+    const mentor = require('./lessons/mentor')
+    const ask =
+      typeof question === 'string' ? question.trim().slice(0, 700) : ''
+    const text = await mentor.prepare(
       ui,
       lesson(),
       skills(),
       history(),
+      ask,
+      currentDiagnostic,
     )
-    if (
-      !prompt ||
-      session !== run ||
-      !active() ||
-      current() !== doc ||
-      doc.version !== version
-    )
-      return
-    if (pick === copy) {
-      const accepted = await ui.showWarningMessage(
-        'Copy this prompt for another chat? Nothing is sent by Go Tutor.',
-        { modal: true, detail: prompt },
-        'Copy prompt',
-      )
-      if (
-        accepted === 'Copy prompt' &&
-        session === run &&
-        current() === doc &&
-        doc.version === version
-      ) {
-        await vscode.env.clipboard.writeText(prompt)
-        ui.setStatusBarMessage(
-          'Prompt copied. Paste it in your preferred chat.',
-          5000,
-        )
-      }
-      return
-    }
-    const model = pick.model
-    const consent = await ui.showWarningMessage(
-      'Send to ' +
-        model.vendor +
-        ' · ' +
-        model.name +
-        ' (' +
-        prompt.length +
-        ' characters)? Provider usage may apply.',
-      { modal: true, detail: prompt },
-      'Send',
-    )
-    if (
-      !consent ||
-      session !== run ||
-      !active() ||
-      current() !== doc ||
-      doc.version !== version
-    )
-      return
-    try {
-      const response = await model.sendRequest([
-        vscode.LanguageModelChatMessage.User(prompt),
-      ])
-      let answer = ''
-      for await (const part of response.text) answer += part
-      log.appendLine('Optional mentor · verify with Go tests\n' + answer)
-      log.show(true)
-    } catch (error) {
-      ui.showWarningMessage(
-        'Mentor unavailable. Local hints are still available. ' + error.message,
-      )
-    }
+    if (!text || !same()) return
+    await mentor.askMentor(vscode, text, same, (answer) => {
+      mentorReply = { run, doc, version, text: answer }
+      refresh()
+      showInstructor()
+    })
   })
   function showMap() {
     log.appendLine(mastery.map(skills(), history()))
@@ -1145,7 +1134,141 @@ exports.activate = async (context) => {
       )
     },
   )
+  async function showDebrief(round, result) {
+    const detail = interviews.debrief(round, result)
+    log.appendLine(round.title + '\n' + detail)
+    const action = await ui.showInformationMessage(
+      'Debrief · ' + round.title,
+      { modal: true, detail },
+      'Compare solutions',
+    )
+    if (action === 'Compare solutions') {
+      const content = [round.answer, round.alternative]
+        .map(
+          (body, i) =>
+            '## Approach ' +
+            (i + 1) +
+            '\n\n```go\n' +
+            round.signature +
+            ' {' +
+            body +
+            '\n}\n```',
+        )
+        .join('\n\n')
+      const doc = await ws.openTextDocument({
+        language: 'markdown',
+        content: '# ' + round.title + '\n\n' + detail + '\n\n' + content,
+      })
+      await ui.showTextDocument(doc, {
+        viewColumn: vscode.ViewColumn.Beside,
+        preserveFocus: true,
+      })
+    }
+  }
+  async function finishRound(run, passed, at) {
+    const state = skills()
+    const results = (state.interviews ||= {})
+    const last = interviews.result(results[run.id], run, passed, at)
+    results[run.id] = last
+    await saveSkills(state)
+    verified = lastFeedback = undefined
+    await restoreLesson()
+    await showDebrief(interviews.lookup(run.id), last)
+  }
+  command('endInterview', async () => {
+    if (busy || session?.assessment !== 'interview') return
+    const run = session
+    const action = await ui.showWarningMessage(
+      'End this round without a pass?',
+      {
+        modal: true,
+        detail:
+          'Your practice file stays in its folder. The debrief reveals the approach.',
+      },
+      'End round',
+    )
+    if (action !== 'End round' || run !== session || busy) return
+    busy = true
+    try {
+      await finishRound(run, false, Date.now())
+    } finally {
+      busy = false
+      refresh()
+    }
+  })
+  command('interview', async () => {
+    if (busy || tutoring || !ws.isTrusted) return
+    if (session?.assessment === 'interview') return openSaved()
+    if (session?.assessment)
+      return ui.showInformationMessage(
+        'Finish or leave your independent check first.',
+      )
+    const root = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')?.uri
+      .fsPath
+    if (!root)
+      return ui.showInformationMessage(
+        'Open a trusted local practice folder first.',
+      )
+    const prior = session
+    const results = skills().interviews
+    const pick = await ui.showQuickPick(interviews.options(results), {
+      title: 'Timed interview · new problems first',
+    })
+    if (!pick || prior !== session || busy) return
+    const round = interviews.lookup(pick.id)
+    const last = results?.[round.id]
+    const action = await ui.showInformationMessage(
+      round.title + ' · ' + round.minutes + ' minutes',
+      {
+        modal: true,
+        detail:
+          'The clock continues through reloads. The time of the passing Run counts when you Submit. You can finish late or end early for a debrief. Your course resumes afterward.',
+      },
+      'Start round',
+      ...(last ? ['Last debrief'] : []),
+    )
+    if (prior !== session || busy) return
+    if (action === 'Last debrief') return showDebrief(round, last)
+    if (action !== 'Start round') return
+    busy = true
+    try {
+      disable()
+      await store.update('beforeAssessment', prior)
+      await begin(round, root, prior, 'interview')
+    } finally {
+      busy = false
+      refresh()
+    }
+  })
+  command('predict', async () => {
+    const prior = session
+    const learner = store.get('learner', 'Default')
+    const current = () =>
+      session === prior &&
+      !busy &&
+      learner === store.get('learner', 'Default') &&
+      (!session ||
+        session.complete ||
+        (!session.assessment && session.mode === 'Guided'))
+    if (tutoring || !current())
+      return ui.showInformationMessage(
+        'Finish your check or independent exercise before starting predictions.',
+      )
+    tutoring = true
+    pending.cancel()
+    try {
+      await predictions.play(
+        ui,
+        () => skills().predictions,
+        (state) => saveSkills({ ...skills(), predictions: state }),
+        current,
+      )
+    } finally {
+      tutoring = false
+    }
+  })
   command('mastery', async () => {
+    if (session?.assessment === 'interview') return openSaved()
     if (busy || tutoring || !ws.isTrusted) return
     if (session?.assessment) {
       const action = await ui.showInformationMessage(
@@ -1198,6 +1321,21 @@ exports.activate = async (context) => {
     refresh()
   }
   command('progress', () => {
+    const state = skills()
+    log.appendLine(predictions.summary(state.predictions))
+    for (const r of interviews.rounds) {
+      const result = state.interviews?.[r.id]
+      if (result)
+        log.appendLine(
+          'Interview · ' +
+            r.title +
+            ' · ' +
+            result.onTime +
+            ' on time in ' +
+            result.attempts +
+            ' attempts',
+        )
+    }
     log.appendLine(mastery.map(skills(), history()))
     log.appendLine(
       'Course · ' +
@@ -1287,6 +1425,8 @@ exports.activate = async (context) => {
     },
   )
   command('reset', async () => {
+    if (busy || tutoring || projects.grading()) return
+    const prior = session
     if (
       await ui.showWarningMessage(
         'Clear coaching progress for this learner? Other profiles and practice files stay in place.',
@@ -1294,7 +1434,9 @@ exports.activate = async (context) => {
         'Reset',
       )
     ) {
+      if (busy || tutoring || projects.grading() || session !== prior) return
       disable()
+      verified = lastFeedback = mentorReply = undefined
       session = undefined
       refresh()
       await Promise.all([
@@ -1342,6 +1484,7 @@ exports.activate = async (context) => {
   refresh()
   if (
     session &&
+    !interviews.lookup(session.id) &&
     !lessons.some((l) => l.id === session.id) &&
     !session.paused &&
     managed

@@ -2,6 +2,7 @@ const { randomBytes } = require('node:crypto')
 const lessons = require('./lesson')
 const journey = require('./lessons/journey')
 const visuals = require('./lessons/visuals')
+const bench = require('./lessons/workbench')
 
 function location(message, doc) {
   const match = /(?:^|\s)(?:\.\/)?(main|age_test)\.go:(\d+)(?::\d+)?:/m.exec(
@@ -43,6 +44,9 @@ function model(
         'profiles',
         'browse',
         'progress',
+        'interview',
+        'notebook',
+        'predict',
         'start',
       ],
     }
@@ -53,6 +57,19 @@ function model(
       step: 'Resume when you are ready.',
       actions: ['toggle'],
       paused: true,
+    }
+  if (!active && session?.assessment)
+    return {
+      ...common,
+      title:
+        session.assessment === 'interview'
+          ? 'Interview in progress'
+          : 'Independent check in progress',
+      step: 'Return to your exercise to run or submit your code.',
+      actions: [
+        'return',
+        session.assessment === 'interview' ? 'endInterview' : 'mastery',
+      ],
     }
   if (!active || !session)
     return {
@@ -67,8 +84,33 @@ function model(
         'portfolio',
         'profiles',
         'progress',
+        'interview',
+        'notebook',
+        'predict',
       ],
     }
+  if (session.assessment === 'interview') {
+    const round = require('./lessons/interviews').lookup(session.id)
+    const left = Math.max(0, Math.ceil((session.deadline - Date.now()) / 1000))
+    return {
+      ...common,
+      title: round.name,
+      lessonKey: session.id + '/' + session.started,
+      mode: left
+        ? 'Interview · ' +
+          Math.floor(left / 60) +
+          ':' +
+          String(left % 60).padStart(2, '0')
+        : 'Interview · Time up',
+      task: round.task,
+      signature: round.signature,
+      step: text,
+      pass,
+      busy,
+      diagnosis,
+      actions: ['check', 'submit', 'endInterview'],
+    }
+  }
   const base = lessons.lookup(session.id)
   const l = session.review
     ? require('./lessons/adaptive').review(base, session.reviewVersion || 1)
@@ -92,6 +134,7 @@ function model(
       session.failures >= 3 && !session.review
         ? require('./lessons/alternatives')[l.id]
         : undefined,
+    workbench: guided ? bench.guide(l) : undefined,
     trace: guided ? require('./lessons/guide').guide(l, history) : undefined,
     solution:
       session.failures >= 3
@@ -152,10 +195,14 @@ function model(
       'submit',
       'mastery',
       'progress',
+      ...(!session.assessment && session.mode === 'Guided'
+        ? ['predict', 'interview', 'notebook']
+        : []),
       ...(session.failures >= 3 ? ['compare'] : []),
       'terminal',
       ...(guided
         ? [
+            ...(bench.available(l.id) ? ['rehearse'] : []),
             'explainLine',
             'experiment',
             'mentor',
@@ -206,6 +253,8 @@ function markup() {
  #signature{color:var(--vscode-textPreformat-foreground)}
  #prompt{max-height:35vh;overflow:auto}
  #save{color:var(--vscode-editorWarning-foreground)}
+ #askText{width:100%;padding:8px;font:inherit;resize:vertical;background:var(--vscode-input-background);color:var(--vscode-input-foreground);border:1px solid var(--vscode-input-border,var(--vscode-focusBorder))}
+ #reply{white-space:pre-wrap}
  #scene{width:100%;padding:6px;background:var(--vscode-dropdown-background);color:var(--vscode-dropdown-foreground)}
  .large,.large code{font-size:110%}.larger,.larger code{font-size:120%}
  #scores,#stages p{white-space:pre-line}
@@ -234,12 +283,12 @@ function markup() {
  <div id="prompt"><code id="signature"></code><p id="task"></p></div>
  <div id="dock"></div><div id="success" role="status"></div>
  </div>
- <aside id="intro" hidden><p><b>Run</b> checks your code here. After a ✓, <b>Submit</b> saves it and continues the course.</p><p>Use <b>Hint</b> for a local clue or open <b>Learn</b> for a walkthrough.</p><button id="dismiss">Got it</button></aside>
+ <aside id="intro" hidden><p><b>Run</b> checks your code here. After a ✓, <b>Submit</b> saves it and continues the course.</p><p>Open <b>Get unstuck</b> for a first step or <b>Learn</b> for a walkthrough.</p><button id="dismiss">Got it</button></aside>
  <section id="stepbox" role="status" hidden><h2 id="label"></h2><p id="step"></p></section>
  <details id="reflection" hidden><summary>Review your solution</summary><p id="reviewNote"></p></details>
  <details id="explain" hidden><summary id="errorTitle"></summary>
  <small id="where"></small><code id="evidence"></code>
- <p id="meaning"></p><h2>What to try</h2><p id="fix"></p>
+ <p id="meaning"></p><h2 id="fixLabel">What to try</h2><p id="fix"></p>
  <code id="sample"></code><code id="guide"></code>
  <details><summary>Compiler and test output</summary><code id="raw"></code></details>
  </details>
@@ -248,12 +297,26 @@ function markup() {
  <details id="hintbox" hidden><summary>Last hint</summary><p id="hint"></p></details>
  <details id="previousbox" hidden><summary>Previous feedback</summary><p id="previous"></p></details>
  <nav id="extra" aria-label="Other actions"></nav>
+ <details id="helpPlan" hidden><summary>Get unstuck</summary>
+ <p id="plan"></p>
+ <nav id="starterTools" aria-label="Practice with a starter"></nav>
+ <details><summary>How do I read the syntax?</summary><p id="syntax"></p></details>
+ <details><summary>Give me one more clue</summary><p id="clue"></p></details>
+ <details><summary>Can I explain it?</summary><p id="edge"></p>
+ <details><summary>Check my reasoning</summary><p id="reasoning"></p></details></details>
+ </details>
  <details id="visual" hidden><summary>Visualize execution</summary>
  <select id="scene" aria-label="Illustration"></select><div id="timeline" aria-hidden="true"></div>
  <div id="picture" aria-live="polite"></div><small id="number"></small>
  <nav aria-label="Illustration controls"><button id="prev">Previous</button> <button id="play">Play</button> <button id="next">Next</button> <button id="rewind">Reset</button></nav></details>
  <details id="learn" hidden><summary>Learn</summary>
  <p id="concept"></p><code id="example"></code>
+ <details id="askBox"><summary>Ask about this lesson</summary>
+ <form id="askForm"><label for="askText">Your question</label>
+ <textarea id="askText" rows="3" maxlength="700" required></textarea>
+ <p><small>Preview the question, selected code and current diagnostic before copying or sending.</small></p>
+ <button id="askSubmit">Preview question</button></form>
+ <p id="reply" role="status"></p></details>
  <nav id="learning" aria-label="Learning tools"></nav>
  <details id="trace" hidden><summary>Lesson walkthrough</summary><code id="diagram"></code><p id="caption"></p><button id="back">Back</button> <button id="forward">Next</button></details>
  <details id="discussion" hidden><summary>Practice question</summary><div aria-live="polite">
@@ -269,7 +332,7 @@ function markup() {
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
  const panel=(${require('./lessons/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
- const names={profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run',submit:'Submit',mentor:'Ask a mentor / copy prompt',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={rehearse:'Try a starter',predict:'Predict output',interview:'Timed interview',endInterview:'End round',notebook:'Mistake notebook',profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run',submit:'Submit',mentor:'Mentor options',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length
@@ -310,18 +373,25 @@ function markup() {
  el('dismiss').onclick=()=>{el('intro').hidden=true;api.postMessage('dismissIntro')}
  function group(action,m){
    if(action===m.actions[0])return 'dock'
+   if(action==='rehearse')return 'starterTools'
    if(!m.lessonKey)return 'extra'
-   if(['submit','help'].includes(action))return 'dock'
+   if(['submit','help','endInterview'].includes(action))return 'dock'
    if(['experiment','explainLine','reviewBasics','glossary','mentor'].includes(action))return 'learning'
    if(['terminal','explainTerminal','lab','auto','setupCheck','toggle'].includes(action))return 'tools'
    if(action==='compare')return 'extra'
    return 'course'
  }
  let previous='',lastLabels='',lessonKey
+ el('askForm').onsubmit=e=>{
+   e.preventDefault()
+   const question=el('askText').value.trim()
+   if(question)api.postMessage({lessonKey,question})
+ }
 
  window.addEventListener('message',({data:m})=>{
   if(lessonKey!==m.lessonKey){
     lessonKey=m.lessonKey
+    el('askText').value=''
     for(const section of document.querySelectorAll('details'))section.open=false
     el('prompt').scrollTop=0
     window.scrollTo(0,0)
@@ -334,6 +404,11 @@ function markup() {
   if(el('task').textContent!==task)el('task').textContent=task
   el('task').hidden=!task
   el('intro').hidden=!m.intro
+  el('helpPlan').hidden=!m.workbench
+  for(const [id,key] of Object.entries({plan:'plan',syntax:'syntax',clue:'next',edge:'edge',reasoning:'explain'})){
+    const value=m.workbench?.[key]||''
+    if(el(id).textContent!==value)el(id).textContent=value
+  }
   for(const id of ['title','step','mode','concept','example','command','why','hint','previous','solution']){
     const value=m[id]||''
     if(el(id).textContent!==value)el(id).textContent=value
@@ -342,6 +417,7 @@ function markup() {
   el('alternate').textContent=m.alternative?.code||''
   const d=m.diagnosis||{}
   el('explain').hidden=!m.diagnosis
+  el('fixLabel').hidden=!d.fix
   el('errorTitle').textContent=(d.stale?'Previous check · ':'')+(d.title||'')
   for(const key of ['where','evidence','meaning','fix','guide','raw']){
     el(key).textContent=d[key]||''
@@ -369,15 +445,21 @@ function markup() {
   el('solutionbox').hidden=!m.solution||!!done
   el('second').hidden=!m.alternative||!!done
   el('learn').hidden=!m.concept
+  el('askSubmit').disabled=!!m.busy
+  const reply=m.mentorReply?'Mentor · verify with Go tests\\n'+m.mentorReply:''
+  if(el('reply').textContent!==reply){
+    el('reply').textContent=reply
+    if(reply){el('learn').open=true;el('askBox').open=true}
+  }
   el('commands').hidden=!m.command
   el('practice').hidden=!m.command
-  el('review').hidden=!m.lessonKey
+  el('review').hidden=!m.lessonKey||m.actions.includes('endInterview')
   el('hintbox').hidden=!m.hint||m.hint===m.step||!!done
   el('previousbox').hidden=!m.previous||!!m.diagnosis
   const key=m.actions.join()+m.title+m.auto+m.mastery?.placement
   if(previous!==key){
    previous=key
-   for(const id of ['dock','extra','learning','tools','course'])el(id).replaceChildren()
+   for(const id of ['dock','extra','learning','tools','course','starterTools'])el(id).replaceChildren()
    for(const action of m.actions){
     const b=document.createElement('button')
     b.textContent=action==='auto'?(m.auto?'Auto: On':'Auto: Off'):m.paused?'Resume':names[action]
@@ -429,6 +511,15 @@ function register(vscode, context, onRender = () => {}) {
           if (Array.isArray(action?.rendered)) onRender(action.rendered)
           else if (action === 'ready') send()
           else if (action === 'dismissIntro') dismissIntro()
+          else if (
+            state?.discussion &&
+            !state.busy &&
+            action?.lessonKey === state.lessonKey &&
+            typeof action.question === 'string' &&
+            action.question.trim() &&
+            action.question.length <= 700
+          )
+            vscode.commands.executeCommand('goDrill.mentor', action.question)
           else if (
             state?.discussion &&
             action?.discussion === state.discussion.key

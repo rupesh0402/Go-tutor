@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Finish Go Tutor 1.0.0
+
+- **Start** — Open `Go-Tutor.html` for offline practice, use `npm run build:workbook` for independent exercises or build the extension with `npm run build:vsix`.
+- **Deliver** — Keep Run, Submit and Hint visible. Add self-help and scratch starters in `src/lessons/workbench.js`, prediction practice, the mistake notebook, six timed interviews and local feedback. Validate portable progress without copying learner source. Generate 75 independent folders with `scripts/workbook.js`.
+- **Verify** — Pass all 75 answers through the unpacked workbook checker, all 47 browser examples and 18 starter pairs through the offline interpreter. Install the VSIX into a disposable macOS profile and verify the instructor, practice, return and navigation assertions. Check the file map and staged whitespace.
+- **Stop** — Freeze features here. Leave the live installation and learner data unchanged. Keep generated ZIP and VSIX files under `dist/`.
+- **Next** — Use the completed course. No further features scheduled. Windows, Linux, external model providers and an independent learner pilot remain unverified for this build.
+
 ## Install 0.19.0 in the existing Docker VS Code attachment
 
 - **Start** — Resume Guided lesson 12, Unicode. Save any unsaved edits and use Developer: Reload Window if the open window still shows the previous controls.

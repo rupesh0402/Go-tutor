@@ -9,6 +9,7 @@ const { examples, program } = require('../src/lessons/foundations')
 const { stage, glossary } = require('../src/lessons/journey')
 const { scenes, preferred } = require('../src/lessons/visuals')
 const bank = require('../src/lessons/exam')
+const bench = require('../src/lessons/workbench')
 const root = path.resolve(__dirname, '..')
 const read = (...p) => fs.readFileSync(path.join(...p), 'utf8')
 const cwd = path.join(root, 'playground')
@@ -42,6 +43,7 @@ const fullGo = new Set([
 ])
 const data = {
   scenes,
+  cards: require('../src/lessons/prediction-cards'),
   terms: glossary,
   credits:
     'Yaegi v0.16.1 by Traefik Labs and contributors\nhttps://github.com/traefik/yaegi\n' +
@@ -57,6 +59,7 @@ const data = {
     const e = examples[l.id],
       code = program(l.id)
     return {
+      id: l.id,
       name: l.name,
       title: l.title,
       concept: l.concept,
@@ -69,8 +72,10 @@ const data = {
       change: e[5],
       output: e[4],
       extra: e[8] ? 'After the edit · ' + e[8].changed + '\n' + e[1] : e[2],
-      question: bank[l.id].edge,
-      explanation: bank[l.id].result + ' · ' + bank[l.id].rubric,
+      quiz: bank[l.id],
+      practice: bench.exercise(l),
+      help: bench.guide(l),
+      reference: l.repair || require('../src/lessons/answers')[l.id],
       browser:
         !fullGo.has(l.id) &&
         (!e[7]?.includes('import (') ||
@@ -83,10 +88,11 @@ const replacements = {
   WORKER: read(runtime) + '\n' + read(cwd, 'worker.js'),
   WASM: gzipSync(fs.readFileSync(wasm), { level: 9 }).toString('base64'),
 }
-const result = read(cwd, 'template.html').replace(
-  /@@(DATA|WORKER|WASM)@@/g,
-  (_, key) => JSON.stringify(replacements[key]).replaceAll('<', '\\u003c'),
-)
+const result = read(cwd, 'template.html')
+  .replace('/*FEEDBACK*/', () => bench.feedback.toString())
+  .replace(/@@(DATA|WORKER|WASM)@@/g, (_, key) =>
+    JSON.stringify(replacements[key]).replaceAll('<', '\\u003c'),
+  )
 new Script(result.split('<script>')[1].split('</script>')[0])
 fs.writeFileSync(path.join(dest, 'Go-Tutor.html'), result)
 console.log('Built dist/Go-Tutor.html · ' + data.lessons.length + ' examples')

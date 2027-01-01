@@ -10,6 +10,14 @@ exports.run = async () => {
   if (process.env.GO_TUTOR_WORKSPACE) {
     await expectButtons('Run', 'Submit', 'Hint')
     assert.deepEqual(api.instructorButtons(), ['Run', 'Submit', 'Hint'])
+    const original = vscode.window.activeTextEditor.document
+    const text = original.getText()
+    await vscode.commands.executeCommand('goDrill.rehearse')
+    await expectButtons('Run experiment', 'Return to lesson')
+    assert.match(vscode.window.activeTextEditor.document.getText(), /TODO/)
+    await vscode.commands.executeCommand('goDrill.return')
+    await expectButtons('Run', 'Submit', 'Hint')
+    assert.equal(vscode.window.activeTextEditor.document.getText(), text)
     await vscode.commands.executeCommand('goDrill.experiment')
     await expectButtons('Run experiment', 'Return to lesson')
     assert.equal(api.active(), false)

@@ -278,7 +278,8 @@ async function check(id, src, review = false, signal, reviewVersion = 2) {
     if (id === 'table') return await checkTests(dir, src, signal)
     await fs.writeFile(path.join(dir, 'main.go'), src)
     if (id !== 'hello') {
-      const base = lessons.lookup(id)
+      const base =
+        lessons.lookup(id) || require('./lessons/interviews').lookup(id)
       const lesson = review
         ? require('./lessons/adaptive').review(base, reviewVersion)
         : base

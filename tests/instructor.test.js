@@ -217,3 +217,9 @@ test('keep the prompt through errors and only enable submission for a passing ru
     /3\.5/,
   )
 })
+test('return to an assessment without offering study tools in an unrelated editor',()=>{
+ for (const assessment of ['interview','code','practical']) {
+   const view=model({id: assessment==='interview'?'nearby':'mean',assessment}, {}, false)
+   assert.deepEqual(view.actions,['return',assessment==='interview'?'endInterview':'mastery'])
+ }
+})

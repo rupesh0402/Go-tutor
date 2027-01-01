@@ -68,6 +68,7 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
       executeCommand: (id) => handlers[id]?.(),
     },
     workspace: {
+      workspaceFolders: [{ uri: { scheme: 'file', fsPath: '/practice' } }],
       isTrusted: true,
       registerTextDocumentContentProvider: noop,
       onDidSaveTextDocument: noop,
@@ -99,7 +100,7 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   t.mock.method(Module, '_load', function (id, ...args) {
     return id === 'vscode' ? vscode : load.call(this, id, ...args)
   })
-  t.mock.method(course, 'create', async () => '/practice/add.go')
+  t.mock.method(course, 'create', async (_, l) => '/practice/' + l.id + '.go')
   const subscriptions = []
   t.after(() => subscriptions.forEach((item) => item?.dispose?.()))
   await require('../src/extension').activate({
@@ -145,4 +146,54 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   assert.equal(saves, 1)
   assert.equal(state.history.mean.passes, 1)
   assert.equal(state.session.id, 'even')
+
+  // Practice must not advance a lesson or count as an independent pass.
+  const priorHistory = structuredClone(state.history)
+  const cards = require('../src/lessons/prediction-cards')
+  vscode.window.showInformationMessage = async (_, options, action) =>
+    cards.find((c) => c.code === options?.detail)?.answer || action
+  await command('predict')
+  assert.equal(Object.keys(state.mastery.predictions.items).length, 5)
+  assert.equal(state.session.id, 'even')
+  assert.deepEqual(state.history, priorHistory)
+
+  // Interview attempts and the timer must stay separate from the course.
+  const before = structuredClone(state.history)
+  const prior = state.session
+  vscode.window.showInformationMessage = async (_, options, action) =>
+    action === 'Start round' ? action : undefined
+  vscode.workspace.openTextDocument = async (uri) => ({
+    ...doc,
+    uri,
+    lineAt: () => ({ range: { end: 0 } }),
+  })
+  await command('interview')
+  const run = state.session
+  assert.equal(run.id, 'nearby')
+  assert.equal(run.deadline - run.started, 900000)
+  assert.equal(state.beforeAssessment.id, 'even')
+  await command('predict')
+  await handlers['goDrill.browse']('add')
+  assert.equal(state.session.id, 'nearby')
+  assert.equal(Object.keys(state.mastery.predictions.items).length, 5)
+  await command('check')
+  assert.ok(shown.diagnosis)
+  assert.equal(state.session.id, 'nearby')
+  await command('continue')
+  assert.equal(state.session.deadline, run.deadline)
+  const r = require('../src/lessons/interviews').lookup(run.id)
+  source = 'package main\n' + r.signature + '{' + r.answer + '}'
+  await command('check')
+  assert.ok(shown.pass)
+  await command('submit')
+  assert.equal(state.session.id, prior.id)
+  assert.equal(state.mastery.interviews.nearby.onTime, 1)
+  assert.equal(state.mastery.interviews.nearby.runs, 2)
+  assert.equal(state.beforeAssessment, undefined)
+  await command('interview')
+  assert.equal(state.session.id, 'warmer')
+  await command('endInterview')
+  assert.equal(state.session.id, prior.id)
+  assert.equal(state.mastery.interviews.warmer.passed, false)
+  assert.deepEqual(state.history, before)
 })

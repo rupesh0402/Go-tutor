@@ -56,6 +56,21 @@ function register(
         detail: item.detail,
       })
   })
+  command('notebook', async () => {
+    const prior = session()
+    if (
+      prior?.assessment ||
+      (prior && prior.mode !== 'Guided' && !prior.complete)
+    )
+      return ui.showInformationMessage(
+        'Finish your independent exercise before opening the notebook.',
+      )
+    return require('./notebook').open(ui, history(), (entry) => {
+      if (session() !== prior) return
+      if (entry.passed) return assess(entry.id)
+      return vscode.commands.executeCommand('goDrill.browse', entry.id)
+    })
+  })
   command('stageCheck', async () => {
     const stages = journey.dashboard(skills(), history()).stages
     const s = await ui.showQuickPick(
@@ -145,7 +160,8 @@ function register(
       if (run !== session()) return
       if (action === 'Prepare') {
         const dir = path.dirname(file)
-        const base = lessons.lookup(run.id)
+        const base =
+          lessons.lookup(run.id) || require('./interviews').lookup(run.id)
         if (
           !base ||
           !/^go-[a-zA-Z-]+-[a-zA-Z0-9]{6}$/.test(path.basename(dir)) ||

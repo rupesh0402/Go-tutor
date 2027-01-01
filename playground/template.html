@@ -16,11 +16,18 @@ h1{font-size:clamp(1.75rem,4vw,2.9rem);line-height:1.16;margin:.35rem 0 1rem;let
 h2{font-size:1rem;margin:1rem 0 .5rem}small,.sub{color:var(--sub)}
 .eyebrow{color:var(--accent);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750}
 button,select,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.48rem .8rem;max-width:100%}
-button,select,summary{cursor:pointer}button:hover:not(:disabled),button[aria-current=true]{background:#c8f0df;color:#063e32}button:disabled{opacity:.55;cursor:default}
+button,select,summary{cursor:pointer}button:hover:not(:disabled),button[aria-pressed=true],button[aria-current=true]{background:#c8f0df;color:#063e32}button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid #d68a13;outline-offset:2px}
-aside input{width:100%}#list{max-height:63vh;overflow:auto;margin:.65rem 0 1rem;scrollbar-width:thin}
+aside input[type=search]{width:100%}#list{max-height:63vh;overflow:auto;margin:.65rem 0 1rem;scrollbar-width:thin}
 #list button{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;padding:.52rem .6rem}
 #list button[aria-current=true],#list button:hover{background:#c8f0df;color:#063e32}
+#snippet,#solutionCode,#target{background:#102934;color:#effdfa;border-radius:8px;padding:1rem}
+#options{display:flex;gap:.5rem;flex-wrap:wrap}
+#options button{flex:1;font-family:monospace}
+#options button[aria-pressed=true],#quiz button[aria-pressed=true]{background:#00695f;color:white;opacity:1}
+#reply{flex:1;min-width:6em}
+#pin[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#studyStats{display:block;margin:.65rem 0}
 article{min-width:0}p{margin:.58rem 0 1rem;max-width:80ch}
 #lab{background:#102934;color:#f2fcff;border-radius:14px;margin:1.3rem 0 1rem;overflow:hidden;box-shadow:0 8px 20px #142f3810}
 #lab .row{padding:.7rem 1rem;background:#193846}#lab button{color:#f2fcff;border-color:#587782;background:#234958;font-size:.9rem}#lab #run{font-weight:700;background:#81e8bd;color:#082f2b;border-color:#81e8bd}
@@ -42,39 +49,59 @@ footer{max-width:94%;margin:1.5rem auto;color:var(--sub)}footer pre{max-height:2
 <aside>
 <label for="search" class="eyebrow">Course library</label>
 <input id="search" type="search" placeholder="Search topics and code">
+<small id="studyStats"></small>
+<label><input type="checkbox" id="onlyPinned"> Review list only</label>
 <div id="list" aria-label="Lesson list"></div>
 <details><summary>Glossary</summary><input type="search" id="lookup" aria-label="Find a term" placeholder="Find a term"><dl id="terms"></dl></details>
 </aside>
 <article>
 <div class="row"><span id="position" class="eyebrow"></span><div><button id="prev">← Back</button> <button id="next">Next →</button></div></div>
-<h1 id="title"></h1>
+<div class="row"><h1 id="title"></h1><button id="pin">Save for review</button></div>
 <div id="starter"></div>
 <p id="why"></p>
 <p id="syntax"></p>
+<div id="modes" role="group" aria-label="Choose an activity"><button id="exampleMode">Explore example</button> <button id="practiceMode">Try a starter</button></div>
+<div id="assignment" hidden><p id="brief"></p><pre id="target"></pre></div>
 <div id="lab">
 <div class="row"><label for="source">main.go</label><div><button id="restore">Reset example</button> <button id="run">▶ Run example</button></div></div>
-<textarea id="source" spellcheck="false" autocapitalize="off" aria-label="Edit the example"></textarea>
+<textarea id="source" spellcheck="false" autocapitalize="off" aria-label="Go source code"></textarea>
 <pre id="output" role="status"></pre>
 </div>
 <p class="sub" id="support"></p>
-<h2>Change one thing</h2><p id="edit"></p>
-<details id="reveal"><summary>Compare your prediction</summary><pre id="expected"></pre><p id="rule"></p></details>
-<details id="quiz"><summary>Check your understanding</summary><p id="question"></p><button id="answer">Show explanation</button><p id="explanation" hidden></p></details>
+<details id="stuck"><summary>Get unstuck</summary>
+<p id="firstStep"></p><details id="clueBox"><summary>Another clue</summary><p id="clue"></p></details></details>
+<div id="changes"><h2>Change one thing</h2><p id="edit"></p>
+<details id="reveal"><summary>Compare your prediction</summary><pre id="expected"></pre><p id="rule"></p></details></div>
+<details id="quiz"><summary>Check your understanding</summary>
+<div class="row"><div><button id="recall">Recall</button> <button id="edge">Edge case</button></div><small id="quizScore"></small></div>
+<p id="question"></p>
+<div class="row"><input id="reply" autocomplete="off" aria-labelledby="question" placeholder="Short answer"><button id="checkAnswer">Check</button><button id="answer">Show explanation</button></div>
+<p id="feedback" role="status"></p><p id="explanation" hidden></p></details>
+<details><summary>Predict output &amp; find bugs</summary>
+<div class="row"><strong id="topic"></strong><small id="predictionScore"></small></div>
+<p id="challenge"></p><pre id="snippet"></pre><div id="options"></div><p id="reason" role="status"></p><pre id="repair" hidden></pre>
+<div class="row"><button id="related">Related lesson</button><button id="bugs">Find a bug</button><button id="more">Next snippet →</button></div>
+</details>
 <details><summary>Visualize execution</summary><p>Illustrative states for one possible execution.</p><select id="scene" aria-label="Choose an illustration"></select><pre id="frame" aria-live="polite"></pre><button id="back">Previous step</button> <button id="forward">Next step</button></details>
 <h2>Now try it yourself</h2><p id="task"></p>
-<p class="sub">Use the VS Code tutor for grading, saved progress, projects and full Go packages. Browser edits stay in this tab until you close or refresh it.</p>
+<details id="solution"><summary>Compare a worked solution</summary>
+<p>Trace your own attempt first. Spot the first place your logic differs. Close this answer and rewrite the idea from memory.</p>
+<pre id="solutionCode"></pre><p id="teach"></p></details>
+<p class="sub">Use the VS Code tutor for grading, saved progress, projects and full Go packages. Edits, review marks and quiz results stay in this tab until you close or refresh it.</p>
 </article>
 </main>
 <footer><details><summary>Interpreter and licenses</summary><pre id="credits"></pre></details></footer>
 <script>
 'use strict'
+/*FEEDBACK*/
 const data=@@DATA@@
 const workerSource=@@WORKER@@
 const binary=@@WASM@@
 const $=id=>document.getElementById(id)
 const show=(id,text)=>{$(id).textContent=text}
-const drafts=new Map()
-let selected=0, step=0, worker, timer, size=0
+const drafts=new Map(), pins=new Set(), solved=new Set(), predictions=new Map()
+let kind='recall', cardIndex=0
+let practice=false,selected=0, step=0, worker, timer, size=0
 const intro={
  en:'A file holds your code. Look at main.go below. Go starts at func main(). Guess which words will share a line. Press Run example. Change Print to Println and run it again.',
  hi:'आपका कोड main.go फ़ाइल में है। Go प्रोग्राम func main() से शुरू होता है। अनुमान लगाएँ कि कौन से शब्द एक ही पंक्ति पर दिखेंगे। Run example दबाएँ। Print की जगह Println लिखकर फिर से चलाएँ।',
@@ -82,16 +109,18 @@ const intro={
 }
 function list(){
  const q=$('search').value.toLowerCase().trim()
+ show('studyStats',pins.size+' saved · '+solved.size+' questions solved this session')
  $('list').replaceChildren()
  data.lessons.forEach((l,i)=>{
+   if($('onlyPinned').checked && !pins.has(i))return
    if(![l.name,l.goal,l.code,l.concept,l.stage].join(' ').toLowerCase().includes(q))return
    const b=document.createElement('button')
-   b.textContent=l.name
+   b.textContent=(pins.has(i)?'★ ':'')+l.name+(solved.has(i+'recall')&&solved.has(i+'edge')?' ✓':'')
    b.setAttribute('aria-current',i===selected?'true':'false')
    b.onclick=()=>openLesson(i)
    $('list').append(b)
  })
- if(!$('list').children.length)show('list','No matches. Try another term.')
+ if(!$('list').children.length)show('list',$('onlyPinned').checked?'No saved matches. Use Save for review on a lesson.':'No matches. Try another term.')
 }
 function glossary(){
  $('terms').replaceChildren()
@@ -111,31 +140,45 @@ function stop(){
  clearTimeout(timer)
  if(worker)worker.terminate()
  worker=null
- show('run','▶ Run example')
+ show('run',practice?'▶ Check output':'▶ Run example')
 }
-function openLesson(index){
+function draftKey(){return selected+(practice?'practice':'example')}
+function openLesson(index,starter=false){
  stop()
  selected=index
  const l=data.lessons[index]
+ practice=!!(starter && l.practice)
+ $('modes').hidden=!l.practice
+ $('exampleMode').setAttribute('aria-pressed',String(!practice))
+ $('practiceMode').setAttribute('aria-pressed',String(practice))
+ $('assignment').hidden=$('target').hidden=!practice
+ $('changes').hidden=practice
+ $('solution').open=$('stuck').open=$('clueBox').open=false
+ show('solutionCode',practice?l.practice.solved:l.reference)
+ show('teach',l.quiz.rubric)
+ show('firstStep',l.help.plan)
+ show('clue',l.help.next)
+ show('brief',practice?l.task:'')
+ show('target',practice?'Expected sample output\n'+l.practice.output:'')
  show('position','Lesson '+(index+1)+' of '+data.lessons.length+' · '+l.stage)
  show('title',l.title);show('why',l.concept);show('syntax',l.rule)
  const language=$('language').value
  $('starter').lang=language
- show('starter',index===0?intro[language]:'')
- $('source').value=drafts.get(index)??l.code
- show('output','Predict the result before you run.')
+ show('starter',index===0&&!practice?intro[language]:'')
+ $('source').value=drafts.get(draftKey())??(practice?l.practice.start:l.code)
+ $('source').scrollTop=0
+ show('restore',practice?'Reset starter':'Reset example')
+ show('output',practice?'Run once, then edit the TODO until the samples match.':'Predict the result before you run.')
  $('run').disabled=!l.browser
  $('source').readOnly=!l.browser
  $('restore').hidden=!l.browser
- show('run',l.browser?'▶ Run example':'Full Go required')
+ show('run',practice?'▶ Check output':l.browser?'▶ Run example':'Full Go required')
  show('support',l.browser?'Local Yaegi interpreter · limited fmt and strings support. Use trusted snippets only. Confirm results in the Go tutor.':'Read and predict here. This example uses language features or packages that need the full Go tutor.')
  show('edit',l.change)
  show('expected',l.output)
  show('rule',l.extra)
- show('question',l.question)
- show('explanation',l.explanation)
- $('explanation').hidden=true
- $('answer').hidden=false
+ updatePin()
+ ask('recall')
  $('quiz').open=$('reveal').open=false
  $('scene').selectedIndex=l.scene;step=0;draw()
  show('task',l.task)
@@ -155,20 +198,112 @@ function execute(){
  }
  show('run','Stop')
  show('output','Running locally…')
- worker.onmessage=e=>finish(e.data)
+ worker.onmessage=e=>{
+   const answer=data.lessons[selected].practice
+   finish(practice?e.data+'\n'+feedback(e.data,answer.output):e.data)
+ }
  worker.onerror=e=>finish(e.message||'Worker failed. Check browser support.')
  timer=setTimeout(()=>finish('Time limit reached. Check loops, sends and receives.'),6000)
  worker.postMessage({source:$('source').value,binary})
 }
+function updatePin(){
+ $('pin').setAttribute('aria-pressed',String(pins.has(selected)))
+ show('pin',pins.has(selected)?'★ Saved for review':'☆ Save for review')
+}
+$('pin').onclick=()=>{
+ if(pins.has(selected))pins.delete(selected)
+ else pins.add(selected)
+ updatePin()
+ list()
+}
+$('onlyPinned').onchange=list
+function score(){
+ show('quizScore',solved.size+' of '+2*data.lessons.length+' solved')
+}
+function ask(type){
+ kind=type
+ const quiz=data.lessons[selected].quiz
+ show('question',quiz[kind])
+ for(const id of ['recall','edge'])$(id).setAttribute('aria-pressed',String(kind===id))
+ $('reply').value=''
+ show('feedback','')
+ $('explanation').hidden=true
+ $('answer').hidden=false
+ score()
+}
+$('recall').onclick=()=>ask('recall')
+$('edge').onclick=()=>ask('edge')
+function attempts(){
+ const quiz=data.lessons[selected].quiz
+ const answers=kind==='recall'?quiz.answer:quiz.result
+ return answers==='application/json'?[answers]:answers.split('/')
+}
+$('checkAnswer').onclick=()=>{
+ const value=$('reply').value.trim()
+ if(!value){show('feedback','Enter a prediction first.');return}
+ const ok=attempts().some(a=>a.toLowerCase()===value.toLowerCase())
+ if(!ok){show('feedback','Try again or compare your wording with the explanation.');return}
+ solved.add(selected+kind)
+ show('feedback','Correct. '+data.lessons[selected].quiz.rubric)
+ score()
+ list()
+}
+$('reply').onkeydown=e=>{if(e.key==='Enter')$('checkAnswer').onclick()}
+function predict(){
+ const card=data.cards[cardIndex]
+ const buttons=$('options')
+ show('topic',(cardIndex+1)+' / '+data.cards.length+' · '+card.topic)
+ show('challenge',card.prompt||'What does this print?')
+ show('snippet',card.code)
+ show('reason','')
+ $('repair').hidden=true
+ show('repair','')
+ const tally=()=>show('predictionScore',Array.from(predictions.values()).filter(Boolean).length+' correct out of '+predictions.size+' tried')
+ tally()
+ buttons.replaceChildren()
+ const answers=card.choices.slice()
+ while(answers.length){
+   const value=answers.splice(Math.floor(Math.random()*answers.length),1)[0]
+   const button=document.createElement('button')
+   button.textContent=value
+   button.onclick=()=>{
+     const ok=value===card.answer
+     predictions.set(card.key,ok)
+     for(const b of buttons.children){
+       b.disabled=true
+       b.setAttribute('aria-pressed',String(b===button))
+     }
+     show('reason',(ok?'Correct. ':(card.prompt?'Failing input is ':'Output is ')+card.answer+'. ')+card.why)
+     if(card.reference){show('repair',card.reference);$('repair').hidden=false}
+     tally()
+     $('more').focus()
+   }
+   buttons.append(button)
+ }
+}
+$('bugs').onclick=()=>{cardIndex=data.cards.findIndex(c=>c.prompt);predict();$('options').children[0].focus()}
+$('more').onclick=()=>{cardIndex=(cardIndex+1)%data.cards.length;predict();$('options').children[0].focus()}
+$('related').onclick=()=>openLesson(data.lessons.findIndex(l=>l.id===data.cards[cardIndex].lesson))
+predict()
 $('run').onclick=execute
-$('restore').onclick=()=>{if(!drafts.has(selected)||confirm('Discard edits to this example?')){drafts.delete(selected);openLesson(selected)}}
-$('source').oninput=()=>drafts.set(selected,$('source').value)
+$('exampleMode').onclick=()=>openLesson(selected)
+$('practiceMode').onclick=()=>openLesson(selected,true)
+$('restore').onclick=()=>{if(!drafts.has(draftKey())||confirm('Discard edits to this activity?')){drafts.delete(draftKey());openLesson(selected,practice)}}
+$('source').oninput=()=>{
+ stop()
+ drafts.set(draftKey(),$('source').value)
+ show('output','Edited. Run again to see the new result.')
+}
 $('language').onchange=()=>openLesson(0)
 $('search').oninput=list
 $('lookup').oninput=glossary
 $('prev').onclick=()=>openLesson(selected-1)
 $('next').onclick=()=>openLesson(selected+1)
-$('answer').onclick=()=>{$('explanation').hidden=false;$('answer').hidden=true}
+$('answer').onclick=()=>{
+ show('explanation',attempts()[0]+' · '+data.lessons[selected].quiz.rubric)
+ $('explanation').hidden=false
+ $('answer').hidden=true
+}
 $('scale').onclick=()=>{size=(size+1)%3;document.documentElement.style.fontSize=[100,115,130][size]+'%'}
 for(const name of Object.keys(data.scenes))$('scene').add(new Option(name,name))
 $('scene').onchange=()=>{step=0;draw()}

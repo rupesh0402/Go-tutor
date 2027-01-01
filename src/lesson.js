@@ -1,23 +1,23 @@
-const previous = [
-  ...require('./lessons/basics'),
-  ...require('./lessons/collections'),
-  ...require('./lessons/types'),
-  ...require('./lessons/backend'),
-  ...require('./lessons/concurrency'),
-  ...require('./lessons/algorithms'),
-]
-const all = [
-  ...previous,
-  ...require('./lessons/language'),
-  ...require('./lessons/runtime'),
-  ...require('./lessons/systems'),
-  ...require('./lessons/debugging'),
-  ...require('./lessons/refresher'),
-  ...require('./lessons/production'),
-  ...require('./lessons/engineering'),
-]
-const catalog = new Map(all.map((l) => [l.id, l]))
-if (catalog.size !== all.length) throw Error('Duplicate lesson ID')
+const definitions = require('./definitions')
+const catalog = definitions.catalog(
+  [
+    ['src/lessons/basics.js', require('./lessons/basics')],
+    ['src/lessons/collections.js', require('./lessons/collections')],
+    ['src/lessons/types.js', require('./lessons/types')],
+    ['src/lessons/backend.js', require('./lessons/backend')],
+    ['src/lessons/concurrency.js', require('./lessons/concurrency')],
+    ['src/lessons/algorithms.js', require('./lessons/algorithms')],
+    ['src/lessons/language.js', require('./lessons/language')],
+    ['src/lessons/runtime.js', require('./lessons/runtime')],
+    ['src/lessons/systems.js', require('./lessons/systems')],
+    ['src/lessons/debugging.js', require('./lessons/debugging')],
+    ['src/lessons/refresher.js', require('./lessons/refresher')],
+    ['src/lessons/production.js', require('./lessons/production')],
+    ['src/lessons/engineering.js', require('./lessons/engineering')],
+  ],
+  definitions.lesson,
+)
+const all = [...catalog.values()]
 const lookup = (id) => catalog.get(id)
 
 // Each track builds on the previous one. Keep persisted IDs stable.

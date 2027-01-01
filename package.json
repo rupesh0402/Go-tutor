@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.19.0",
+  "version": "1.0.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -20,6 +20,26 @@
   },
   "contributes": {
     "commands": [
+      {
+        "command": "goDrill.rehearse",
+        "title": "Go Drill Coach: Try a Starter"
+      },
+      {
+        "command": "goDrill.predict",
+        "title": "Go Drill Coach: Predict Output"
+      },
+      {
+        "command": "goDrill.interview",
+        "title": "Go Drill Coach: Timed Interview"
+      },
+      {
+        "command": "goDrill.endInterview",
+        "title": "Go Drill Coach: End Interview and Review"
+      },
+      {
+        "command": "goDrill.notebook",
+        "title": "Go Drill Coach: Mistake Notebook"
+      },
       {
         "command": "goDrill.explainTerminal",
         "title": "Go Drill Coach: Explain Terminal Error"
@@ -209,6 +229,7 @@
     "check": "sh scripts/check.sh",
     "gemini": "bash scripts/gemini.sh cli",
     "draft": "bash scripts/gemini.sh draft",
+    "build:workbook": "node scripts/workbook.js",
     "build:offline": "node scripts/offline.js",
     "test:offline": "node scripts/check-offline.js"
   }

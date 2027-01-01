@@ -110,6 +110,32 @@ function portable(input) {
     valid(knownProjects.has(id))
     state.projects[id] = fields(record(row), [], ['practice', 'independent'])
   }
+  if (s.predictions !== undefined)
+    state.predictions = require('./predictions').portable(
+      s.predictions,
+      valid,
+      number,
+    )
+  if (s.interviews) {
+    state.interviews = {}
+    for (const [id, result] of Object.entries(record(s.interviews))) {
+      valid(require('./interviews').lookup(id))
+      const row = fields(
+        record(result),
+        ['attempts', 'onTime', 'seconds', 'runs'],
+        ['passed', 'late'],
+      )
+      valid(
+        row.attempts > 0 &&
+          row.onTime <= row.attempts &&
+          row.seconds >= 0 &&
+          row.runs >= 0 &&
+          typeof row.passed === 'boolean' &&
+          typeof row.late === 'boolean',
+      )
+      state.interviews[id] = row
+    }
+  }
   if (resume !== undefined) valid(lessons.lookup(resume))
   return { format, history: all, mastery: state, resume }
 }

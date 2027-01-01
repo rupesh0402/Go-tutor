@@ -22,9 +22,19 @@ In the setup menu, choose **1** and review the installation plan. Only run code 
 2. Choose **Run** to check your code. A ✓ means it passed. Take your time reviewing it.
 3. Choose **Submit** to save the passing solution and continue. If you edit it, run it again.
 
-Open **Visualize execution** for a step-by-step example. To reopen a lesson, press **F1** and choose **Go Drill Coach: Continue Course**.
+Open **Get unstuck** for a first step. In lessons 1–18, **Try a starter** opens a separate runnable file. Change one line and check the sample output. Use **Return to lesson** to write the solution yourself. Open **Visualize execution** for a step-by-step example. To reopen a lesson, press **F1** and choose **Go Drill Coach: Continue Course**.
 
 [Installation options](docs/GUIDE.md#start-with-the-setup-menu) · [Docker](docs/GUIDE.md#one-command-desktop-workspace) · [Existing VS Code](docs/GUIDE.md#use-an-existing-desktop-vs-code-installation) · [Learner guide](docs/GUIDE.md#live-instructor) · [Course outline](docs/GUIDE.md#continuous-course) · [Projects](docs/GUIDE.md#optional-projects)
+
+## Choose a study session
+
+Open **Review & course** in the instructor. Try **Predict output → Daily five** for a warm-up, **Mistake notebook** to revisit a hard lesson, or **Timed interview** for a fresh coding problem and a comparison of two solutions. These activities work without a chatbot.
+
+[Practice and interviews](docs/GUIDE.md#practice-between-lessons) · [Move your progress](docs/GUIDE.md#manage-learners-and-move-progress)
+
+## Use any editor
+
+The [portable workbook](docs/GUIDE.md#portable-workbook) includes all 75 exercises, walkthroughs, examples and a local checker. Open `START.md` in the extracted workbook.
 
 ## Developer guide
 

@@ -86,6 +86,7 @@ function controls(el, scenes) {
       el('scores').textContent = [
         d.independent + ' of ' + m.total + ' independent skills',
         d.ready + ' of ' + d.total + ' projects unlocked for assessment',
+        m.mastery.predictions,
         'Retained · ' + (d.strong.join(', ') || 'no delayed passes yet'),
         'Review due · ' + (d.due.join(', ') || 'none'),
         'Needs practice · ' + (d.focus.join(', ') || 'none'),

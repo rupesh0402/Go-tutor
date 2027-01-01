@@ -8,7 +8,22 @@
 
 Search all 75 lessons, step through diagrams and use the glossary. The first introduction is available in English, Hindi and Spanish. The local [Yaegi](https://github.com/traefik/yaegi) interpreter runs 47 examples including all first 18. It supports a subset of Go, fmt and strings. Examples requiring unsupported semantics or packages are marked **Full Go required**. Use trusted snippets only. Browser drafts last until you close or reload the page. Use the desktop or Docker tutor for graded submissions and projects.
 
+In lessons 1–18, **Try a starter** switches to a separate editable draft. Select **Check output** once before changing the TODO, then change it and compare the first differing line. Switch back to **Explore example** at any time. All lessons include **Get unstuck** and a separate worked answer. The browser compares sample output only. Use the workbook or VS Code for full tests.
+
+Use **Check your understanding** to try a recall question and an edge case in each lesson. Type a short answer and press Enter. **Save for review** adds the lesson to a list you can filter. **Predict output & find bugs** offers 36 output predictions and eight broken functions. Choose the input that exposes a bug to see the correction. These examples use precomputed answers verified with Go. Scores and marks last for the current tab only.
+
 To regenerate the single-file handout, run `npm run build:offline` and `npm run test:offline`. The optional build fetches the pinned interpreter on first use. Copy `dist/Go-Tutor.html` to the repository root when refreshing the downloadable version. The extension and its core tests require no interpreter download.
+
+## Portable workbook
+
+Extract **Go-Tutor-Workbook.zip** into a fresh folder. Open **START.md** in any editor. Each numbered folder contains a task, your editable Go file, an example, a walkthrough, a worked solution and a Go module. Keep your folder when you finish. The checklist is yours to mark.
+
+1. Start with `01-hello/README.md`. From that folder, run `go run example/main.go`. Predict what will change if you replace one Print with Println.
+2. Use `go run starter/main.go` in lessons 1–18 to practice with a runnable starting point. Edit the line below TODO. Write your own attempt in the main exercise file afterward.
+3. With Go 1.22 or later, use `go run main.go` in lesson 1 or `go test -v` in later lessons. With Node.js 22.13 or later, use `node check.js 01` from the workbook root for the full checks and local feedback. Change the number for each lesson. Only run trusted code.
+4. When stuck, read one hint in `hints.txt`. Try a smaller input. Compare `answer.txt` after making an attempt, then close it and solve the task again.
+
+To build the ZIP from source, run `npm run build:workbook` with Node.js, Go and zip installed. Find it under `dist/`. The generator uses a fresh directory and leaves unpacked workbooks alone.
 
 ## Start with the setup menu
 
@@ -94,6 +109,12 @@ Click the **Go Tutor** book icon in the activity bar or press F1 and choose **Go
 
 The panel shares course progress with inline coaching. It uses local checks and does not call a model. After upgrading an active session, save your work and run **Developer: Reload Window** to load the new view.
 
+### When you get stuck
+
+Open **Get unstuck** to find a first step, read the syntax, or test your reasoning on a boundary case. In lessons 1–18, choose **Try a starter** to practice in a separate editor. Read the calls in main, guess each line of output, then choose **Run experiment**. Replace the placeholder below TODO. A match confirms the examples only. Choose **Return to lesson** and write your own solution. Scratch runs never replace your work or earn a pass.
+
+If you have a green check but cannot explain it yet, change a value in a scratch example, predict the effect and run it. Under **Can I explain it?**, answer the question aloud before opening **Check my reasoning**.
+
 ### Plan your next session
 
 Select **Choose path** to start as a new programmer, a returning developer or a specialist. Each path starts at a different exercise and prioritizes relevant topics. All paths eventually reach every exercise. The original course sequence is used until you choose a path. Lesson IDs and previous attempts stay intact. Open **Learn** for the walkthrough and glossary. Expand **Visualize execution** for a worked example. Select a scene, step forward or back, play, pause or reset. These diagrams illustrate possible states. Run the real program in Experiment to compare. Use **Aa** to increase text size.
@@ -101,6 +122,15 @@ Select **Choose path** to start as a new programmer, a returning developer or a 
 **Practice** groups the terminal, error explanations and Setup check. It can detect unsaved work and missing module files. **Review & course** shows the 12 skill groups, independent passes, due topics and available project assessments. Choose **Stage checks** for an independent coding task on a previously passed skill. Group numbers organize skills by topic. The lesson sequence revisits earlier groups as applications grow.
 
 After teach-back, Mastery schedules recall at intervals of 1, 3, 7, 14 and 30 days. A miss restarts the sequence and requires another independent coding pass. The dashboard labels a skill retained only after a successful delayed check.
+
+## Practice between lessons
+
+Open **Review & course** from a Guided lesson or search for the command name with **F1**.
+
+- **Predict Output** offers **Daily five**, topic sets and **Retry mistakes**. Trace a short function before choosing an output. In **Find the bug**, pick the one input that contradicts the stated rule and compare the corrected function. Escape leaves the set. Each answered card saves immediately.
+- A missed card is due immediately. A correct answer schedules a review after 1, 3, 7, 14 and eventually 30 days. Early repeats keep the same due date. The practice streak counts consecutive calendar days with an answer on the extension host. These cards never award course or Mastery credit.
+- **Mistake Notebook** puts due reviews first and groups failed manual runs by lesson and cause. Select a lesson for a suggested strategy. Retry a passed lesson independently and return to your previous exercise afterward. Practicing an unfinished lesson opens a fresh folder and changes the resume point.
+- **Timed Interview** offers six problems lasting 12–30 minutes. Practice duplicate detection, monotonic stacks, shortest intervals, binary search, Unicode windows and dependency graphs. The clock continues through reloads. The time you start a successful **Run** counts when you **Submit** that version. You can finish late. **End round** records an unfinished attempt and opens the debrief. Read the edge cases and complexity notes, then choose **Compare solutions**. The previous course session resumes automatically. Progress tracks these attempts separately.
 
 ## Practice real Go commands
 
@@ -158,7 +188,7 @@ In **Guided** mode, open **Learn → Lesson walkthrough** and select **Next** to
 
 Use **Review & course → Learner profiles**. **Start fresh** archives the current profile and starts a new one. Switch back by name to recover its progress and resume the existing generated lesson. Practice folders and project files remain shared across profiles on the same machine. Profiles separate scores and provide no access control.
 
-For another device, choose **Export progress** and save a new JSON file. Transfer it yourself or use a folder that you already synchronize. Choose **Import as a new profile** on the other device. It restores progress, review dates, project outcomes and the lesson ID. It opens a fresh exercise file. Keep source files separately. Transfers are snapshots with no automatic merge.
+For another device, choose **Export progress** and save a new JSON file. Transfer it yourself or use a folder that you already synchronize. Choose **Import as a new profile** on the other device. It restores progress, review dates, prediction history, interview results, project outcomes and the lesson ID. It opens a fresh exercise file. Keep source files separately. Transfers are snapshots with no automatic merge.
 
 ## Learn to mastery
 
@@ -256,7 +286,7 @@ Run uses compiler, runtime and test results. Typing pauses can trigger hints. Th
 - **Challenge** shows the target without coaching. **Interview** starts a 20-minute two-sum exercise. Stopping guidance does not pause the timer. Late submissions receive feedback.
 - **Run** copies one buffer to a temporary folder and runs Go with standard-library exercises. The greeting checks exact output. Most other lessons run Go tests. Passing does not prove complexity or full correctness.
 - **Stop or Resume**, **Progress**, and **Reset Progress** manage workspace state. Progress counts attempts, hints, passes, and unassisted challenge or on-time interview passes.
-- **Hint** and **Next hint** work locally. **Learn → Ask a mentor / copy prompt** lets you prepare a question for another chat. If a VS Code model is available, you can choose it instead. Choose a question, a code review, a different explanation, an exercise or a mock interview. Type the reply language. Only selected source is included unless you choose code review with no selection. The preview includes your question, lesson, chosen path and up to three mistake categories. Review the prompt before copying or sending. Copying puts it on your clipboard. Paste it into a chat only if you want to share it. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
+- **Hint** and **Next hint** work locally. **Learn → Ask about this lesson** or **Mentor options** lets you prepare a question for another chat. If a VS Code model is available, you can choose it instead. Choose a question, a code review, a different explanation, an exercise or a mock interview. Type the reply language. Only selected source is included. Code review requires a selection. The preview includes your question, lesson, chosen path, current diagnostic summary when available and up to three mistake categories. Review the prompt before copying or sending. Copying puts it on your clipboard. Paste it into a chat only if you want to share it. At most 1,500 source characters are included. Provider charges may apply. Routine editing makes no AI calls.
 
 ## Gemini for developers
 

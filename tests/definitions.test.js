@@ -1,0 +1,40 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const definitions = require('../src/definitions')
+const lessons = require('../src/lesson')
+const projects = require('../src/projects/catalog').catalog
+
+test('validate lesson ID, teaching fields, checks and reference before registration', () => {
+  const add = lessons.lookup('add')
+  const check = (items) =>
+    definitions.catalog([['basics.js', items]], definitions.lesson)
+  assert.throws(() => check([add, add]), /basics.js \[add\] Duplicate/)
+  for (const change of [
+    { test: '' },
+    { goal: '' },
+    { hints: ['only'] },
+    { signature: 'func bad()' },
+    { repair: 'invalid' },
+    { id: 'constructor' },
+  ]) {
+    assert.throws(() => check([{ ...add, ...change }]), /basics.js \[/)
+  }
+  assert.equal(check([add]).get('add'), add)
+})
+test('reject unsafe project paths and incomplete graders and solutions', () => {
+  const item = projects[1]
+  const check = (change) =>
+    definitions.catalog(
+      [['pipeline.js', [{ ...item, ...change }]]],
+      definitions.project,
+    )
+  for (const change of [
+    { sources: ['../out.go'] },
+    { sources: ['a\\b.go'] },
+    { sources: [item.test] },
+    { solution: {} },
+    { files: { ...item.files, 'grader_test.go': '' } },
+  ]) {
+    assert.throws(() => check(change), /pipeline.js \[pipeline\]/)
+  }
+})

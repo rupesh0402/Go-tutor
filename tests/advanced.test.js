@@ -59,7 +59,9 @@ test('render valid sidebar script and expose relevant controls', () => {
   assert.ok(practice('sqlquery')['sqlite.cjs'].includes('DatabaseSync'))
   assert.match(reviewSource('go func(){}()', {}), /goroutine/)
 })
-for (const [id, choice] of Object.entries(require('../src/lessons/alternatives'))) {
+for (const [id, choice] of Object.entries(
+  require('../src/lessons/alternatives'),
+)) {
   test('grade alternative · ' + id, async () => {
     const show = (failures) =>
       instructor.model({ id, mode: 'Guided', failures }, {}, true).alternative
@@ -68,3 +70,27 @@ for (const [id, choice] of Object.entries(require('../src/lessons/alternatives')
     await check(id, choice.code)
   })
 }
+test('give actionable targeted explanations for common Go mistakes', () => {
+  for (const [raw, title] of [
+    ['panic: runtime error: integer divide by zero', /zero/],
+    ['cannot assign to struct field users[id].age in map', /Map/],
+    ['invalid operation: a == b (slice can only be compared to nil)', /Slice/],
+    [
+      'multiple-value read() (value of type (int, error)) in single-value context',
+      /results/,
+    ],
+    ['assignment mismatch: 1 variable but f returns 2 values', /results/],
+    ['panic: close of nil channel', /channel/],
+    ['constant 256 overflows uint8', /range/],
+    [
+      'syntax error: non-declaration statement outside function body',
+      /function/,
+    ],
+    ['not enough arguments in call to fmt.Printf', /arguments/],
+    [
+      'invalid operation: a + b (mismatched types string and int)',
+      /Incompatible/,
+    ],
+  ])
+    assert.match(explain(raw).title, title, raw)
+})

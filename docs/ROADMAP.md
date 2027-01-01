@@ -2,19 +2,11 @@
 
 Read [docs/DECISIONS.md](DECISIONS.md) first. Prepend decisions before handoff. Record start, action, evidence and stop condition.
 
-**Baseline** · v0.18.0 · Reviewed 1 January 2027
+**Final build · v1.0.0 · 1 January 2027**
 
-[Delivery plan](#delivery-plan-to-v10) · [First ticket](#first-implementation-ticket) · [Capacity](#capacity-estimate) · [Curriculum](#proposed-curriculum-size)
+Feature development ends here. The historical plans and estimates below describe proposals. The release includes the capabilities in [Available in v1.0.0](#available-in-v100) and the [learner guide](GUIDE.md). The proposed 450 activities and public distribution remain outside this build.
 
-**Current targets** · P0, P1 and P2
-
-- **P0** · Verify diagnostic explanations, progressive repairs, comparison and spaced review. Expand supported errors using learner feedback.
-- **P1** · Maintain 75 graded lessons, SQLite practice, 15 optional projects, 18 Ledger chapters and three workplace tickets. Extend independent code review and persistent services.
-- **P2** · Exercise scheduler traces, memory retention, GC, races, fuzzing, benchmarks, profiles and incident response. Expand realistic incident scenarios.
-
-Run the [learner pilot](PILOT.md) before making claims about independent performance.
-
-Use this document to choose and track work. The [README](../README.md) covers installation, daily use and development. The priority order below is a proposal. No delivery dates are committed.
+Use the [learner pilot](PILOT.md) before making claims about independent performance.
 
 ## Goal
 
@@ -29,20 +21,22 @@ A learner opens the editor, learns one idea at a time, writes the code, gets use
 
 Track guided passes and independent attempts separately. Course completion alone cannot establish these outcomes.
 
-## Available in v0.18.0
+## Available in v1.0.0
 
 | Area | Verified capability | Current limit |
 |---|---|---|
 | Getting started | One-command menu, Docker, VSIX and the single-file browser handout | Verify each desktop platform on a clean machine. The handout runs 47 examples with a limited interpreter. |
 | Instructor | Six priority paths through 12 skill groups, illustrated states, walkthroughs, experiments and glossary | Diagrams show example states. The introductory language selector translates first steps only. |
 | Checking | Go tests, targeted syntax checks, beginner review variants, failure explanations and terminal guidance | Later independent tasks may repeat a contract. Automatic terminal hints depend on shell integration. |
+| Practice | Daily five, 36 code predictions, eight bug exercises, mistake notebook and six timed interviews | Interview tests check behavior. Complexity is discussed in the debrief. |
+| Offline learning | 150 short questions, 18 runnable starters, a review list and a 75-exercise workbook | Browser session data clears on reload. |
 | Retention | Dashboard, dated review, profiles and validated snapshots | Teach-back is self-reviewed. Transferring progress uses a manual snapshot. |
 | Projects | Standalone practice and blank assessments, cumulative finance work and workplace fixes | No production deployment, real identity provider or hosted database is supplied. Recipe checks are textual. |
 | AI | Optional mentor with explicit preview, context limits and chosen language | No model bundled. Exercise the real provider in a consented pilot. |
 
 Implementation references include [lessons](../src/lesson.js), [course flow](../src/course.js), [editor commands](../src/extension.js), [checks](../src/engine.js), [checkpoints](../src/checkpoint.js) and [desktop launcher](../go-tutor).
 
-## Prioritized roadmap
+## Historical roadmap
 
 ### 1. Live instructor sidebar — shipped in v0.6.0
 
@@ -165,6 +159,7 @@ Plan **450 total activities**, including existing material. Tag each activity by
 
 | Version | Evidence | Still unverified |
 | --- | --- | --- |
+| v1.0.0 | Verified the packaged extension in an isolated macOS profile, 75 workbook answers, 47 offline programs and 18 browser starter pairs. | Live upgrades, other operating systems, learner pilot and Marketplace publication |
 | v0.18.0 | Passed 300 automated checks, VS Code host tests and 47 interpreter examples. Verified a Docker build and desktop VSIX registration. | Independent learner pilot, real mentor providers and Marketplace publication |
 | v0.8.0 | 65 automated tests passed. Tested escalating slice hints, follow-up prediction and an independent reversed-copy review in the browser. | Long-term retention and additional alternate tasks |
 | v0.7.0 | 55 automated tests passed. Verified restricted container settings, password retrieval, browser login and course startup. Added [contributor onboarding](../CONTRIBUTING.md) and [security guidance](../SECURITY.md). | GitHub owner settings and hosted CI require separate verification. |
