@@ -75,6 +75,9 @@ const data = {
       extra: e[8] ? 'After the edit · ' + e[8].changed + '\n' + e[1] : e[2],
       quiz: bank[l.id],
       practice: bench.exercise(l),
+      recommended: bench.available(l.id)
+        ? require('../src/lessons/coaching').reference(l)
+        : undefined,
       help: bench.guide(l),
       reference: l.repair || require('../src/lessons/answers')[l.id],
       browser:

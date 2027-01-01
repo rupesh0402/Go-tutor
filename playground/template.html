@@ -71,6 +71,8 @@ footer{max-width:94%;margin:1.5rem auto;color:var(--sub)}footer pre{max-height:2
 <textarea id="source" spellcheck="false" autocapitalize="off" aria-label="Go source code"></textarea>
 <pre id="output" role="status"></pre>
 </div>
+<section id="passed" hidden><h2>Recommended solution</h2>
+<pre id="recommended"></pre><p id="reasoning"></p></section>
 <p class="sub" id="support"></p>
 <details id="stuck"><summary>Get unstuck</summary>
 <p id="firstStep"></p><details id="clueBox"><summary>Another clue</summary><p id="clue"></p></details></details>
@@ -152,6 +154,7 @@ function draw(){
  $('forward').disabled=step===frames.length-1
 }
 function stop(){
+ $('passed').hidden=true
  clearTimeout(timer)
  if(worker)worker.terminate()
  worker=null
@@ -214,8 +217,15 @@ function execute(){
  show('run','Stop')
  show('output','Running locally…')
  worker.onmessage=e=>{
-   const answer=data.lessons[selected].practice
+   if(active!==worker)return
+   const lesson=data.lessons[selected]
+   const answer=lesson.practice
    finish(practice?e.data+'\n'+feedback(e.data,answer.output):e.data)
+   if(practice&&e.data.trim()===answer.output.trim()){
+     show('recommended',lesson.recommended.code)
+     show('reasoning',lesson.recommended.why)
+     $('passed').hidden=false
+   }
  }
  worker.onerror=e=>finish(e.message||'Worker failed. Check browser support.')
  timer=setTimeout(()=>finish('Time limit reached. Check loops, sends and receives.'),6000)

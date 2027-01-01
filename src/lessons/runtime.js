@@ -21,7 +21,7 @@ module.exports = [
     imports: ['time'],
     test: 'ch := publish(8)\nselect {\ncase v, ok := <-ch:\n\tif !ok || v != 8 {\n\t\tt.Fatal("Deliver 8 first")\n\t}\ncase <-time.After(time.Second):\n\tt.Fatal("No value")\n}\nselect {\ncase _, ok := <-ch:\n\tif ok {\n\t\tt.Fatal("Only one value")\n\t}\ncase <-time.After(time.Second):\n\tt.Fatal("Close after sending")\n}',
     repair:
-      'package main\n\nfunc publish(v int) <-chan int { ch := make(chan int, 1); ch <- v; close(ch); return ch }\n',
+      'package main\n\nfunc publish(v int) <-chan int {\n\tch := make(chan int, 1)\n\tch <- v\n\tclose(ch)\n\treturn ch\n}\n',
   }),
   lab({
     id: 'schedule',

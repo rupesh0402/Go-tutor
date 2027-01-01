@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Show a recommended solution on a passing Run in 1.2.0
+
+- **Start** — Run a lesson successfully. Read **Recommended solution** under the checkmark or select **Compare code**. Submit to move forward and expand **Previous solution** on the next regular lesson.
+- **Show** — Use the existing version check in `src/extension.js` and the task-specific answer from `src/lessons/coaching.js`. Display a short explanation and a read-only comparison in `src/instructor.js`. Keep independent assessments separate. Use portable examples in `src/lessons/workbench.js` for the browser interpreter.
+- **Verify** — Pass all 378 tests including version changes, comparison access and starter output. Verify 47 browser programs, 18 starter pairs, both archives, the isolated VS Code host and a headless rendering of Maps through pass, edit and advancement. Run the installed Docker examples for lessons 10–13 and confirm unchanged progress and lesson file checksums.
+- **Stop** — Install the tested extension in the existing Docker VS Code attachment. Leave the learner window open and the separate browser image alone. Keep this update local.
+- **Next** — Save any edits and reload the Docker VS Code window to activate 1.2.0. The active learner window has not been reloaded or inspected.
+
 ## Teach Go from zero in 1.1.0
 
 - **Start** — Open `Go-Guide.html` or choose **Read first · Beginner guide** in Guided lessons and practice projects. Use **Start at page one** to learn file structure, variables and function names.

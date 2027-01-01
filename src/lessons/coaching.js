@@ -10,6 +10,57 @@ function answer(session) {
     answers[session.id]
   )
 }
+// Explain the choices made in the checked answer. Never infer that the learner's approach is wrong.
+const choices = {
+  hello:
+    'Println adds the final newline. The greeting stays in one string so the spaces and punctuation are easy to check.',
+  add: 'Both inputs are integers. Grouping their names under one type keeps the signature short. Return the expression directly.',
+  bill: 'The fee stays fixed, so it is a constant. Naming the subtotal makes it clear which part of the bill depends on quantity.',
+  mean: 'Convert the sum before division. With 3 and 4, Go divides 7.0 by 2 and keeps 3.5. Converting after integer division would give 3.',
+  even: 'The comparison already produces a bool. Returning it directly handles negative even numbers and zero too.',
+  clamp:
+    'Each early return handles one boundary. Reaching the final line means the original number is already in range.',
+  label:
+    'Each case returns its answer immediately. Only unmatched codes reach the last return.',
+  sum: 'Starting at zero covers an empty range. Using <= includes the last number exactly once.',
+  positive:
+    'The blank identifier _ skips the index. Only positive elements change the counter, and each changes it by one.',
+  filter:
+    'The result starts empty. Saving the slice returned by append keeps its new length and any new storage. The input stays unchanged.',
+  clone:
+    'slices.Clone makes the intent explicit and preserves nil. For []int, the caller can change an element of the copy without changing the original.',
+  letters:
+    'RuneCountInString counts Unicode code points directly. In "A界" it counts two runes, while len counts four bytes.',
+  count:
+    'Create the map once. A missing key reads as zero, so freq[word]++ stores 1 on the first visit and adds one on every repeat. No separate check is needed.',
+  find: 'The two-result lookup gives you both facts in one operation. A stored zero returns 0, true. A missing key returns 0, false.',
+  bump: 'The nil check guards the dereference. In Go, *p++ increments the integer at p, just like (*p)++.',
+  area: 'Naming W and H makes the rectangle easy to read. The method owns the formula, so callers can reuse it.',
+  cli: 'Go checks the length first. If it is wrong, || skips args[0], avoiding an out-of-bounds access.',
+  receive:
+    'Ranging over the channel reads queued values and stops after closure. The receiver leaves closing to the sender.',
+}
+function reference(session) {
+  if (session.assessment) return
+  const lesson = lessons.lookup(session.id)
+  if (!lesson) return
+  const code = answer({ ...session, reviewVersion: session.reviewVersion || 1 })
+  const review =
+    session.review &&
+    require('./adaptive').review(lesson, session.reviewVersion || 1)
+  const why =
+    review && review.signature !== lesson.signature
+      ? review.goal
+      : choices[lesson.id] || lesson.experiment?.repair || lesson.concept
+  return {
+    title: review?.name || lesson.name,
+    code:
+      lesson.id === 'hello'
+        ? code.trim()
+        : code.replace(/^package main\s+/, '').trim(),
+    why,
+  }
+}
 function detail(message, lesson) {
   const rows = message
     .trim()
@@ -86,4 +137,4 @@ function scheduler(delay = 1800) {
   }
   return { schedule, cancel }
 }
-module.exports = { answer, detail, eligible, scheduler }
+module.exports = { answer, reference, detail, eligible, scheduler }

@@ -95,6 +95,7 @@ exports.activate = async (context) => {
   let lastFeedback,
     autoRoot,
     verified,
+    previousSolution,
     lessonActive,
     canSubmit,
     currentDiagnostic,
@@ -211,6 +212,8 @@ exports.activate = async (context) => {
       },
       result && { review: result.review, submitted: result.submitted },
     )
+    if (editing && previousSolution?.run === session)
+      view.lastReference = previousSolution.example
     currentDiagnostic = view.diagnosis
     if (
       view.discussion &&
@@ -382,6 +385,15 @@ exports.activate = async (context) => {
     }
     if (mode === 'Interview')
       session.deadline = session.started + (l.minutes || 20) * 60000
+    // Keep only the course example for the next lesson, never the learner's buffer.
+    previousSolution =
+      verified?.submitted &&
+      verified.run === previous &&
+      !assessment &&
+      !l.review &&
+      previous.id !== l.id
+        ? { run: session, example: coaching.reference(previous) }
+        : undefined
     verified = undefined
     await save()
     await openSaved(true)
@@ -489,7 +501,12 @@ exports.activate = async (context) => {
     }),
   )
   command('compare', async () => {
-    if (!active() || !(session.failures >= 3)) return
+    if (
+      !active() ||
+      session.assessment ||
+      (!currentPass() && !(session.failures >= 3))
+    )
+      return
     const answer = vscode.Uri.from({
       scheme: 'go-tutor-answer',
       path: '/' + session.id + '.go',

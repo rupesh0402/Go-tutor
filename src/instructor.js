@@ -116,12 +116,16 @@ function model(
     ? require('./lessons/adaptive').review(base, session.reviewVersion || 1)
     : base
   const guided = session.mode === 'Guided' && !session.reduced
+  const reference = pass
+    ? require('./lessons/coaching').reference(session)
+    : undefined
   const hello = l.id === 'hello'
   return {
     ...common,
     title: l.name,
     lessonKey: session.id + '/' + session.started,
     pass,
+    reference,
     signature: l.signature,
     stage:
       'Stage ' + journey.stage(l.id).index + ' · ' + journey.stage(l.id).title,
@@ -199,7 +203,9 @@ function model(
       ...(!session.assessment && session.mode === 'Guided'
         ? ['predict', 'interview', 'notebook']
         : []),
-      ...(session.failures >= 3 ? ['compare'] : []),
+      ...(!session.assessment && (reference || session.failures >= 3)
+        ? ['compare']
+        : []),
       'terminal',
       ...(guided
         ? [
@@ -269,6 +275,8 @@ function markup() {
  #timeline span{flex:1;height:4px;background:var(--vscode-descriptionForeground);opacity:.35}
  #timeline .filled{background:var(--vscode-progressBar-background);opacity:1}
  #stepbox{margin:5px 0 12px}
+ #reference code,#lastCode{tab-size:2;line-height:1.5}
+ #reference h2{color:var(--vscode-textLink-foreground)}
  #success{font-weight:bold;color:var(--vscode-testing-iconPassed,var(--vscode-foreground))}
  #intro{margin:5px 0 12px;padding:10px;background:var(--vscode-textBlockQuote-background)}
  summary{cursor:pointer;padding:9px 0;font-weight:600}
@@ -287,8 +295,14 @@ function markup() {
  <button id="book" hidden>Read first · Beginner guide →</button>
  <div id="dock"></div><div id="success" role="status"></div>
  </div>
+ <section id="reference" hidden>
+ <h2>Recommended solution</h2>
+ <code id="referenceCode"></code><p id="referenceWhy"></p>
+ <nav id="referenceTools" aria-label="Compare solutions"></nav>
+ </section>
  <aside id="intro" hidden><p><b>Run</b> checks your code here. After a ✓, <b>Submit</b> saves it and continues the course.</p><p>Open <b>Get unstuck</b> for a first step or <b>Learn</b> for a walkthrough.</p><button id="dismiss">Got it</button></aside>
  <section id="stepbox" role="status" hidden><h2 id="label"></h2><p id="step"></p></section>
+ <details id="lastReference" hidden><summary id="lastTitle"></summary><code id="lastCode"></code><p id="lastWhy"></p></details>
  <details id="reflection" hidden><summary>Review your solution</summary><p id="reviewNote"></p></details>
  <details id="explain" hidden><summary id="errorTitle"></summary>
  <small id="where"></small><code id="evidence"></code>
@@ -383,7 +397,7 @@ function markup() {
    if(['submit','help','endInterview'].includes(action))return 'dock'
    if(['experiment','explainLine','reviewBasics','glossary','mentor'].includes(action))return 'learning'
    if(['terminal','explainTerminal','lab','auto','setupCheck','toggle'].includes(action))return 'tools'
-   if(action==='compare')return 'extra'
+   if(action==='compare')return m.reference?'referenceTools':'extra'
    return 'course'
  }
  let previous='',lastLabels='',lessonKey
@@ -446,6 +460,16 @@ function markup() {
   el('label').textContent=m.line?'Line '+m.line:''
   const status=done?(m.pass.submitted?'✓ Submitted':'✓ All checks passed'):''
   if(el('success').textContent!==status)el('success').textContent=status
+  const example=done&&m.reference
+  if(example&&el('reference').hidden)window.scrollTo(0,0)
+  el('reference').hidden=!example
+  el('referenceCode').textContent=example?.code||''
+  el('referenceWhy').textContent=example?.why||''
+  const last=m.lastReference
+  el('lastReference').hidden=!last||!!done
+  el('lastTitle').textContent=last?'Previous solution · '+last.title:''
+  el('lastCode').textContent=last?.code||''
+  el('lastWhy').textContent=last?.why||''
   el('reflection').hidden=!done||!m.pass.review
   el('reviewNote').textContent=m.pass?.review||''
   el('solutionbox').hidden=!m.solution||!!done
@@ -462,10 +486,10 @@ function markup() {
   el('review').hidden=!m.lessonKey||m.actions.includes('endInterview')
   el('hintbox').hidden=!m.hint||m.hint===m.step||!!done
   el('previousbox').hidden=!m.previous||!!m.diagnosis
-  const key=m.actions.join()+m.title+m.auto+m.mastery?.placement
+  const key=m.actions.join()+!!m.reference+m.title+m.auto+m.mastery?.placement
   if(previous!==key){
    previous=key
-   for(const id of ['dock','extra','learning','tools','course','starterTools'])el(id).replaceChildren()
+   for(const id of ['dock','extra','learning','tools','course','starterTools','referenceTools'])el(id).replaceChildren()
    for(const action of m.actions){
     const b=document.createElement('button')
     b.textContent=action==='auto'?(m.auto?'Auto: On':'Auto: Off'):m.paused?'Resume':names[action]

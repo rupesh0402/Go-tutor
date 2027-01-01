@@ -217,9 +217,61 @@ test('keep the prompt through errors and only enable submission for a passing ru
     /3\.5/,
   )
 })
-test('return to an assessment without offering study tools in an unrelated editor',()=>{
- for (const assessment of ['interview','code','practical']) {
-   const view=model({id: assessment==='interview'?'nearby':'mean',assessment}, {}, false)
-   assert.deepEqual(view.actions,['return',assessment==='interview'?'endInterview':'mastery'])
- }
+test('return to an assessment without offering study tools in an unrelated editor', () => {
+  for (const assessment of ['interview', 'code', 'practical']) {
+    const view = model(
+      { id: assessment === 'interview' ? 'nearby' : 'mean', assessment },
+      {},
+      false,
+    )
+    assert.deepEqual(view.actions, [
+      'return',
+      assessment === 'interview' ? 'endInterview' : 'mastery',
+    ])
+  }
+})
+
+test('show a matching Go example on each passed exercise, and keep assessments independent', () => {
+  const passed = (session) =>
+    model(
+      session,
+      {},
+      true,
+      'All checks passed.',
+      undefined,
+      false,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { review: 'OK' },
+    )
+  for (const lesson of require('../src/lesson')) {
+    const session = { id: lesson.id, mode: 'Guided' }
+    assert.equal(model(session, {}, true).reference, undefined)
+    const m = passed(session)
+    assert.ok(m.reference.code.includes('func '), lesson.id)
+    assert.ok(m.reference.why, lesson.id)
+    assert.ok(m.actions.includes('compare'))
+    const exam = passed({ ...session, assessment: 'code', mode: 'Challenge' })
+    assert.equal(exam.reference, undefined)
+    assert.ok(!exam.actions.includes('compare'))
+  }
+  const reference = (id, overrides = {}) =>
+    passed({ id, mode: 'Guided', ...overrides }).reference
+  assert.match(reference('clone').code, /slices.Clone/)
+  assert.match(reference('letters').code, /utf8.RuneCountInString/)
+  assert.match(reference('count').code, /for _, word := range words/)
+  assert.match(reference('count').why, /zero/)
+  assert.match(
+    reference('count', { review: true, mode: 'Challenge', reviewVersion: 2 })
+      .code,
+    /func repeats/,
+  )
+  assert.match(
+    reference('filter', { review: true, mode: 'Challenge', reviewVersion: 2 })
+      .code,
+    /func nonempty/,
+  )
 })

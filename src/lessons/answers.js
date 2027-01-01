@@ -1,23 +1,23 @@
 module.exports = {
   bill: 'package main\n\nfunc bill(price, qty int) int {\n\tconst fee = 3\n\tsubtotal := price * qty\n\treturn subtotal + fee\n}\n',
-  mean: 'package main\n\nfunc mean(a, b int) float64 { return float64(a+b) / 2 }\n',
-  even: 'package main\n\nfunc even(n int) bool { return n%2 == 0 }\n',
+  mean: 'package main\n\nfunc mean(a, b int) float64 {\n\treturn float64(a+b) / 2\n}\n',
+  even: 'package main\n\nfunc even(n int) bool {\n\treturn n%2 == 0\n}\n',
   clamp:
-    'package main\n\nfunc clamp(n int) int {\n\tif n < 0 { return 0 }\n\tif n > 100 { return 100 }\n\treturn n\n}\n',
+    'package main\n\nfunc clamp(n int) int {\n\tif n < 0 {\n\t\treturn 0\n\t}\n\tif n > 100 {\n\t\treturn 100\n\t}\n\treturn n\n}\n',
   label:
     'package main\n\nfunc label(code int) string {\n\tswitch code {\n\tcase 200:\n\t\treturn "ok"\n\tcase 404:\n\t\treturn "missing"\n\t}\n\treturn "other"\n}\n',
-  sum: 'package main\n\nfunc sum(n int) int {\n\ts := 0\n\tfor i := 1; i <= n; i++ {\n\t\ts += i\n\t}\n\treturn s\n}\n',
+  sum: 'package main\n\nfunc sum(n int) int {\n\ttotal := 0\n\tfor i := 1; i <= n; i++ {\n\t\ttotal += i\n\t}\n\treturn total\n}\n',
   positive:
-    'package main\n\nfunc positive(nums []int) int {\n\ts := 0\n\tfor _, x := range nums {\n\t\tif x > 0 {\n\t\t\ts++\n\t\t}\n\t}\n\treturn s\n}\n',
+    'package main\n\nfunc positive(nums []int) int {\n\tcount := 0\n\tfor _, n := range nums {\n\t\tif n > 0 {\n\t\t\tcount++\n\t\t}\n\t}\n\treturn count\n}\n',
   filter:
-    'package main\n\nfunc filter(nums []int) []int {\n\tvar r []int\n\tfor _, v := range nums {\n\t\tif v%2 == 0 {\n\t\t\tr = append(r, v)\n\t\t}\n\t}\n\treturn r\n}\n',
+    'package main\n\nfunc filter(nums []int) []int {\n\tvar evens []int\n\tfor _, n := range nums {\n\t\tif n%2 == 0 {\n\t\t\tevens = append(evens, n)\n\t\t}\n\t}\n\treturn evens\n}\n',
   clone:
-    'package main\n\nfunc clone(src []int) []int { return append([]int{}, src...) }\n',
+    'package main\n\nimport "slices"\n\nfunc clone(src []int) []int {\n\treturn slices.Clone(src)\n}\n',
   letters:
-    'package main\n\nfunc letters(s string) int { return len([]rune(s)) }\n',
-  find: 'package main\n\nfunc find(m map[string]int, key string) (int, bool) { v, ok := m[key]; return v, ok }\n',
+    'package main\n\nimport "unicode/utf8"\n\nfunc letters(s string) int {\n\treturn utf8.RuneCountInString(s)\n}\n',
+  find: 'package main\n\nfunc find(m map[string]int, key string) (int, bool) {\n\tvalue, ok := m[key]\n\treturn value, ok\n}\n',
   bump: 'package main\n\nfunc bump(p *int) {\n\tif p != nil {\n\t\t*p++\n\t}\n}\n',
-  area: 'package main\n\ntype Rect struct{ W, H int }\n\nfunc (r Rect) Area() int { return r.W * r.H }\nfunc area(w, h int) int  { return Rect{w, h}.Area() }\n',
+  area: 'package main\n\ntype Rect struct {\n\tW, H int\n}\n\nfunc (r Rect) Area() int {\n\treturn r.W * r.H\n}\n\nfunc area(w, h int) int {\n\tr := Rect{W: w, H: h}\n\treturn r.Area()\n}\n',
   describe:
     'package main\n\ntype Named interface{ Name() string }\n\nfunc describe(x Named) string {\n\tif x == nil {\n\t\treturn "unknown"\n\t}\n\treturn x.Name()\n}\n',
   typed:
@@ -30,7 +30,7 @@ module.exports = {
   jsonReply:
     'package main\n\nimport (\n\t"encoding/json"\n\t"net/http"\n)\n\nfunc jsonReply(w http.ResponseWriter, name string) error {\n\tw.Header().Set("Content-Type", "application/json")\n\treturn json.NewEncoder(w).Encode(map[string]string{"name": name})\n}\n',
   receive:
-    'package main\n\nfunc receive(in <-chan int) int {\n\ts := 0\n\tfor v := range in {\n\t\ts += v\n\t}\n\treturn s\n}\n',
+    'package main\n\nfunc receive(in <-chan int) int {\n\ttotal := 0\n\tfor n := range in {\n\t\ttotal += n\n\t}\n\treturn total\n}\n',
   square:
     'package main\n\nfunc square(in <-chan int) <-chan int {\n\tout := make(chan int)\n\tgo func() {\n\t\tdefer close(out)\n\t\tfor v := range in {\n\t\t\tout <- v * v\n\t\t}\n\t}()\n\treturn out\n}\n',
   send: 'package main\n\nimport "context"\n\nfunc send(ctx context.Context, out chan<- int, n int) error {\n\tselect {\n\tcase <-ctx.Done():\n\t\treturn ctx.Err()\n\tcase out <- n:\n\t\treturn nil\n\t}\n}\n',
@@ -39,10 +39,10 @@ module.exports = {
   search:
     'package main\n\nimport "sort"\n\nfunc search(sorted []int, target int) int {\n\ti := sort.SearchInts(sorted, target)\n\tif i < len(sorted) && sorted[i] == target {\n\t\treturn i\n\t}\n\treturn -1\n}\n',
   hello:
-    'package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("Hello, Go!") }\n',
-  add: 'package main\n\nfunc add(a, b int) int { return a + b }\n',
+    'package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("Hello, Go!")\n}\n',
+  add: 'package main\n\nfunc add(a, b int) int {\n\treturn a + b\n}\n',
   count:
-    'package main\n\nfunc counts(s []string) map[string]int {\n\tm := map[string]int{}\n\tfor _, v := range s {\n\t\tm[v]++\n\t}\n\treturn m\n}\n',
+    'package main\n\nfunc counts(words []string) map[string]int {\n\tfreq := make(map[string]int)\n\tfor _, word := range words {\n\t\tfreq[word]++\n\t}\n\treturn freq\n}\n',
   project:
     'package main\n\nimport "net/http"\n\nfunc health(w http.ResponseWriter, r *http.Request) {\n\tif r.Method != "GET" {\n\t\thttp.Error(w, "method", 405)\n\t\treturn\n\t}\n\tw.Write([]byte("ok"))\n}\n',
   pair: 'package main\n\nfunc pair(nums []int, target int) (int, int) {\n\tseen := make(map[int]int)\n\tfor j, n := range nums {\n\t\tif i, ok := seen[target-n]; ok {\n\t\t\treturn i, j\n\t\t}\n\t\tseen[n] = j\n\t}\n\treturn -1, -1\n}\n',

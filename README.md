@@ -21,7 +21,7 @@ In the setup menu, choose **1** and review the installation plan. Only run code 
 ## Your first lesson
 
 1. Choose **Read first** and trace the example. Write your solution under the question in the Go file. **Hint** gives a local clue.
-2. Choose **Run** to check your code. A ✓ means it passed. Take your time reviewing it.
+2. Choose **Run** to check your code. A ✓ reveals a **Recommended solution** and a short explanation. Use **Compare code** to see the differences alongside your work.
 3. Choose **Submit** to save the passing solution and continue. If you edit it, run it again.
 
 Open **Get unstuck** for a first step. In lessons 1–18, **Try a starter** opens a separate runnable file. Change one line and check the sample output. Use **Return to lesson** to write the solution yourself. Open **Visualize execution** for a step-by-step example. To reopen a lesson, press **F1** and choose **Go Drill Coach: Continue Course**.

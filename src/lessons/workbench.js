@@ -133,7 +133,14 @@ function exercise(l) {
     '\n}' +
     main +
     '\n'
-  const reference = require('./coaching').answer({ id: l.id })
+  // The offline starter interpreter only bundles a subset of the standard library.
+  const portable = {
+    clone:
+      'package main\n\nfunc clone(src []int) []int {\n\treturn append([]int{}, src...)\n}\n',
+    letters:
+      'package main\n\nfunc letters(s string) int {\n\treturn len([]rune(s))\n}\n',
+  }
+  const reference = portable[l.id] || require('./coaching').answer({ id: l.id })
   const solved =
     l.id === 'hello'
       ? reference

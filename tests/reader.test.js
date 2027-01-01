@@ -38,6 +38,7 @@ function reader() {
       scene: 0,
       quiz: bank[l.id],
       practice: require('../src/lessons/workbench').exercise(l),
+      recommended: require('../src/lessons/coaching').reference(l),
       help: require('../src/lessons/workbench').guide(l),
     })),
     terms: {},
@@ -47,6 +48,10 @@ function reader() {
   const script = template
     .split('<script>')[1]
     .split('</script>')[0]
+    .replace(
+      '/*FEEDBACK*/',
+      require('../src/lessons/workbench').feedback.toString(),
+    )
     .replace('@@DATA@@', () => JSON.stringify(data))
     .replace('@@WASM@@', '""')
     .replace('@@WORKER@@', '""')
@@ -58,6 +63,15 @@ function reader() {
       }
     },
     clearTimeout() {},
+    setTimeout() {},
+    URL,
+    Blob,
+    Worker: class {
+      postMessage() {
+        elements.replyToRun = this.onmessage
+      }
+      terminate() {}
+    },
   })
   return elements
 }
@@ -125,4 +139,26 @@ test('switch between examples and starters without losing either draft, and hide
   el.next.onclick()
   assert.equal(el.solution.open, false)
   assert.notEqual(el.source.value, 'custom starter')
+})
+
+test('show the recommended function only for a matching current starter run', () => {
+  const el = reader()
+  for (let i = 0; i < 12; i++) el.next.onclick()
+  el.practiceMode.onclick()
+  el.run.onclick()
+  el.replyToRun({ data: 'wrong' })
+  assert.ok(el.passed.hidden)
+  const output = require('../src/lessons/workbench').exercise(
+    lessons[12],
+  ).output
+  el.run.onclick()
+  el.replyToRun({ data: output + '\n' })
+  assert.equal(el.passed.hidden, false)
+  assert.match(el.recommended.textContent, /freq\[word\]\+\+/)
+  el.source.oninput()
+  assert.ok(el.passed.hidden)
+  el.run.onclick()
+  el.next.onclick()
+  el.replyToRun({ data: output })
+  assert.ok(el.passed.hidden)
 })

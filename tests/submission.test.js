@@ -17,7 +17,8 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
     shown,
     saves = 0,
     copied,
-    changed
+    changed,
+    diff
   const doc = {
     uri,
     version: 1,
@@ -65,7 +66,10 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
       registerCommand: (id, fn) => {
         handlers[id] = fn
       },
-      executeCommand: (id) => handlers[id]?.(),
+      executeCommand: (id, ...args) => {
+        if (id === 'vscode.diff') diff = args
+        else return handlers[id]?.()
+      },
     },
     workspace: {
       workspaceFolders: [{ uri: { scheme: 'file', fsPath: '/practice' } }],
@@ -82,6 +86,7 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
       }),
     },
     Uri: {
+      from: (uri) => uri,
       parse: (uri) => ({ fsPath: '/practice/main.go', toString: () => uri }),
       file: (path) => 'file://' + path,
     },
@@ -127,11 +132,20 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   assert.ok(!copied.includes('package main'))
   await command('check')
   assert.ok(shown.pass)
+  assert.match(shown.reference.code, /func mean/)
+  assert.match(shown.reference.why, /before division/)
+  await command('compare')
+  assert.equal(diff[0], uri)
+  assert.equal(diff[1].path, '/mean.go')
+  diff = undefined
   assert.equal(shown.intro, false)
   assert.equal(saves, 0)
   assert.equal(state.history.mean.passes, 0)
   edit(good.replace('float64(a+b)/2', 'float64((a+b)/2)'))
   assert.ok(!shown.pass)
+  assert.equal(shown.reference, undefined)
+  await command('compare')
+  assert.equal(diff, undefined)
   await command('submit')
   assert.equal(state.history.mean.passes, 0)
   await command('check')
@@ -146,6 +160,8 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   assert.equal(saves, 1)
   assert.equal(state.history.mean.passes, 1)
   assert.equal(state.session.id, 'even')
+  assert.equal(shown.reference, undefined)
+  assert.match(shown.lastReference.code, /func mean/)
 
   // Practice must not advance a lesson or count as an independent pass.
   const priorHistory = structuredClone(state.history)

@@ -241,7 +241,11 @@ Start with **Hello, Go!** and use **Continue Course** to resume. The course incl
 
 **F1 → Go Drill Coach: Start Debugging** jumps to the first unfinished incident. Read the log, choose the likely cause and repair the generated program. The diagnosis gives feedback. Only your repair earns a pass. Save and run `go test -v` to reproduce the failure. For lost updates, also try `go test -race` on a supported Go installation with cgo and a C compiler. The built-in check tests counts and cannot prove race freedom.
 
-**Run** checks the active file. After three failed manual runs on one exercise, the instructor shows a complete worked solution. Compare it with the reported failure and type your correction. The coach never replaces your code.
+**Run** checks the active file. When an exercise passes, **Recommended solution** appears under the checkmark. Read the code and its explanation. Choose **Compare code** to open a side-by-side view of your attempt and the full example. Your passing version may be just as good. Editing your code clears the pass and its recommendation until you run again.
+
+**Submit** records the pass as usual. In the next regular lesson, expand **Previous solution** to revisit the example during this session. Independent assessments keep their existing feedback rules. In the offline tutor, **Check output** reveals the recommended function when a starter matches its sample output. Use the full Go toolchain for standard library imports outside the offline interpreter.
+
+After three failed manual runs on one exercise, the instructor shows a complete worked solution. Compare it with the reported failure and type your correction. The coach never replaces your code.
 
 **Auto: Off** lets you opt into execution for trusted generated Guided exercises in this window. After a 1.8 second editing pause, eligible code runs with your editor permissions. A pass enables **Submit**. Automatic checks never save or advance. Failed automatic checks give feedback without counting toward the solution threshold. Click **Auto: On** to disable or reload the window. Keep this off for untrusted code.
 
