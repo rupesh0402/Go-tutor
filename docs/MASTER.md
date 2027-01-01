@@ -72,6 +72,8 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [.prettierrc.json](../.prettierrc.json) | Set formatting style. |
 | [package-lock.json](../package-lock.json) | Pin development tools. |
 | [scripts/ci-host.js](../scripts/ci-host.js) | Download VS Code and run editor tests in CI. |
+| [site/index.html](../site/index.html) | Landing page for the published site. |
+| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Publish the landing page, guide and offline tutor to GitHub Pages. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, run checks, submit verified passes and offer mentor prompt copying. |
 | [src/instructor.js](../src/instructor.js) | Keep the question in view, introduce Run and Submit once, show feedback and group optional tools. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |
