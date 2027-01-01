@@ -6,8 +6,9 @@ const { inspect, guidance, lessons } = require('../src/engine')
 const { run } = require('../src/lessons/experiment')
 const book = require('../src/lessons/handbook')
 const topics = require('../src/lessons/chapters')
-const sheets = require('../src/lessons/cheatsheet')
-const questions = require('../src/lessons/interview-practice')
+const sheets = require('../src/content/cheatsheet')
+const questions = require('../src/content/interview-practice')
+const bugs = require('../src/content/bugs')
 
 test('every guided exercise and practice project has a reading route', () => {
   const entries = book.library()
@@ -22,7 +23,8 @@ test('every guided exercise and practice project has a reading route', () => {
       projects.length +
       topics.length +
       sheets.length +
-      questions.length,
+      questions.length +
+      bugs.length,
   )
   for (const l of [...lessons, ...projects]) {
     const item = entries[l.id]

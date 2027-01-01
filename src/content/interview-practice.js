@@ -350,4 +350,144 @@ ask(
   '[1 2 3 4 6 7]',
 )
 
+ask(
+  'lru',
+  'LRU cache',
+  'Keep at most 2 keys. Drop the least recently used one.',
+  'A slice of keys in use order is enough to start. Then mention container/list for O(1).',
+  'fmt slices',
+  `var data = map[string]int{}
+var order []string
+
+func touch(k string) {
+    if i := slices.Index(order, k); i >= 0 {
+        order = slices.Delete(order, i, i+1)
+    }
+    order = append(order, k)
+}
+
+func put(k string, v int) {
+    data[k] = v
+    touch(k)
+    if len(order) > 2 {
+        delete(data, order[0])
+        order = order[1:]
+    }
+}
+
+func main() {
+    put("a", 1)
+    put("b", 2)
+    touch("a")
+    put("c", 3)
+    fmt.Println(order)
+}`,
+  '[a c]',
+)
+
+ask(
+  'limiter',
+  'Rate limiter',
+  'Allow a burst of 3 requests, then reject.',
+  'A buffered channel can hold tokens.',
+  'fmt',
+  `func main() {
+    tokens := make(chan struct{}, 3)
+    for range 3 {
+        tokens <- struct{}{}
+    }
+    for range 5 {
+        select {
+        case <-tokens:
+            fmt.Print("ok ")
+        default:
+            fmt.Print("no ")
+        }
+    }
+}`,
+  'ok ok ok no no',
+)
+
+ask(
+  'producer',
+  'Producer and consumer',
+  'One goroutine produces 1 to 10, another adds them up.',
+  'Only the producer closes the channel.',
+  'fmt',
+  `func main() {
+    ch, done := make(chan int, 3), make(chan int)
+    go func() {
+        defer close(ch)
+        for i := 1; i <= 10; i++ {
+            ch <- i
+        }
+    }()
+    go func() {
+        sum := 0
+        for n := range ch {
+            sum += n
+        }
+        done <- sum
+    }()
+    fmt.Println(<-done)
+}`,
+  '55',
+)
+
+ask(
+  'cancel',
+  'Stop a goroutine',
+  'Read 3 numbers from an endless generator, then stop it.',
+  'context.WithCancel, and select on ctx.Done().',
+  'context fmt',
+  `func main() {
+    ctx, cancel := context.WithCancel(context.Background())
+    ch, done := make(chan int), make(chan struct{})
+    go func() {
+        defer close(done)
+        for i := 1; ; i++ {
+            select {
+            case ch <- i:
+            case <-ctx.Done():
+                return
+            }
+        }
+    }()
+    for range 3 {
+        fmt.Print(<-ch)
+    }
+    cancel()
+    <-done
+}`,
+  '123',
+)
+
+ask(
+  'anagrams',
+  'Group anagrams',
+  'Put words made of the same letters together.',
+  'Sorted letters make a map key.',
+  'fmt slices',
+  `func main() {
+    groups := map[string][]string{}
+    for _, w := range []string{"eat", "tea", "tan", "ate", "nat"} {
+        r := []rune(w)
+        slices.Sort(r)
+        groups[string(r)] = append(groups[string(r)], w)
+    }
+    fmt.Println(groups)
+}`,
+  'map[aet:[eat tea ate] ant:[tan nat]]',
+)
+
+const levels = {
+  easy: 'evenodd counter reverse palindrome anagram unique second producer',
+  medium:
+    'pingpong workers timeout missing brackets fibonacci merge limiter cancel anagrams',
+  hard: 'lru',
+}
+for (const [level, ids] of Object.entries(levels))
+  for (const q of questions)
+    if (ids.split(' ').includes(q.id.slice(3))) q.level = level
+
 module.exports = questions

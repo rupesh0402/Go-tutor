@@ -500,73 +500,17 @@ exports.activate = async (context) => {
       },
     }),
   )
-  command('compare', async () => {
-    if (
-      !active() ||
-      session.assessment ||
-      (!currentPass() && !(session.failures >= 3))
-    )
-      return
-    const answer = vscode.Uri.from({
-      scheme: 'go-tutor-answer',
-      path: '/' + session.id + '.go',
-      query: session.review ? 'review' + (session.reviewVersion || 1) : '',
-    })
-    await vscode.commands.executeCommand(
-      'vscode.diff',
-      current().uri,
-      answer,
-      'Your code ↔ Worked solution',
-    )
-  })
-  command('browse', async (requested) => {
-    const chosen = lessons.lookup(requested)
-    if (chosen) return startTrack(chosen.track, chosen)
-    const all = history()
-    const pick = await ui.showQuickPick(
-      lessons.map((l) => ({
-        label: l.name,
-        description: l.track + (all[l.id]?.passes ? ' · passed' : ''),
-        detail: l.goal,
-        lesson: l,
-      })),
-      {
-        title: 'Choose a fresh exercise',
-        matchOnDescription: true,
-        matchOnDetail: true,
-      },
-    )
-    if (pick) await startTrack(pick.lesson.track, pick.lesson)
-  })
-  command('lab', async () => {
-    if (
-      !active() ||
-      !session.generated ||
-      !require('./lessons/practice').practice(session.id)
-    )
-      return ui.showInformationMessage(
-        'Open a generated exercise with a lab guide first.',
-      )
-    const dir = path.dirname(current().uri.fsPath)
-    await ui.showTextDocument(vscode.Uri.file(path.join(dir, 'LAB.md')), {
-      preview: false,
-      preserveFocus: true,
-      viewColumn: vscode.ViewColumn.Beside,
-    })
+  require('./commands/reference')({
+    vscode,
+    command,
+    current,
+    active,
+    currentPass,
+    history,
+    startTrack,
+    getSession: () => session,
   })
   command('refresher', () => startTrack('refresher', lessons.lookup('invoice')))
-  command('explainTerminal', async () => {
-    const raw = await ui.showInputBox({
-      prompt: 'Paste one Go error line from the terminal',
-      placeHolder: "main.go:1:1: expected 'package', found 'EOF'",
-    })
-    if (!raw?.trim()) return
-    const { title, where, meaning, fix } = explain(raw)
-    await ui.showInformationMessage(title, {
-      modal: true,
-      detail: [where, meaning, fix].filter(Boolean).join('\n\n'),
-    })
-  })
   command('debugging', () => startTrack('debugging'))
   const trackTerminal = require('./lessons/terminal').watch(
     ui,
@@ -1097,39 +1041,19 @@ exports.activate = async (context) => {
     await record('hints')
     await showInstructor()
   })
-  command('mentor', async (question) => {
-    if (
-      !active() ||
-      session.mode !== 'Guided' ||
-      session.reduced ||
-      session.complete
-    )
-      return
-    const run = session,
-      doc = current(),
-      version = doc.version
-    const same = () =>
-      session === run &&
-      active() &&
-      current() === doc &&
-      doc.version === version
-    const mentor = require('./lessons/mentor')
-    const ask =
-      typeof question === 'string' ? question.trim().slice(0, 700) : ''
-    const text = await mentor.prepare(
-      ui,
-      lesson(),
-      skills(),
-      history(),
-      ask,
-      currentDiagnostic,
-    )
-    if (!text || !same()) return
-    await mentor.askMentor(vscode, text, same, (answer) => {
-      mentorReply = { run, doc, version, text: answer }
-      refresh()
-      showInstructor()
-    })
+  require('./commands/mentor')({
+    vscode,
+    command,
+    current,
+    active,
+    lesson,
+    skills,
+    history,
+    refresh,
+    showInstructor,
+    setReply: (reply) => (mentorReply = reply),
+    getDiagnostic: () => currentDiagnostic,
+    getSession: () => session,
   })
   function showMap() {
     log.appendLine(mastery.map(skills(), history()))
@@ -1159,111 +1083,23 @@ exports.activate = async (context) => {
       )
     },
   )
-  async function showDebrief(round, result) {
-    const detail = interviews.debrief(round, result)
-    log.appendLine(round.title + '\n' + detail)
-    const action = await ui.showInformationMessage(
-      'Debrief · ' + round.title,
-      { modal: true, detail },
-      'Compare solutions',
-    )
-    if (action === 'Compare solutions') {
-      const content = [round.answer, round.alternative]
-        .map(
-          (body, i) =>
-            '## Approach ' +
-            (i + 1) +
-            '\n\n```go\n' +
-            round.signature +
-            ' {' +
-            body +
-            '\n}\n```',
-        )
-        .join('\n\n')
-      const doc = await ws.openTextDocument({
-        language: 'markdown',
-        content: '# ' + round.title + '\n\n' + detail + '\n\n' + content,
-      })
-      await ui.showTextDocument(doc, {
-        viewColumn: vscode.ViewColumn.Beside,
-        preserveFocus: true,
-      })
-    }
-  }
-  async function finishRound(run, passed, at) {
-    const state = skills()
-    const results = (state.interviews ||= {})
-    const last = interviews.result(results[run.id], run, passed, at)
-    results[run.id] = last
-    await saveSkills(state)
-    verified = lastFeedback = undefined
-    await restoreLesson()
-    await showDebrief(interviews.lookup(run.id), last)
-  }
-  command('endInterview', async () => {
-    if (busy || session?.assessment !== 'interview') return
-    const run = session
-    const action = await ui.showWarningMessage(
-      'End this round without a pass?',
-      {
-        modal: true,
-        detail:
-          'Your practice file stays in its folder. The debrief reveals the approach.',
-      },
-      'End round',
-    )
-    if (action !== 'End round' || run !== session || busy) return
-    busy = true
-    try {
-      await finishRound(run, false, Date.now())
-    } finally {
-      busy = false
-      refresh()
-    }
-  })
-  command('interview', async () => {
-    if (busy || tutoring || !ws.isTrusted) return
-    if (session?.assessment === 'interview') return openSaved()
-    if (session?.assessment)
-      return ui.showInformationMessage(
-        'Finish or leave your independent check first.',
-      )
-    const root = ws.workspaceFolders?.find((f) => f.uri.scheme === 'file')?.uri
-      .fsPath
-    if (!root)
-      return ui.showInformationMessage(
-        'Open a trusted local practice folder first.',
-      )
-    const prior = session
-    const results = skills().interviews
-    const pick = await ui.showQuickPick(interviews.options(results), {
-      title: 'Timed interview · new problems first',
-    })
-    if (!pick || prior !== session || busy) return
-    const round = interviews.lookup(pick.id)
-    const last = results?.[round.id]
-    const action = await ui.showInformationMessage(
-      round.title + ' · ' + round.minutes + ' minutes',
-      {
-        modal: true,
-        detail:
-          'The clock continues through reloads. The time of the passing Run counts when you Submit. You can finish late or end early for a debrief. Your course resumes afterward.',
-      },
-      'Start round',
-      ...(last ? ['Last debrief'] : []),
-    )
-    if (prior !== session || busy) return
-    if (action === 'Last debrief') return showDebrief(round, last)
-    if (action !== 'Start round') return
-    busy = true
-    try {
-      disable()
-      await store.update('beforeAssessment', prior)
-      await begin(round, root, prior, 'interview')
-    } finally {
-      busy = false
-      refresh()
-    }
+  const { finishRound } = require('./commands/timed')({
+    vscode,
+    command,
+    log,
+    skills,
+    saveSkills,
+    store,
+    openSaved,
+    begin,
+    restoreLesson,
+    disable,
+    refresh,
+    clearFeedback: () => (verified = lastFeedback = undefined),
+    isBusy: () => busy,
+    setBusy: (value) => (busy = value),
+    isTutoring: () => tutoring,
+    getSession: () => session,
   })
   command('predict', async () => {
     const prior = session
@@ -1345,60 +1181,13 @@ exports.activate = async (context) => {
     if (prior && !prior.complete && !prior.paused) await openSaved()
     refresh()
   }
-  command('progress', () => {
-    const state = skills()
-    log.appendLine(predictions.summary(state.predictions))
-    for (const r of interviews.rounds) {
-      const result = state.interviews?.[r.id]
-      if (result)
-        log.appendLine(
-          'Interview · ' +
-            r.title +
-            ' · ' +
-            result.onTime +
-            ' on time in ' +
-            result.attempts +
-            ' attempts',
-        )
-    }
-    log.appendLine(mastery.map(skills(), history()))
-    log.appendLine(
-      'Course · ' +
-        lessons.filter((l) => history()[l.id]?.passes).length +
-        ' / ' +
-        lessons.length +
-        ' passed',
-    )
-    if (session)
-      log.appendLine('Current: ' + lesson().name + ' · ' + session.mode)
-    const all = history()
-    const pending = lessons.filter((l) => all[l.id]?.reviewDue != null)
-    log.appendLine(
-      'Independent reviews · ' +
-        (pending.map((l) => l.title).join(', ') || 'none queued'),
-    )
-    for (const l of lessons) {
-      const row = all[l.id]
-      if (!row) continue
-      const mistakes = Object.entries(row.mistakes || {})
-        .map(([name, n]) => name + ' × ' + n)
-        .join(', ')
-      log.appendLine(
-        l.name +
-          ' — ' +
-          row.attempts +
-          ' attempts · ' +
-          row.hints +
-          ' hints · ' +
-          row.passes +
-          ' passes · ' +
-          row.independent +
-          ' independent' +
-          (mistakes ? ' · ' + mistakes : '') +
-          (row.lastPrediction ? ' · Prediction: ' + row.lastPrediction : ''),
-      )
-    }
-    log.show(true)
+  require('./commands/progress')({
+    command,
+    log,
+    skills,
+    history,
+    lesson,
+    getSession: () => session,
   })
   require('./lessons/profiles').register(
     vscode,

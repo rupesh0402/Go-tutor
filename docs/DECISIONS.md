@@ -1,5 +1,11 @@
 # Decision log
 
+## Add gradable practice and split the extension
+
+- Move reading content to `src/content/`; move four command groups to `src/commands/`.
+- Add bug hunts, `scripts/practice.js`, saved progress and copy buttons.
+- **Next:** try the moved commands in VS Code; split check and submit.
+
 ## Tighten CI and start splitting modules
 
 - Add lint, guide freshness, offline and editor tests to CI on Go 1.27.

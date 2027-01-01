@@ -5,13 +5,15 @@ mkdir -p dist
 out="$PWD/dist/go-coach.vsix"
 stage=$(mktemp -d)
 dest="$stage/extension"
-mkdir -p "$dest/src/projects/wordfreq" "$dest/src/lessons"
+mkdir -p "$dest/src/projects/wordfreq" "$dest/src/lessons" "$dest/src/commands" "$dest/src/content"
 cp package.json README.md "$dest/"
 cp LICENSE "$dest/LICENSE.txt"
 cp src/*.js src/inspect.go src/instructor.svg "$dest/src/"
 cp src/projects/*.js "$dest/src/projects/"
 cp src/projects/wordfreq/*.go src/projects/wordfreq/PROJECT.md "$dest/src/projects/wordfreq/"
 cp src/lessons/*.js "$dest/src/lessons/"
+cp src/commands/*.js "$dest/src/commands/"
+cp src/content/*.js "$dest/src/content/"
 version=$(node -p 'require("./package.json").version')
 # Catch missing runtime modules or stale manifest paths before distributing.
 (

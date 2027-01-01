@@ -1,6 +1,7 @@
 const chapters = require('./chapters')
-const sheets = require('./cheatsheet')
-const questions = require('./interview-practice')
+const bugs = require('../content/bugs')
+const sheets = require('../content/cheatsheet')
+const questions = require('../content/interview-practice')
 const lessons = require('../lesson')
 const { examples, program } = require('./foundations')
 const { guide } = require('./workbench')
@@ -246,6 +247,7 @@ function library() {
   )
   for (const s of sheets) entries[s.id] = { ...s, group: 'Cheatsheet' }
   for (const q of questions) entries[q.id] = { ...q, group: 'Interview' }
+  for (const b of bugs) entries[b.id] = { ...b, group: 'Spot the bug' }
   for (const l of lessons) {
     const help = guide(l)
     entries[l.id] = {

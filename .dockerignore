@@ -7,6 +7,8 @@
 !src/inspect.go
 !src/instructor.svg
 !src/lessons/*.js
+!src/commands/*.js
+!src/content/*.js
 !src/projects/*.js
 !src/projects/wordfreq/*.go
 !src/projects/wordfreq/PROJECT.md

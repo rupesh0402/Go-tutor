@@ -20,8 +20,8 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | --- | --- |
 | [Go-Guide.html](../Go-Guide.html) | Read the self-contained beginner guide generated with `npm run build:guide`. |
 | [src/lessons/chapters.js](../src/lessons/chapters.js) | Teach syntax, storage and operations with runnable examples, predictions and explanations. |
-| [src/lessons/cheatsheet.js](../src/lessons/cheatsheet.js) | Quick-reference pages for types, collections, strings, bits and channels, with runnable demos. |
-| [src/lessons/interview-practice.js](../src/lessons/interview-practice.js) | Interview questions with hints and tested solutions. |
+| [src/content/cheatsheet.js](../src/content/cheatsheet.js) | Quick-reference pages for types, collections, strings, bits and channels, with runnable demos. |
+| [src/content/interview-practice.js](../src/content/interview-practice.js) | Interview questions with hints and tested solutions. |
 | [src/lessons/handbook.js](../src/lessons/handbook.js) | Connect each task to its reading pages and generate local HTML. |
 | [src/lessons/book-view.js](../src/lessons/book-view.js) | Render searchable chapters, examples and topic navigation in the editor and offline. |
 | [tests/handbook.test.js](../tests/handbook.test.js) | Execute chapter examples with Go and verify task links, search, navigation and map feedback. |
@@ -75,6 +75,13 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [scripts/ci-host.js](../scripts/ci-host.js) | Download VS Code and run editor tests in CI. |
 | [site/index.html](../site/index.html) | Landing page for the published site. |
 | [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Publish the landing page, guide and offline tutor to GitHub Pages. |
+| [src/content/bugs.js](../src/content/bugs.js) | Broken programs to repair, with tested fixes. |
+| [src/commands/reference.js](../src/commands/reference.js) | Compare answers, browse exercises, open labs and explain errors. |
+| [src/commands/progress.js](../src/commands/progress.js) | Print the progress report. |
+| [src/commands/timed.js](../src/commands/timed.js) | Run timed interviews and debriefs. |
+| [src/commands/mentor.js](../src/commands/mentor.js) | Prepare or ask mentor prompts. |
+| [scripts/practice.js](../scripts/practice.js) | Create a folder to solve and test a question. |
+| [tests/practice.test.js](../tests/practice.test.js) | Check every starter fails and every solution passes. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, run checks, submit verified passes and offer mentor prompt copying. |
 | [src/instructor.js](../src/instructor.js) | Keep the question in view, introduce Run and Submit once, show feedback and group optional tools. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |

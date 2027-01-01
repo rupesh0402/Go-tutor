@@ -19,6 +19,41 @@ function read(entries, initial) {
     if (active) button.setAttribute('aria-current', 'page')
     button.onclick = () => go(id, topic)
   }
+  function code(parent, text) {
+    add(parent, 'pre', text)
+    const button = add(parent, 'button', 'Copy')
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text)
+        button.textContent = 'Copied'
+      } catch {
+        button.textContent = 'Select the text to copy'
+      }
+    }
+  }
+  function saved() {
+    try {
+      return JSON.parse(localStorage.getItem('go-guide-progress')) || {}
+    } catch {
+      return {}
+    }
+  }
+  function mark(parent, id, key, label) {
+    const row = add(parent, 'label', null, 'mark')
+    const box = add(row, 'input')
+    box.type = 'checkbox'
+    box.checked = Boolean(saved()[id]?.[key])
+    add(row, 'span', label)
+    box.onchange = () => {
+      const all = saved()
+      all[id] = { ...all[id], [key]: box.checked }
+      try {
+        localStorage.setItem('go-guide-progress', JSON.stringify(all))
+      } catch {
+        // Storage can be blocked. The page still works without it.
+      }
+    }
+  }
   function list(parent, items) {
     const ol = add(parent, 'ol')
     for (const step of items) add(ol, 'li', step)
@@ -35,7 +70,7 @@ function read(entries, initial) {
   }
   function example(item) {
     add(main, 'h3', 'Try this in a separate main.go')
-    add(main, 'pre', item.program.trim())
+    code(main, item.program.trim())
     add(main, 'h3', 'What it prints')
     add(main, 'pre', item.output || '(no output)', 'output')
   }
@@ -47,6 +82,7 @@ function read(entries, initial) {
     for (const group of [
       'Cheatsheet',
       'Interview',
+      'Spot the bug',
       'Basics',
       'Lessons',
       'Projects',
@@ -100,9 +136,9 @@ function read(entries, initial) {
       const names = add(main, 'nav')
       for (const p of group)
         link(names, p.title.split('· ')[1], p.id, undefined, p === item)
-      for (const [question, code] of item.rows) {
+      for (const [question, snippet] of item.rows) {
         add(main, 'h3', question)
-        add(main, 'pre', code)
+        code(main, snippet)
       }
       add(main, 'p', item.trap, 'trap')
       example(item)
@@ -112,6 +148,11 @@ function read(entries, initial) {
     }
     if (item.hint) {
       add(main, 'p', item.task, 'plan')
+      if (item.level) add(main, 'p', 'Level: ' + item.level)
+      if (item.starter) code(main, item.starter.trim())
+      add(main, 'p', 'Check your answer: node scripts/practice.js ' + item.id)
+      mark(main, item.id, 'solved', 'Solved')
+      mark(main, item.id, 'later', 'Review later')
       add(main, 'p', 'Write your own answer first, then compare.')
       for (const [label, tag, text] of [
         ['Hint', 'p', item.hint],
@@ -120,7 +161,8 @@ function read(entries, initial) {
       ]) {
         const box = add(main, 'details')
         add(box, 'summary', label)
-        add(box, tag, text)
+        if (label === 'Solution') code(box, text.trim())
+        else add(box, tag, text)
       }
       const nav = add(main, 'footer')
       for (const p of group) link(nav, p.title, p.id, undefined, p === item)
@@ -187,6 +229,7 @@ function read(entries, initial) {
   byId('first').onclick = () => go('start')
   byId('cheats').onclick = () => go('cheat-types')
   byId('interview').onclick = () => go('iv-evenodd')
+  byId('bugs').onclick = () => go('bug-nilmap')
   byId('search').oninput = contents
   byId('index').ontoggle = () => {
     if (byId('index').open) {
@@ -229,6 +272,7 @@ pre{background:#0c282e;color:#d6fff3;border-radius:.55rem;margin:.5rem 0;padding
 .output,.signature,.plan,.quiz{color:var(--ink);background:var(--tint);border-radius:.55rem;padding:.85rem 1rem}
 .quiz{margin-bottom:1rem}.quiz h3{margin-top:0}.quiz p{margin:.5rem 0}
 .trap{padding-left:1rem;border-left:3px solid var(--warn)}
+.mark{display:inline-flex;gap:.4rem;margin:0 1rem .8rem 0;align-items:center}
 ol{padding-left:1.6rem}li{padding:.25rem 0}li::marker{color:var(--accent);font-weight:bold}
 dt{font-weight:bold}dd{margin:0 0 .7rem}
 footer{margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem;justify-content:space-between}
@@ -236,7 +280,7 @@ main>button{margin:.2rem .3rem .2rem 0}
 @media print{header,button{display:none}pre{color:black;background:white;border:1px solid}body{color:black;background:white}}
 </style></head><body>
 <header><strong>Go from zero</strong>
-<button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button><button id="cheats">Cheatsheet</button><button id="interview">Interview practice</button>
+<button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button><button id="cheats">Cheatsheet</button><button id="interview">Interview practice</button><button id="bugs">Spot the bug</button>
 <details id="index"><summary>Find a topic, lesson or project</summary>
 <input id="search" type="search" aria-label="Search the guide" placeholder="Try append, maps or a project name">
 <div id="results"></div></details></header>
