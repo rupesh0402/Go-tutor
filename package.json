@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -58,8 +58,18 @@
       },
       {
         "command": "goDrill.check",
-        "title": "Go Drill Coach: Run and Check",
+        "title": "Go Drill Coach: Run",
         "icon": "$(play)"
+      },
+      {
+        "command": "goDrill.submit",
+        "title": "Go Drill Coach: Submit",
+        "enablement": "goDrill.canSubmit",
+        "icon": "$(check)"
+      },
+      {
+        "command": "goDrill.mentor",
+        "title": "Go Drill Coach: Ask a Mentor or Copy Prompt"
       },
       {
         "command": "goDrill.help",
@@ -156,14 +166,14 @@
           "group": "navigation@-1"
         },
         {
-          "command": "goDrill.terminal",
-          "when": "editorLangId == go",
-          "group": "navigation@1"
+          "command": "goDrill.submit",
+          "when": "editorLangId == go && goDrill.lesson",
+          "group": "navigation@0"
         },
         {
           "command": "goDrill.show",
           "when": "editorLangId == go",
-          "group": "navigation@0"
+          "group": "navigation@1"
         }
       ]
     },

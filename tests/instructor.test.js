@@ -168,7 +168,7 @@ test('sidebar keeps the discussion through editor refreshes and rejects stale an
   receive({ discussion, answer: 'tell' })
   assert.equal(shown.card.feedback, undefined)
 })
-test('submit remains first during placement and has a Go editor button', () => {
+test('Run stays first during placement and has a Go editor button', () => {
   const m = model(
     { id: 'bill', mode: 'Guided' },
     {},
@@ -195,5 +195,25 @@ test('submit remains first during placement and has a Go editor button', () => {
         c.when === 'editorLangId == go' &&
         c.group.startsWith('navigation'),
     ),
+  )
+})
+test('keep the prompt through errors and only enable submission for a passing run', () => {
+  const lessons = require('../src/lesson')
+  const { starter } = require('../src/course')
+  const visuals = require('../src/lessons/visuals')
+  for (const lesson of lessons) {
+    const m = model({ ...guided, id: lesson.id }, {}, true, 'Syntax error', 3)
+    assert.equal(m.task, lesson.task)
+    assert.deepEqual(m.actions.slice(0, 2), ['check', 'submit'])
+    assert.equal(m.pass, undefined)
+    assert.ok(visuals.scenes[visuals.topics[m.scene]]?.length >= 3, lesson.id)
+    assert.doesNotMatch(
+      starter(lesson),
+      /Run and Check|Open Lesson Terminal|go run main.go|go test -v/,
+    )
+  }
+  assert.match(
+    visuals.scenes[visuals.topics[visuals.preferred('mean')]].join(' '),
+    /3\.5/,
   )
 })

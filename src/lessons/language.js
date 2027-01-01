@@ -4,7 +4,7 @@ module.exports = [
     id: 'boundsLab',
     title: 'Predict an empty slice panic',
     signature: 'func last(s []int) (int, bool)',
-    goal: 'Experiment. Type the example and use Run and Check once. Then return (0,false) for empty input and the last value with true otherwise.',
+    goal: 'Explore the empty slice panic. Return (0,false) for empty input and the last value with true otherwise.',
     concept:
       'Run a failing boundary case before deciding which inputs need a guard.',
     example: 'func last(s []int) (int, bool) { return s[len(s)-1], true }',

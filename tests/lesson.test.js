@@ -16,10 +16,10 @@ for (const [name, source, expected] of [
   [
     'incorrect greeting needs verification',
     solution.replace('Go!', 'go!'),
-    /Run and Check/,
+    /Ready to run/,
   ],
-  ['ready for manual verification', solution, /Run and Check/],
-  ['Windows line endings', solution.replaceAll('\n', '\r\n'), /Run and Check/],
+  ['ready for manual verification', solution, /Ready to run/],
+  ['Windows line endings', solution.replaceAll('\n', '\r\n'), /Ready to run/],
   ['wrong package', 'package library', /package main/],
 ]) {
   test(name, async () =>

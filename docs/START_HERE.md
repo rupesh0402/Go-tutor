@@ -48,7 +48,7 @@ Use `npm run build:offline` and `npm run test:offline` to rebuild and verify the
 
 ## 4. Try your change in an editor
 
-**Desktop** — Install VS Code and make `code` available on PATH. Run `npm run dev`. In the Extension Development Host open a new empty local folder and trust only your own code. Use **F1 → Go Drill Coach: Browse Course** and pick **Predict an empty slice panic**. Type the example, choose **Run and Check**, inspect the explanation, then guard empty input and submit again. Verify progression. Run **Developer: Reload Window** after source changes.
+**Desktop** — Install VS Code and make `code` available on PATH. Run `npm run dev`. In the Extension Development Host open a new empty local folder and trust only your own code. Use **F1 → Go Drill Coach: Browse Course** and pick **Predict an empty slice panic**. Type the example, choose **Run** and inspect the explanation. Guard empty input and run again. Verify the checkmark stays on this lesson, edit to invalidate it, then run and **Submit** to continue. Run **Developer: Reload Window** after source changes.
 
 **Browser** — With Docker and Compose installed, run these commands in the clone. The project name and port isolate this session from the daily tutor.
 

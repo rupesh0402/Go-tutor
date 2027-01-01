@@ -6,9 +6,9 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 1. Find a command ID in `package.json`. Search for its suffix in `src/extension.js`, for example `command('debugging'`.
 2. Follow `startTrack → begin → course.create → openSaved`. Debugging asks for a diagnosis before generating files. Cancelling leaves the previous checkpoint in place.
-3. Edit the generated Go file. The parser reads the buffer. The instructor renders the next step. Run confirmed scratch experiments separately from submissions and automatic validation.
-4. Follow `submit → engine.check`. Grading copies the buffer into a temporary Go module. Terminal tests use the learner's saved files. Terminal commands do not award passes.
-5. Choose a learning path to apply `journey.nextOnPath` during advancement. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual submissions reveal a worked answer. Follow passes through `adaptive.schedule → advance → course.next`.
+3. Edit the generated Go file. The parser reads the buffer. The instructor keeps the task above live feedback and groups optional tools under expandable sections. Run confirmed scratch experiments separately from submissions and automatic validation.
+4. Follow `goDrill.check → runChecks → engine.check`. Run and automatic checks test a temporary copy. A pass belongs to the session, document and version in memory. Terminal tests use the learner's saved files. Terminal commands do not award passes.
+5. Choose a learning path to apply `journey.nextOnPath` during advancement. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual runs unlock a worked answer. Follow `goDrill.submit` through the version guard and save, then `adaptive.schedule → advance → course.next`.
 6. Choose Mastery to run placement and retrieval checks. Route independent coding checks through `begin` and `submit`, then restore the previous checkpoint.
 7. Resume from VS Code workspace state or the dedicated Docker checkpoint. Keep IDs stable across releases. Never commit generated practice folders, credentials or learner history.
 
@@ -20,9 +20,9 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | --- | --- |
 | [tests/journey.test.js](../tests/journey.test.js) | Check exact boundary diagnostics and learning path regressions. |
 | [src/lessons/journey.js](../src/lessons/journey.js) | Map stages, paths, beginner primers, glossary and readiness. |
-| [src/lessons/panel.js](../src/lessons/panel.js) | Render instructor sections, progress and illustration controls. |
+| [src/lessons/panel.js](../src/lessons/panel.js) | Show progress and highlight changed rows during illustration playback. |
 | [src/lessons/study.js](../src/lessons/study.js) | Handle path, glossary, stage checks and setup diagnostics. |
-| [src/lessons/visuals.js](../src/lessons/visuals.js) | Define illustrative state transitions for the visualizer. |
+| [src/lessons/visuals.js](../src/lessons/visuals.js) | Choose a relevant illustration for each lesson and compare tested experiment outcomes. |
 | [src/lessons/examples.js](../src/lessons/examples.js) | Supply real isolated examples and verified edits for lessons 19–75. |
 | [src/lessons/transfer.js](../src/lessons/transfer.js) | Provide new alternate contracts and reference solutions for beginner reviews. |
 | [src/lessons/mentor.js](../src/lessons/mentor.js) | Prepare bounded, previewable coaching prompts for an optional VS Code model. |
@@ -41,9 +41,9 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [scripts/check-offline.js](../scripts/check-offline.js) | Verify the bundled worker against real course examples. |
 | [src/lessons/terminal.js](../src/lessons/terminal.js) | Explain simple Go command failures in tutor-created terminals with shell integration. |
 | [docs/PILOT.md](../docs/PILOT.md) | Guide real-learner testing and release verification. |
-| [package.json](../package.json) | Declare extension entry point, Run and Check toolbar action, commands, menus, shortcuts, sidebar and npm scripts. |
-| [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, coordinate edits, run checks and advance progress. |
-| [src/instructor.js](../src/instructor.js) | Build sidebar state, locate errors and render the webview and report its visible button labels. |
+| [package.json](../package.json) | Declare extension entry point, Run and Submit toolbar actions, commands, menus, shortcuts, sidebar and npm scripts. |
+| [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, run checks, submit verified passes and offer mentor prompt copying. |
+| [src/instructor.js](../src/instructor.js) | Keep the question in view, introduce Run and Submit once, show feedback and group optional tools. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |
 | [src/lesson.js](../src/lesson.js) | Register lesson IDs, validate order, group tracks and number all 75 exercises from Hello, Go!. |
 | [src/course.js](../src/course.js) | Recover missing Docker lessons at startup, select the next exercise, generate starters, create modules and upgrade existing folders without replacing work. |
@@ -137,6 +137,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [tests/debugging.test.js](../tests/debugging.test.js) | Check track order, diagnosis choices, cancellation and broken starters. |
 | [tests/engine.test.js](../tests/engine.test.js) | Verify active file selection, parser integration and grading failures. |
 | [tests/gemini.test.js](../tests/gemini.test.js) | Mock API calls and verify request shape, credential handling and error messages. |
+| [tests/submission.test.js](../tests/submission.test.js) | Exercise local hints, prompt copying, failed and stale runs, save and advancement using a simulated editor with real Go. |
 | [tests/instructor.test.js](../tests/instructor.test.js) | Verify sidebar states, locations, commands and answer visibility. |
 | [tests/mastery.test.js](../tests/mastery.test.js) | Verify assessment coverage, evidence boundaries, delayed review and final recovery. |
 | [tests/launcher.test.js](../tests/launcher.test.js) | Exercise menu choices, verified installation, recovery and draft preservation using temporary tools. |
@@ -154,7 +155,8 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | --- | --- |
 | [docs/START_HERE.md](START_HERE.md) | Set up a clean checkout, trace a change, run local checks and hand off work. |
 | [docs/MASTER.md](MASTER.md) | Trace runtime behavior and locate every repository file. |
-| [README.md](../README.md) | Install, start, learn, run commands and develop locally. |
+| [README.md](../README.md) | Start quickly and find installation and contribution guides. |
+| [docs/GUIDE.md](GUIDE.md) | Install the tutor, use the instructor, practice in a terminal, manage profiles and explore projects. |
 | [AGENTS.md](../AGENTS.md) | Instruct future coding agents to read and update handoff notes. |
 | [GEMINI.md](../GEMINI.md) | Give Gemini CLI repository-specific development instructions. |
 | [docs/DECISIONS.md](DECISIONS.md) | Capture decisions, evidence, stopping points and next actions. |

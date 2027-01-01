@@ -24,6 +24,7 @@ function model(
   project,
   diagnosis,
   mastery,
+  pass,
 ) {
   const count = lessons.filter((l) => history[l.id]?.passes).length
   const common = { count, total: lessons.length, mastery }
@@ -77,6 +78,9 @@ function model(
   return {
     ...common,
     title: l.name,
+    lessonKey: session.id + '/' + session.started,
+    pass,
+    signature: l.signature,
     stage:
       'Stage ' + journey.stage(l.id).index + ' · ' + journey.stage(l.id).title,
     scene: guided ? visuals.preferred(l.id) : undefined,
@@ -109,7 +113,7 @@ function model(
       session.observed && l.experiment
         ? l.signature + ' · ' + l.experiment.repair
         : l.task,
-    step: text || (guided ? 'Reading your code…' : l.task),
+    step: text,
     line: guided ? line : undefined,
     concept: guided ? l.concept : undefined,
     example: guided
@@ -119,7 +123,7 @@ function model(
       : undefined,
     hint:
       guided && session.hints > 0
-        ? l.hints[Math.min(session.hints - 1, l.hints.length - 1)]
+        ? l.hints[(session.hints - 1) % l.hints.length]
         : undefined,
     previous: guided ? previous : undefined,
     command:
@@ -145,6 +149,7 @@ function model(
     busy,
     actions: [
       'check',
+      'submit',
       'mastery',
       'progress',
       ...(session.failures >= 3 ? ['compare'] : []),
@@ -153,6 +158,7 @@ function model(
         ? [
             'explainLine',
             'experiment',
+            'mentor',
             'reviewBasics',
             'explainTerminal',
             'glossary',
@@ -189,54 +195,81 @@ function markup() {
  #step{white-space:pre-wrap;margin:0}code{display:block;padding:8px;font:var(--vscode-editor-font-size) var(--vscode-editor-font-family);white-space:pre-wrap;background:var(--vscode-textCodeBlock-background);margin:6px 0}
  button{cursor:pointer;font:inherit;padding:6px;border:1px solid var(--vscode-contrastBorder,transparent);border-radius:3px;background:var(--vscode-button-secondaryBackground);color:var(--vscode-button-secondaryForeground);flex:1 1 74px}
  button:hover{background:var(--vscode-button-secondaryHoverBackground)}button:focus-visible{outline:2px solid var(--vscode-focusBorder);outline-offset:2px}
- button:first-child{flex-basis:100%;background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
- button:first-child:hover{background:var(--vscode-button-hoverBackground)}button:disabled{opacity:.6}nav{margin-top:12px}
+ #dock{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
+ #dock button{flex:1 1 55px}
+ #dock button.primary{background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
+ #dock button.primary:hover{background:var(--vscode-button-hoverBackground)}
+ button:disabled{opacity:.55;cursor:default}
  [hidden]{display:none!important}
- #dock{position:sticky;top:0;z-index:1;background:var(--vscode-sideBar-background,var(--vscode-editor-background));padding:5px 0}
- #dock button{width:100%}
- #tabs{display:flex;gap:4px;margin:10px 0}
- #tabs button{flex:1;background:transparent;color:inherit;border-bottom:2px solid transparent}
- #tabs button[aria-pressed=true]{border-bottom-color:var(--vscode-focusBorder);font-weight:bold}
+ #brief{position:sticky;top:0;z-index:1;background:var(--vscode-sideBar-background,var(--vscode-editor-background));padding:8px 0}
+ #task{white-space:pre-wrap;margin-bottom:5px}
+ #signature{color:var(--vscode-textPreformat-foreground)}
+ #prompt{max-height:35vh;overflow:auto}
  #save{color:var(--vscode-editorWarning-foreground)}
  #scene{width:100%;padding:6px;background:var(--vscode-dropdown-background);color:var(--vscode-dropdown-foreground)}
  .large,.large code{font-size:110%}.larger,.larger code{font-size:120%}
  #scores,#stages p{white-space:pre-line}
- #picture{min-height:6em}
- summary{cursor:pointer}
- @media(forced-colors:active){button,select{border:1px solid ButtonText}#tabs button[aria-pressed=true]{outline:2px solid Highlight}}
+ #picture{min-height:5em}
+ #picture div{padding:5px 8px;font-family:var(--vscode-editor-font-family);white-space:pre-wrap;border-left:2px solid transparent}
+ #picture div:first-child{font-weight:bold;background:var(--vscode-textCodeBlock-background)}
+ #picture .changed{border-color:var(--vscode-focusBorder);background:var(--vscode-textBlockQuote-background)}
+ #timeline{display:flex;gap:3px;margin:8px 0}
+ #timeline span{flex:1;height:4px;background:var(--vscode-descriptionForeground);opacity:.35}
+ #timeline .filled{background:var(--vscode-progressBar-background);opacity:1}
+ #stepbox{margin:5px 0 12px}
+ #success{font-weight:bold;color:var(--vscode-testing-iconPassed,var(--vscode-foreground))}
+ #intro{margin:5px 0 12px;padding:10px;background:var(--vscode-textBlockQuote-background)}
+ summary{cursor:pointer;padding:9px 0;font-weight:600}
+ details{border-top:1px solid var(--vscode-panel-border,var(--vscode-contrastBorder))}
+ details[open]{padding-bottom:10px}
+ nav:empty{display:none}nav{margin-bottom:10px}
+ #font{flex:none;background:transparent;color:inherit;padding:2px 5px}
+ #level,#stage{display:block}
+ @media(max-height:420px){#brief{position:static}#prompt{max-height:none}}
+ @media(forced-colors:active){button,select{border:1px solid ButtonText}#picture .changed{outline:1px solid Highlight}}
  </style></head><body>
- <header><span id="mode"></span><span id="count"></span></header><progress aria-label="Course progress"></progress>
- <small id="stage"></small> <small id="level"></small>
- <div id="dock"></div>
- <small id="save" role="status"></small>
- <h1 id="title"></h1><p id="task"></p>
- <div id="tabs" role="group" aria-label="Instructor section"><button id="tab-learn">Learn</button><button id="tab-practice">Practice</button><button id="tab-review">Review</button><button id="font" aria-label="Cycle text size">Aa</button></div>
- <nav aria-label="Lesson controls"></nav>
- <section id="dashboard" hidden><h2>Your next session</h2><p id="advice"></p><p id="scores"></p><h2>Learning path</h2><div id="stages"></div></section>
- <details id="visual" hidden><summary>Visualize execution</summary><p>Illustration of one possible run. Your program can behave differently.</p>
- <select id="scene" aria-label="Illustration"></select><code id="picture" aria-live="polite"></code><p id="number"></p>
- <button id="prev">Previous</button> <button id="play">Play</button> <button id="next">Next</button> <button id="rewind">Reset</button></details>
- <section id="trace" hidden><h2>Lesson walkthrough</h2><code id="diagram"></code><p id="caption"></p><button id="back">Back</button> <button id="forward">Next</button></section>
- <section id="discussion" hidden aria-live="polite">
- <h2 id="phase"></h2><p id="question"></p><p id="probe"></p><div id="responses"></div>
- </section>
- <section id="stepbox" aria-live="polite"><h2 id="label"></h2><p id="step"></p></section>
- <section id="explain" hidden>
- <h2 id="errorTitle"></h2><small id="where"></small><code id="evidence"></code>
+ <header><span id="mode"></span><span id="count"></span><button id="font" aria-label="Cycle text size">Aa</button></header>
+ <div id="brief">
+ <h1 id="title"></h1>
+ <div id="prompt"><code id="signature"></code><p id="task"></p></div>
+ <div id="dock"></div><div id="success" role="status"></div>
+ </div>
+ <aside id="intro" hidden><p><b>Run</b> checks your code here. After a ✓, <b>Submit</b> saves it and continues the course.</p><p>Use <b>Hint</b> for a local clue or open <b>Learn</b> for a walkthrough.</p><button id="dismiss">Got it</button></aside>
+ <section id="stepbox" role="status" hidden><h2 id="label"></h2><p id="step"></p></section>
+ <details id="reflection" hidden><summary>Review your solution</summary><p id="reviewNote"></p></details>
+ <details id="explain" hidden><summary id="errorTitle"></summary>
+ <small id="where"></small><code id="evidence"></code>
  <p id="meaning"></p><h2>What to try</h2><p id="fix"></p>
  <code id="sample"></code><code id="guide"></code>
  <details><summary>Compiler and test output</summary><code id="raw"></code></details>
- </section>
- <section id="solutionbox" hidden><h2>Worked solution</h2><p>Compare the failing line with this version. Type the fix yourself and run the checks again.</p><code id="solution"></code></section>
+ </details>
+ <details id="solutionbox" hidden><summary>Worked solution</summary><code id="solution"></code></details>
  <details id="second" hidden><summary>Compare a second approach</summary><p id="reason"></p><code id="alternate"></code></details>
- <section id="hintbox" hidden><h2>Last hint</h2><p id="hint"></p></section>
- <section id="previousbox" hidden><h2>Previous feedback</h2><small>Code changed; run and check again</small><p id="previous"></p></section>
- <section id="learn"><h2>Why it works</h2><p id="concept"></p><h2>Example</h2><code id="example"></code></section>
- <section id="commands"><h2>In your terminal</h2><small>Save your file first</small><code id="command"></code><p id="why"></p></section>
+ <details id="hintbox" hidden><summary>Last hint</summary><p id="hint"></p></details>
+ <details id="previousbox" hidden><summary>Previous feedback</summary><p id="previous"></p></details>
+ <nav id="extra" aria-label="Other actions"></nav>
+ <details id="visual" hidden><summary>Visualize execution</summary>
+ <select id="scene" aria-label="Illustration"></select><div id="timeline" aria-hidden="true"></div>
+ <div id="picture" aria-live="polite"></div><small id="number"></small>
+ <nav aria-label="Illustration controls"><button id="prev">Previous</button> <button id="play">Play</button> <button id="next">Next</button> <button id="rewind">Reset</button></nav></details>
+ <details id="learn" hidden><summary>Learn</summary>
+ <p id="concept"></p><code id="example"></code>
+ <nav id="learning" aria-label="Learning tools"></nav>
+ <details id="trace" hidden><summary>Lesson walkthrough</summary><code id="diagram"></code><p id="caption"></p><button id="back">Back</button> <button id="forward">Next</button></details>
+ <details id="discussion" hidden><summary>Practice question</summary><div aria-live="polite">
+ <h2 id="phase"></h2><p id="question"></p><p id="probe"></p><div id="responses"></div>
+ </div></details></details>
+ <details id="practice" hidden><summary>Practice</summary><nav id="tools" aria-label="Practice tools"></nav>
+ <div id="commands"><small id="save"></small><code id="command"></code><p id="why"></p></div></details>
+ <details id="review" hidden><summary>Review &amp; course</summary>
+ <small id="stage"></small> <small id="level"></small>
+ <progress aria-label="Course progress"></progress>
+ <nav id="course" aria-label="Course tools"></nav>
+ <section id="dashboard" hidden><h2>Your next session</h2><p id="advice"></p><p id="scores"></p><h2>Learning path</h2><div id="stages"></div></section></details>
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
  const panel=(${require('./lessons/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
- const names={profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run and Check',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const names={profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run',submit:'Submit',mentor:'Ask a mentor / copy prompt',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length
@@ -274,13 +307,37 @@ function markup() {
      option(c.choices.length?'Just tell me':'Compare your reasoning','tell')
    }
  }
- let previous='',lastLabels=''
+ el('dismiss').onclick=()=>{el('intro').hidden=true;api.postMessage('dismissIntro')}
+ function group(action,m){
+   if(action===m.actions[0])return 'dock'
+   if(!m.lessonKey)return 'extra'
+   if(['submit','help'].includes(action))return 'dock'
+   if(['experiment','explainLine','reviewBasics','glossary','mentor'].includes(action))return 'learning'
+   if(['terminal','explainTerminal','lab','auto','setupCheck','toggle'].includes(action))return 'tools'
+   if(action==='compare')return 'extra'
+   return 'course'
+ }
+ let previous='',lastLabels='',lessonKey
+
  window.addEventListener('message',({data:m})=>{
-  for(const id of ['title','task','step','mode','concept','example','command','why','hint','previous','solution']){
+  if(lessonKey!==m.lessonKey){
+    lessonKey=m.lessonKey
+    for(const section of document.querySelectorAll('details'))section.open=false
+    el('prompt').scrollTop=0
+    window.scrollTo(0,0)
+    index=0
+  }
+  const signature=m.signature && m.task?.startsWith(m.signature+' · ')?m.signature:''
+  el('signature').hidden=!signature
+  if(el('signature').textContent!==signature)el('signature').textContent=signature
+  const task=signature?m.task.slice(signature.length+3):m.task||''
+  if(el('task').textContent!==task)el('task').textContent=task
+  el('task').hidden=!task
+  el('intro').hidden=!m.intro
+  for(const id of ['title','step','mode','concept','example','command','why','hint','previous','solution']){
     const value=m[id]||''
     if(el(id).textContent!==value)el(id).textContent=value
   }
-  el('second').hidden=!m.alternative
   el('reason').textContent=m.alternative?.why||''
   el('alternate').textContent=m.alternative?.code||''
   const d=m.diagnosis||{}
@@ -301,12 +358,26 @@ function markup() {
   discuss(m)
   const progress=document.querySelector('progress')
   progress.max=m.total;progress.value=m.count
-  el('label').textContent=m.line?'Line '+m.line+' · Check this':'Next step'
-  el('solutionbox').hidden=!m.solution;el('learn').hidden=!m.concept;el('commands').hidden=!m.command;el('hintbox').hidden=!m.hint;el('previousbox').hidden=!m.previous
-  el('task').hidden=m.task===m.step||!m.task
-  const nav=document.querySelector('nav'), key=m.actions.join()+m.title+m.auto+m.mastery?.placement
+  const done=m.pass&&!m.busy
+  el('stepbox').hidden=!m.step||m.step===m.task||!!(done&&m.step!==m.hint)
+  el('label').hidden=!!done||!m.line
+  el('label').textContent=m.line?'Line '+m.line:''
+  const status=done?(m.pass.submitted?'✓ Submitted':'✓ All checks passed'):''
+  if(el('success').textContent!==status)el('success').textContent=status
+  el('reflection').hidden=!done||!m.pass.review
+  el('reviewNote').textContent=m.pass?.review||''
+  el('solutionbox').hidden=!m.solution||!!done
+  el('second').hidden=!m.alternative||!!done
+  el('learn').hidden=!m.concept
+  el('commands').hidden=!m.command
+  el('practice').hidden=!m.command
+  el('review').hidden=!m.lessonKey
+  el('hintbox').hidden=!m.hint||m.hint===m.step||!!done
+  el('previousbox').hidden=!m.previous||!!m.diagnosis
+  const key=m.actions.join()+m.title+m.auto+m.mastery?.placement
   if(previous!==key){
-   previous=key;nav.replaceChildren();el('dock').replaceChildren()
+   previous=key
+   for(const id of ['dock','extra','learning','tools','course'])el(id).replaceChildren()
    for(const action of m.actions){
     const b=document.createElement('button')
     b.textContent=action==='auto'?(m.auto?'Auto: On':'Auto: Off'):m.paused?'Resume':names[action]
@@ -314,25 +385,39 @@ function markup() {
     if(action==='startProject'&&m.mode==='Independent project')b.textContent='New Attempt'
     b.onclick=()=>api.postMessage(action)
     b.dataset.action=action
-    if(action===m.actions[0])el('dock').append(b)
-    else nav.append(b)
+    el(group(action,m)).append(b)
    }
-
   }
   panel(m)
-  const labels=Array.from(document.querySelectorAll('#dock button,nav button:not([hidden])'),b=>b.textContent)
+  for(const b of document.querySelectorAll('button[data-action]')){
+    const a=b.dataset.action
+    const submit=a==='submit'
+    if(a==='help')b.textContent=m.hint?'Next hint':'Hint'
+    if(submit)b.title=done?'Submit the passing version':'Run successfully to enable Submit'
+    b.disabled=(!!m.busy && !(a==='auto'&&m.auto)) || (submit && (!done||m.pass.submitted))
+    b.classList.toggle('primary',done?submit:a===m.actions[0])
+  }
+  const labels=Array.from(document.querySelectorAll('#dock button,#extra button'),b=>b.textContent)
   if(labels.join()!==lastLabels){api.postMessage({rendered:labels});lastLabels=labels.join()}
-  for(const b of document.querySelectorAll('#dock button,nav button'))b.disabled=!!m.busy && b.textContent!=='Auto: On'
  })
  api.postMessage('ready')
  </script></body></html>`
 }
 function register(vscode, context, onRender = () => {}) {
   let view, state
+  let welcomed = context.workspaceState?.get('runSubmitIntro', false)
+  function dismissIntro() {
+    welcomed = true
+    context.workspaceState?.update('runSubmitIntro', true)
+  }
   const discuss = require('./lessons/dialogue').discussion()
   const send = () => {
     if (view?.visible && state)
-      view.webview.postMessage({ ...state, card: discuss(state.discussion) })
+      view.webview.postMessage({
+        ...state,
+        intro: !!state.discussion && !welcomed,
+        card: discuss(state.discussion),
+      })
   }
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('goDrill.instructor', {
@@ -343,6 +428,7 @@ function register(vscode, context, onRender = () => {}) {
           if (view !== v) return
           if (Array.isArray(action?.rendered)) onRender(action.rendered)
           else if (action === 'ready') send()
+          else if (action === 'dismissIntro') dismissIntro()
           else if (
             state?.discussion &&
             action?.discussion === state.discussion.key
@@ -371,6 +457,7 @@ function register(vscode, context, onRender = () => {}) {
   )
   return (value) => {
     state = value
+    if (!welcomed && state.pass) dismissIntro()
     send()
   }
 }

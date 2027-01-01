@@ -2,6 +2,23 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Install 0.19.0 in the existing Docker VS Code attachment
+
+- **Start** — Resume Guided lesson 12, Unicode. Save any unsaved edits and use Developer: Reload Window if the open window still shows the previous controls.
+- **Publish** — Use GitHub main at `e67eb12` as the base. Include the updated extension, `Go-Tutor.html`, `docs/GUIDE.md` and `tests/submission.test.js`. Keep `problems.txt` local.
+- **Verify** — Pass all 302 checks with `npm run check`. Match `dist/go-coach.vsix` to the source and verify its checksum in Docker. Confirm VS Code Server registration at 0.19.0 and load the installed `src/instructor.js` with the Unicode task and separate Run and Submit commands. Compare SHA-256 checksums for the saved Go file and checkpoint before and after installation. Both stayed unchanged.
+- **Stop** — Leave the running container and open windows intact. Keep the separate browser editor image unchanged. Live window activation remains unverified.
+- **Next** — Confirm the new controls in the reloaded learner window. Follow `docs/PILOT.md` for the learner pilot.
+
+## Separate checking from advancement in 0.19.0
+
+- **Start** — Use the local `dist/go-coach.vsix` in an isolated VS Code profile. Open Guided lesson 4 and compare the two division orders under Visualize execution.
+- **Change** — Keep the task and Run, Submit and Hint visible in `src/instructor.js`. Group optional tools and highlight changed states in `src/lessons/panel.js`. Match all 75 lessons to illustrations in `src/lessons/visuals.js` and refresh `Go-Tutor.html`. Shorten new starter comments in `src/course.js` and move detailed setup and learning instructions from `README.md` to `docs/GUIDE.md`.
+- **Require** — Check the current session, document and version in `src/extension.js` before submitting a pass. Keep automatic runs on the same lesson. Retain one-attempt assessment failures. Offer local follow-up hints and previewed prompt copying when no chat provider is installed.
+- **Verify** — Pass 301 checks with `npm run check`, then pass 23 focused checks including the new `tests/submission.test.js` with real Go and a simulated editor. Verify stale edits, failed mean, single advancement on double submit and provider-free copying. Pass the isolated VS Code host, VSIX build and archive check, 47 offline examples and Git whitespace checks.
+- **Stop** — Leave the installed tutor, learner work and untracked `problems.txt` unchanged. Keep changes local. Test no external model. No outstanding build blocker.
+- **Next** — Obtain approval before updating the live Docker attachment. Verify the compact view at the learner's preferred width and run the accessibility pilot in `docs/PILOT.md`.
+
 ## Resume from the installed 0.18.0 tutor
 
 - **Start** — Open the existing Docker VS Code attachment with `./go-tutor start`. Resume lesson 4, Number conversions, in Guided mode. Use Developer: Reload Window if an old window is still active.

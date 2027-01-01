@@ -2,9 +2,7 @@
 function controls(el, scenes) {
   let timer,
     index = 0,
-    page = 'learn',
     title = '',
-    model,
     font = 0
   const topics = Object.keys(scenes)
   const select = el('scene')
@@ -16,8 +14,24 @@ function controls(el, scenes) {
   }
   function paint() {
     const frames = scenes[select.value]
-    el('picture').textContent = frames[index]
-    el('number').textContent = index + 1 + ' of ' + frames.length
+    const before = frames[index - 1]?.split('\n') || []
+    el('picture').replaceChildren(
+      ...frames[index].split('\n').map((text, i) => {
+        const row = document.createElement('div')
+        row.textContent = text
+        if (index && before[i] !== text) row.className = 'changed'
+        return row
+      }),
+    )
+    el('timeline').replaceChildren(
+      ...frames.map((_, i) => {
+        const mark = document.createElement('span')
+        if (i <= index) mark.className = 'filled'
+        return mark
+      }),
+    )
+    el('number').textContent =
+      'Illustration · ' + (index + 1) + ' of ' + frames.length
     el('prev').disabled = index === 0
     el('next').disabled = index === frames.length - 1
     if (el('next').disabled) pause()
@@ -52,69 +66,10 @@ function controls(el, scenes) {
     document.body.classList.toggle('larger', font === 2)
     el('font').textContent = ['Aa', 'Aa +', 'Aa ++'][font]
   }
-  const areas = {
-    learn: ['trace', 'discussion', 'learn', 'visual'],
-    practice: ['commands'],
-    review: ['dashboard'],
-  }
-  const actionPage = {
-    experiment: 'learn',
-    explainLine: 'learn',
-    reviewBasics: 'learn',
-    glossary: 'learn',
-    mastery: 'review',
-    progress: 'review',
-    stageCheck: 'review',
-    startProject: 'review',
-    path: 'review',
-    portfolio: 'review',
-    profiles: 'review',
-    terminal: 'practice',
-    explainTerminal: 'practice',
-    lab: 'practice',
-    auto: 'practice',
-    setupCheck: 'practice',
-    toggle: 'practice',
-  }
-  function render() {
-    const tabs = !!model.discussion
-    el('tabs').hidden = !tabs
-    for (const area of Object.keys(areas)) {
-      el('tab-' + area).setAttribute(
-        'aria-pressed',
-        page === area ? 'true' : 'false',
-      )
-      for (const id of areas[area]) {
-        const present = {
-          trace: model.trace?.length,
-          discussion: model.card,
-          learn: model.concept,
-          visual: tabs,
-          commands: model.command,
-          dashboard: tabs,
-        }[id]
-        el(id).hidden = !present || (tabs && page !== area)
-      }
-    }
-    for (const button of document.querySelectorAll('nav button')) {
-      const group =
-        button.dataset.action === 'path' && !model.mastery?.profile
-          ? ''
-          : actionPage[button.dataset.action]
-      button.hidden = !!(tabs && group && group !== page)
-    }
-    if (!tabs || page !== 'learn') pause()
-  }
-  for (const name of Object.keys(areas))
-    el('tab-' + name).onclick = () => {
-      page = name
-      render()
-    }
   return (m) => {
-    model = m
-    if (title !== m.title) {
-      page = 'learn'
-      title = m.title
+    el('visual').hidden = !m.discussion
+    if (title !== m.lessonKey) {
+      title = m.lessonKey
       select.selectedIndex = m.scene || 0
       move(0)
     }
@@ -125,7 +80,8 @@ function controls(el, scenes) {
       ? 'Unsaved edits · Terminal uses the saved file.'
       : ''
     const d = m.mastery?.dashboard
-    if (d) {
+    el('dashboard').hidden = !d
+    if (d && m.lessonKey) {
       el('advice').textContent = d.advice
       el('scores').textContent = [
         d.independent + ' of ' + m.total + ' independent skills',
@@ -156,7 +112,6 @@ function controls(el, scenes) {
         el('stages').append(row)
       }
     }
-    render()
   }
 }
 module.exports = controls

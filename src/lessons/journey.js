@@ -107,7 +107,7 @@ const intro = {
     ],
     [
       'See your first result',
-      'Type the program below the comments. Save, then enter go run main.go in Terminal. Read the output. Run and Check grades the open editor. Later lessons use go test -v to call your functions.',
+      'Run checks your editor text. A tick means it passed. Submit saves the passing version and continues the course.',
     ],
   ],
   add: [

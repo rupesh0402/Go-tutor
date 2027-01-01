@@ -21,7 +21,7 @@ test('live feedback distinguishes grouped inputs, mixed types and return types',
     /int, string/,
   )
   const valid = src.replace('y string', 'y int')
-  assert.match(guidance('add', valid, await inspect(valid)), /Run and Check/)
+  assert.match(guidance('add', valid, await inspect(valid)), /Ready to run/)
 })
 test('behavior alone cannot pass declaration, branch or loop exercises', async () => {
   for (const [id, body] of Object.entries({

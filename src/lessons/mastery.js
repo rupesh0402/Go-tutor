@@ -633,7 +633,7 @@ async function tutor(ui, state, history, save, launch, showMap) {
           detail:
             kind === 'learn'
               ? 'Pass this exercise before the recall check.'
-              : 'Work in a fresh folder without hints. Use Run and Check. A failed submission schedules another review. Your previous file stays intact.',
+              : 'Work in a fresh folder without hints. Run the check, then Submit a pass. A failed run schedules another review. Your previous file stays intact.',
         },
         'Open exercise',
       )

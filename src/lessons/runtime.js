@@ -4,7 +4,7 @@ module.exports = [
     id: 'closedlab',
     title: 'Predict a closed channel panic',
     signature: 'func publish(v int) <-chan int',
-    goal: 'Experiment. Type the example and select Run and Check. Then fix the order. Return a channel containing v exactly once, followed by closure.',
+    goal: 'Explore what happens when a send follows a close. Return a channel containing v exactly once, followed by closure.',
     concept:
       'Follow the send, close and receive operations in order. Predict which operation stops the program.',
     example:
@@ -61,7 +61,7 @@ module.exports = [
     id: 'escape',
     title: 'Escape analysis and pointer ownership',
     signature: 'func pointers(nums []int) []*int',
-    goal: 'Return distinct pointers to copies of each value. Mutating one must not change the input or other results. Inspect compiler decisions with go test -gcflags=-m=2.',
+    goal: 'Return distinct pointers to copies of each value. Mutating one must not change the input or other results.',
     concept:
       'Go keeps an addressable value alive when it escapes its scope. Compiler diagnostics reveal placement for a specific build.',
     example: 'v := 4; p := &v',
@@ -93,7 +93,7 @@ module.exports = [
     id: 'allocations',
     title: 'Benchmark a hot path',
     signature: 'func appendID(dst []byte, id int64) []byte',
-    goal: 'Append the decimal ID to dst. Reuse spare capacity. Run the generated benchmarks, fuzz test and profiles from LAB.md.',
+    goal: 'Append the decimal ID to dst. Reuse spare capacity.',
     concept:
       'Measure allocations and CPU before optimizing. A benchmark comparison needs equivalent output and repeated samples.',
     example: 'strconv.AppendInt(buf, n, 10)',

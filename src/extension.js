@@ -90,7 +90,16 @@ exports.activate = async (context) => {
     borderColor: new vscode.ThemeColor('editorError.foreground'),
   })
   context.subscriptions.push(highlight)
-  let lastFeedback, autoRoot
+  let lastFeedback, autoRoot, verified, lessonActive, canSubmit
+  function currentPass() {
+    return verified &&
+      verified.run === session &&
+      verified.doc === current() &&
+      verified.version === current().version &&
+      active()
+      ? verified
+      : undefined
+  }
   const pending = coaching.scheduler()
   const canAuto = () =>
     active() &&
@@ -136,7 +145,7 @@ exports.activate = async (context) => {
           info.pkg === 'main' &&
           info['func:' + lesson().fn] > 0
         )
-          await submit(signal)
+          await runChecks(signal)
       } catch (e) {
         if (valid()) log.appendLine(e.message)
       }
@@ -149,6 +158,18 @@ exports.activate = async (context) => {
       automatic.text = autoState ? '$(zap) Auto: On' : 'Auto: Off'
       automatic.tooltip = 'Toggle automatic checks after typing'
       automatic.show()
+    }
+    const other = experiments.model() || projects.model()
+    const editing = !!(active() && !session.complete && !other)
+    if (editing !== lessonActive) {
+      lessonActive = editing
+      vscode.commands.executeCommand('setContext', 'goDrill.lesson', editing)
+    }
+    const result = editing && currentPass()
+    const ready = !!result && !result.submitted && !busy
+    if (canSubmit !== ready) {
+      canSubmit = ready
+      vscode.commands.executeCommand('setContext', 'goDrill.canSubmit', ready)
     }
     updateInstructor(
       instructor.model(
@@ -165,7 +186,7 @@ exports.activate = async (context) => {
           ? lastFeedback.text
           : undefined,
         autoState,
-        experiments.model() || projects.model(),
+        other,
         live ||
           (lastFeedback?.run === session &&
           lastFeedback?.doc === current() &&
@@ -180,6 +201,7 @@ exports.activate = async (context) => {
           learner: store.get('learner', 'Default'),
           unsaved: active() && current().isDirty,
         },
+        result && { review: result.review, submitted: result.submitted },
       ),
     )
     status.hide()
@@ -205,8 +227,8 @@ exports.activate = async (context) => {
           : [],
       )
       if (show && editor === ui.activeTextEditor) {
-        status.text = '$(book) ' + text.slice(0, 70)
-        status.tooltip = text + ' — Click to run and check'
+        status.text = (result ? '$(check) ' : '$(book) ') + text.slice(0, 70)
+        status.tooltip = text + ' — Run'
         status.show()
       }
     }
@@ -216,8 +238,7 @@ exports.activate = async (context) => {
     const token = ++revision
     clearTimeout(idle)
     clearTimeout(timer)
-    draw('')
-    if (!active()) return
+    if (!active()) return draw('')
     const doc = current()
     if (session.complete)
       return draw(
@@ -225,27 +246,25 @@ exports.activate = async (context) => {
           ? 'Mastery complete. Open Progress for your skill map.'
           : 'Coding path complete. Choose Mastery to keep learning.',
       )
-    if (busy) return draw('Checking your work…')
+    if (busy) return draw(currentPass() ? 'Submitting…' : 'Checking your work…')
+    const pass = currentPass()
+    if (pass) return draw(pass.submitted ? 'Submitted.' : 'All checks passed.')
     if (
       lastFeedback?.run === session &&
       lastFeedback.doc === doc &&
       lastFeedback.version === doc.version
     )
       return draw(lastFeedback.text, lastFeedback.line)
-    if (passedVersion === doc.version && passedDoc === doc)
-      return draw('Passed! Start Lesson to choose another exercise.')
     if (session.deadline) {
       const left = remaining()
       return draw(
         (left
           ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
-          : 'Time up · submit for review') +
-          ' · ' +
-          lesson().task,
+          : 'Time up · submit for review') + ' · Interview',
       )
     }
-    if (session.mode === 'Challenge' || session.reduced)
-      return draw(lesson().task)
+    if (session.mode === 'Challenge' || session.reduced) return draw('')
+    draw('')
     const run = session
     if ((run.autoHints || 0) < 2) {
       idle = setTimeout(async () => {
@@ -271,16 +290,11 @@ exports.activate = async (context) => {
         if (token === revision) {
           const message = guidance(session.id, src, info)
           draw(
-            isAuto() && message.includes('Run and Check')
-              ? 'Automatic checks on · pause typing to validate.'
-              : message,
+            message,
             instructor.location(info.error, doc),
-            info.error &&
-              !(lastFeedback?.run === session && lastFeedback?.diagnosis)
-              ? explain(info.error, src, lesson())
-              : undefined,
+            info.error ? explain(info.error, src, lesson()) : undefined,
           )
-          if (message.includes('Run and Check')) clearTimeout(idle)
+          if (message === 'Ready to run.') clearTimeout(idle)
         }
       } catch (error) {
         if (token === revision)
@@ -288,7 +302,6 @@ exports.activate = async (context) => {
       }
     }, 350)
   }
-  let passedDoc, passedVersion
   function command(name, fn) {
     context.subscriptions.push(
       vscode.commands.registerCommand('goDrill.' + name, fn),
@@ -348,7 +361,7 @@ exports.activate = async (context) => {
       continuous: true,
     }
     if (mode === 'Interview') session.deadline = Date.now() + 1200000
-    passedDoc = undefined
+    verified = undefined
     await save()
     await openSaved(true)
   }
@@ -419,7 +432,7 @@ exports.activate = async (context) => {
       {
         modal: true,
         detail:
-          'After edits pause for 1.8 seconds, Go Tutor executes the active guided exercise with your editor permissions. Successful checks save and advance. Only enable for your own trusted code. Turn off via Auto: On. Reload resets this permission.',
+          'After edits pause for 1.8 seconds, Go Tutor executes the active guided exercise with your editor permissions. Successful checks wait for Submit. Only enable for your own trusted code. Turn off via Auto: On. Reload resets this permission.',
       },
       'Enable auto checks',
     )
@@ -632,7 +645,7 @@ exports.activate = async (context) => {
           })
     if (!mode || current() !== doc) return
     disable()
-    passedDoc = undefined
+    verified = undefined
     session = {
       id: choice.id,
       reduced: mode === 'Guided' && !!history()[choice.id]?.independent,
@@ -712,9 +725,9 @@ exports.activate = async (context) => {
     if (projects.currentDir()) return projects.grade()
     if (busy) return
     pending.cancel()
-    await submit()
+    await runChecks()
   })
-  async function submit(signal) {
+  async function runChecks(signal) {
     if (busy || session?.complete) return
     if (!active() || !ws.isTrusted)
       return ui.showInformationMessage(
@@ -730,19 +743,24 @@ exports.activate = async (context) => {
       active() &&
       current() === doc &&
       doc.version === version
-    if (run.checked) return advance(run)
+    if (run.checked)
+      return ui.showInformationMessage(
+        'Already submitted. Use Continue Course.',
+      )
     let failure
     busy = true
     try {
       const ok =
         signal ||
         (await ui.showWarningMessage(
-          'Run this buffer with your permissions? Guided passes save the file and open the next lesson. Only run trusted code.',
+          run.assessment
+            ? 'Run this assessment with your permissions? A failed check ends this attempt and schedules review.'
+            : 'Run this buffer with your permissions? Only run trusted code.',
           { modal: true },
           'Run',
         ))
       if (!ok || !same()) return
-      lastFeedback = undefined
+      verified = lastFeedback = undefined
       const late = run.deadline && remaining() === 0
       refresh()
       if (!signal) await record('attempts')
@@ -797,7 +815,7 @@ exports.activate = async (context) => {
         if (signal) {
           failure = {
             diagnosis: explain(error.message, source, lesson()),
-            text: 'Automatic check found an issue. Review the explanation below.',
+            text: 'Automatic check failed.',
             line: instructor.location(error.message, doc),
           }
           lastFeedback = { run, doc, version, kind: 'check', ...failure }
@@ -820,7 +838,7 @@ exports.activate = async (context) => {
         const clue = run.mode === 'Guided' || reveal ? feedback : ''
         failure = {
           diagnosis: explain(error.message, source, lesson(), run.failures),
-          text: clue || 'Review the explanation below.',
+          text: clue || 'Check failed.',
           line: instructor.location(error.message, doc),
         }
         lastFeedback = { run, doc, version, kind: 'check', ...failure }
@@ -833,34 +851,44 @@ exports.activate = async (context) => {
         return
       }
       if (!same()) return
-      if (run.continuous || run.mode === 'Guided') {
-        if (doc.isDirty) {
-          if (!(await doc.save()))
-            return ui.showWarningMessage('Save your attempt before continuing.')
-          if (doc.getText() !== source)
-            return ui.showInformationMessage(
-              'Saving changed the program. Run and Check again to verify the saved version.',
-            )
-          if (
-            !same() &&
-            (run !== session ||
-              current() !== doc ||
-              doc.getText() !== source ||
-              !active())
-          )
-            return
-        }
-      }
-      if (!same()) return
       const review = require('./lessons/review').reviewSource(source, lesson())
-      log.appendLine('Review · ' + lesson().title + '\n' + review)
-      if (!signal && run.mode === 'Guided')
-        ui.showInformationMessage('Passed · ' + review)
-      if (signal) await record('attempts')
-      if (!same()) return
-      passedDoc = doc
-      passedVersion = version
+      verified = { run, doc, version, review, late, automatic: !!signal }
+      if (!signal) await showInstructor()
+    } finally {
+      busy = false
       refresh()
+    }
+  }
+
+  command('submit', async () => {
+    if (busy || !ws.isTrusted || !active() || session.complete) return
+    pending.cancel()
+    if (session.checked)
+      return ui.showInformationMessage(
+        'Already submitted. Use Continue Course.',
+      )
+    const result = currentPass()
+    if (!result || result.submitted)
+      return ui.showInformationMessage(
+        'Run the current version successfully before submitting.',
+      )
+    const { run, doc, review, late } = result
+    const source = doc.getText()
+    busy = true
+    try {
+      refresh()
+      if (run.continuous || run.mode === 'Guided') {
+        if (doc.isDirty && !(await doc.save()))
+          return ui.showWarningMessage('Save your attempt before continuing.')
+        if (doc.getText() !== source || doc.isDirty)
+          return ui.showInformationMessage(
+            'The file changed while saving. Run it again.',
+          )
+      }
+      if (currentPass() !== result) return
+      if (result.automatic) await record('attempts')
+      if (currentPass() !== result) return
+      log.appendLine('Review · ' + lesson().title + '\n' + review)
       const all = history()
       const row = all[run.id]
       if (!run.review) row.passes++
@@ -868,7 +896,8 @@ exports.activate = async (context) => {
         row.independent++
       if (!run.assessment) adaptive.schedule(all, lessons, run)
       await store.update('history', all)
-      if (session !== run || !active() || doc.getText() !== source) return
+      result.submitted = true
+      if (session !== run) return
       const state = skills()
       if (run.assessment) {
         mastery.record(state, { kind: run.assessment, id: run.id }, true)
@@ -963,13 +992,9 @@ exports.activate = async (context) => {
       )
     } finally {
       busy = false
-      if (failure && same()) {
-        refresh()
-        clearTimeout(timer)
-        draw(failure.text, failure.line)
-      } else refresh()
+      refresh()
     }
-  }
+  })
   command('help', async () => {
     if (!active()) return ui.showInformationMessage('Start a lesson first.')
     if (session.mode !== 'Guided')
@@ -979,28 +1004,44 @@ exports.activate = async (context) => {
       version = doc.version
     run.reduced = false
     const hints = lesson().hints
-    const message = hints[Math.min(run.hints++, hints.length - 1)]
+    const message = hints[run.hints++ % hints.length]
+    ++revision
+    clearTimeout(idle)
     clearTimeout(timer)
     lastFeedback = { run, doc, version, text: message }
     draw(message)
     await save()
     await record('hints')
-    const action = await ui.showInformationMessage(message, 'Ask AI')
-    if (!action || session !== run || !active() || current() !== doc) return
-    if (!vscode.lm)
-      return ui.showInformationMessage(
-        'VS Code language models unavailable. Local hints still work.',
-      )
-    const models = await vscode.lm.selectChatModels()
-    if (!models.length)
-      return ui.showInformationMessage('No VS Code chat model available.')
-    const pick = await ui.showQuickPick(
-      models.map((model) => ({
-        label: model.name,
-        description: model.vendor,
-        model,
-      })),
-    )
+    await showInstructor()
+  })
+  command('mentor', async () => {
+    if (!active() || session.mode !== 'Guided' || session.reduced) return
+    const run = session,
+      doc = current(),
+      version = doc.version
+    let models = []
+    try {
+      models = (await vscode.lm?.selectChatModels?.()) || []
+    } catch {
+      // A local prompt remains available without a provider.
+    }
+    const copy = {
+      label: 'Copy prompt for another chat',
+      description: 'Preview before copying',
+    }
+    const pick = models.length
+      ? await ui.showQuickPick(
+          [
+            copy,
+            ...models.map((model) => ({
+              label: model.name,
+              description: model.vendor,
+              model,
+            })),
+          ],
+          { title: 'Ask a mentor' },
+        )
+      : copy
     if (
       !pick ||
       session !== run ||
@@ -1022,6 +1063,26 @@ exports.activate = async (context) => {
       doc.version !== version
     )
       return
+    if (pick === copy) {
+      const accepted = await ui.showWarningMessage(
+        'Copy this prompt for another chat? Nothing is sent by Go Tutor.',
+        { modal: true, detail: prompt },
+        'Copy prompt',
+      )
+      if (
+        accepted === 'Copy prompt' &&
+        session === run &&
+        current() === doc &&
+        doc.version === version
+      ) {
+        await vscode.env.clipboard.writeText(prompt)
+        ui.setStatusBarMessage(
+          'Prompt copied. Paste it in your preferred chat.',
+          5000,
+        )
+      }
+      return
+    }
     const model = pick.model
     const consent = await ui.showWarningMessage(
       'Send to ' +
@@ -1088,7 +1149,7 @@ exports.activate = async (context) => {
     if (busy || tutoring || !ws.isTrusted) return
     if (session?.assessment) {
       const action = await ui.showInformationMessage(
-        'Independent exercise in progress. Submit with Run and Check.',
+        'Independent exercise in progress. Run your code, then Submit.',
         'Return to exercise',
         'Leave assessment',
       )
@@ -1209,7 +1270,7 @@ exports.activate = async (context) => {
           }
         }
         session = values.session
-        passedDoc = lastFeedback = undefined
+        verified = lastFeedback = undefined
       } finally {
         busy = false
         refresh()

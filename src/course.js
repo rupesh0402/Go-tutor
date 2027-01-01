@@ -7,18 +7,9 @@ function next(id, history) {
   return lessons.slice(i + 1).find((l) => !history[l.id]?.passes)
 }
 function plan(l) {
-  if (l.id === 'pair' || l.review) return l.task
-  return [
-    l.concept,
-    'Example — ' + l.example,
-    'Your turn — ' + l.task,
-    l.id === 'hello'
-      ? 'Start with package main below these comments. Import "fmt" and define func main(). Save before running go run main.go. EOF means Go reached the end of the file. For help use F1 → Go Drill Coach: Explain Terminal Error.'
-      : l.id === 'table'
-        ? 'Save and run go test -run TestAllowed -v. The coach also checks that your test catches broken implementations.'
-        : 'Save. Run go test -v in the lesson terminal. It runs the package tests in coach_test.go.',
-    'Open the lesson terminal with F1 → Go Drill Coach: Open Lesson Terminal. Click the book to submit and continue.',
-  ].join('\n\n')
+  if (!l.review && (l.experiment || l.id === 'sqlquery'))
+    return l.task + '\n\nExample — ' + l.example
+  return l.task
 }
 function starter(l) {
   const lines = plan(l)

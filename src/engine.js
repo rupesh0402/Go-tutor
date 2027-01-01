@@ -204,9 +204,7 @@ function guidance(id, src, info) {
     return id === 'hello'
       ? 'Inside main, call fmt.Println with your greeting in quotes. Which characters should appear on screen?'
       : lesson.goal
-  return id === 'hello'
-    ? 'Save, type go run main.go in the lesson terminal, then Run and Check.'
-    : 'Save, type go test -v in the lesson terminal, then Run and Check.'
+  return 'Ready to run.'
 }
 async function checkTests(dir, src, signal) {
   await fs.writeFile(path.join(dir, 'age_test.go'), src)

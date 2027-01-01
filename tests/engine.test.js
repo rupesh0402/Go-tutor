@@ -15,7 +15,7 @@ const hello =
   'package main\n// greeting\nimport ("fmt")\nfunc main(){fmt.Println("Hello, Go!")}'
 test('Go parser and actual output', async () => {
   const info = await engine.inspect(hello)
-  assert.match(engine.guidance('hello', hello, info), /Run and Check/)
+  assert.match(engine.guidance('hello', hello, info), /Ready to run/)
   await engine.check('hello', hello)
   await assert.rejects(
     engine.check('hello', hello.replace('Go!', 'Go')),

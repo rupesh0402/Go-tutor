@@ -11,7 +11,7 @@ function diagnosis(command, lesson, { wrongFolder, dirty, failed, output }) {
   if (wrongFolder)
     return 'This terminal is in another folder. Use Practice → Terminal to reopen the current lesson folder.'
   if (dirty)
-    return 'The terminal saw the last saved file. Save the editor, then repeat the command. Run and Check grades the open buffer.'
+    return 'The terminal saw the last saved file. Save the editor, then repeat the command. Run checks the open buffer.'
   if (!failed) return
   if (
     command === 'run' &&
