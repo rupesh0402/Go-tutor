@@ -44,7 +44,7 @@ function read(entries, initial) {
     const results = byId('results')
     results.replaceChildren()
     let count = 0
-    for (const group of ['Basics', 'Lessons', 'Projects']) {
+    for (const group of ['Cheatsheet', 'Basics', 'Lessons', 'Projects']) {
       const matches = all.filter(
         (p) =>
           p.group === group &&
@@ -89,6 +89,20 @@ function read(entries, initial) {
       add(main, 'h2', 'What to learn here')
       const nav = add(main, 'nav')
       for (const t of topics) link(nav, entries[t].title, id, t, t === topic)
+    }
+    if (item.rows) {
+      const names = add(main, 'nav')
+      for (const p of group)
+        link(names, p.title.split('· ')[1], p.id, undefined, p === item)
+      for (const [question, code] of item.rows) {
+        add(main, 'h3', question)
+        add(main, 'pre', code)
+      }
+      add(main, 'p', item.trap, 'trap')
+      example(item)
+      main.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+      return
     }
     const chapter = entries[topic]
     if (topics) add(main, 'h2', chapter.title)
@@ -138,6 +152,7 @@ function read(entries, initial) {
   }
   byId('home').onclick = () => go(home)
   byId('first').onclick = () => go('start')
+  byId('cheats').onclick = () => go('cheat-types')
   byId('search').oninput = contents
   byId('index').ontoggle = () => {
     if (byId('index').open) {
@@ -187,7 +202,7 @@ main>button{margin:.2rem .3rem .2rem 0}
 @media print{header,button{display:none}pre{color:black;background:white;border:1px solid}body{color:black;background:white}}
 </style></head><body>
 <header><strong>Go from zero</strong>
-<button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button>
+<button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button><button id="cheats">Cheatsheet</button>
 <details id="index"><summary>Find a topic, lesson or project</summary>
 <input id="search" type="search" aria-label="Search the guide" placeholder="Try append, maps or a project name">
 <div id="results"></div></details></header>

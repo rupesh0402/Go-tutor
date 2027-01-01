@@ -1,5 +1,11 @@
 # Decision log
 
+## Add a beginner cheatsheet
+
+- Add `src/lessons/cheatsheet.js`; show it in the guide and link it from the instructor.
+- Verify with `npm run check` on Go 1.22.
+- **Next:** rebuild `Go-Tutor.html` with `npm run build:offline`; try the button in VS Code.
+
 Read newest first. Resume at **Start**. Respect **Stop**.
 
 ## Show a recommended solution on a passing Run in 1.2.0

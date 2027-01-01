@@ -1,4 +1,5 @@
 const chapters = require('./chapters')
+const sheets = require('./cheatsheet')
 const lessons = require('../lesson')
 const { examples, program } = require('./foundations')
 const { guide } = require('./workbench')
@@ -225,6 +226,7 @@ function library() {
   const entries = Object.fromEntries(
     chapters.map((c) => [c.id, { ...c, group: 'Basics' }]),
   )
+  for (const s of sheets) entries[s.id] = { ...s, group: 'Cheatsheet' }
   for (const l of lessons) {
     const help = guide(l)
     entries[l.id] = {

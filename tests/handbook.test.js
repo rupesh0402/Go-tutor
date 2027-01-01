@@ -6,6 +6,7 @@ const { inspect, guidance, lessons } = require('../src/engine')
 const { run } = require('../src/lessons/experiment')
 const book = require('../src/lessons/handbook')
 const topics = require('../src/lessons/chapters')
+const sheets = require('../src/lessons/cheatsheet')
 
 test('every guided exercise and practice project has a reading route', () => {
   const entries = book.library()
@@ -16,7 +17,7 @@ test('every guided exercise and practice project has a reading route', () => {
   ]
   assert.equal(
     Object.keys(entries).length,
-    lessons.length + projects.length + topics.length,
+    lessons.length + projects.length + topics.length + sheets.length,
   )
   for (const l of [...lessons, ...projects]) {
     const item = entries[l.id]
@@ -64,6 +65,11 @@ for (const page of topics)
         page.question &&
         page.answer,
     )
+    assert.equal((await run(page.program)).trim(), page.output)
+  })
+for (const page of sheets)
+  test(page.title, async () => {
+    assert.ok(page.rows.length >= 5 && page.trap)
     assert.equal((await run(page.program)).trim(), page.output)
   })
 test('a map write still needs initialization after adding return, but assignment first is valid', async () => {

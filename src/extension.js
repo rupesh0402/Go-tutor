@@ -761,7 +761,7 @@ exports.activate = async (context) => {
     saveSkills,
   )
   let handbook
-  command('handbook', () => {
+  command('handbook', (page) => {
     const project = projects.model()
     if (
       project
@@ -774,6 +774,7 @@ exports.activate = async (context) => {
         'Open the beginner guide in Guided mode or project practice.',
       )
     const id =
+      (typeof page === 'string' && page) ||
       project?.book || (active() && !session.complete && session.id) || 'start'
     if (!handbook) {
       handbook = ui.createWebviewPanel(
