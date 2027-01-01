@@ -1,14 +1,17 @@
 // Quick-reference pages. Rows are [question, code]. Tests run every demo with Go.
 const sheets = []
-function sheet(id, title, imports, rows, demo, output, trap) {
+function sheet(id, title, imports, rows, demo, output, trap, decl = '') {
   const program = [
     'package main',
     imports
       .split(' ')
       .map((p) => `import "${p}"`)
       .join('\n'),
+    decl,
     'func main() {\n' + demo.replace(/^/gm, '    ') + '\n}',
-  ].join('\n\n')
+  ]
+    .filter(Boolean)
+    .join('\n\n')
   sheets.push({
     id: 'cheat-' + id,
     title: 'Cheatsheet · ' + title,
@@ -303,6 +306,187 @@ sheet(
   'n := 1\np := &n\n*p = 5\nerr := fmt.Errorf("load: %w", errors.ErrUnsupported)\nfmt.Println(n, errors.Is(err, errors.ErrUnsupported))',
   '5 true',
   'Using a nil pointer panics. Check errors before using the other result.',
+)
+
+sheet(
+  'flow',
+  'Conditions, loops and functions',
+  'fmt',
+  [
+    ['If with a setup step', 'if v, ok := m[k]; ok { }'],
+    [
+      'Switch (no break needed)',
+      'switch {\ncase n < 0:\ncase n == 0, n == 1:\ndefault:\n}',
+    ],
+    [
+      'All the loops',
+      'for i := 0; i < n; i++ { }\nfor n > 0 { }   // while\nfor { break }   // forever',
+    ],
+    [
+      'Several results',
+      'func div(a, b int) (int, int) { return a / b, a % b }',
+    ],
+    [
+      'Any number of arguments',
+      'func sum(nums ...int) int\nsum(1, 2); sum(s...)',
+    ],
+    ['Closure', 'count := 0\ninc := func() { count++ }'],
+    [
+      'Run when the function ends',
+      'defer f.Close()  // last deferred runs first',
+    ],
+  ],
+  'n := 0\ninc := func() { n++ }\ninc()\ninc()\ndefer fmt.Print("!")\nfmt.Print(n)',
+  '2!',
+  'Deferred calls run when the function returns, not at the end of a loop turn.',
+)
+
+sheet(
+  'interfaces',
+  'Interfaces and generics',
+  'fmt strings',
+  [
+    ['Define', 'type Shape interface { Area() float64 }'],
+    ['Satisfy it', 'Just write the methods. There is no "implements" keyword.'],
+    ['Any value', 'var x any = 5'],
+    [
+      'Get the type back',
+      'n, ok := x.(int)\nswitch v := x.(type) {\ncase string:\n}',
+    ],
+    ['Custom printing', 'func (u User) String() string { return u.Name }'],
+    ['Generic function', 'func First[T any](s []T) T { return s[0] }'],
+    [
+      'Limit the types',
+      '[T comparable]  // == works\n[T cmp.Ordered] // < works',
+    ],
+  ],
+  'var x any = "go"\nif s, ok := x.(string); ok {\n    fmt.Println(strings.ToUpper(s))\n}',
+  'GO',
+  'x.(int) without ok panics if x holds another type.',
+)
+
+sheet(
+  'heap',
+  'Heap, priority queue and linked list',
+  'container/heap container/list fmt sort',
+  [
+    [
+      'Make a min-heap',
+      'type MinHeap struct{ sort.IntSlice }\nfunc (h *MinHeap) Push(x any) { h.IntSlice = append(h.IntSlice, x.(int)) }\nfunc (h *MinHeap) Pop() any {\n    n := len(h.IntSlice)\n    v := h.IntSlice[n-1]\n    h.IntSlice = h.IntSlice[:n-1]\n    return v\n}',
+    ],
+    [
+      'Use it',
+      'h := &MinHeap{[]int{5, 2, 8}}\nheap.Init(h)\nheap.Push(h, 3)\nv := heap.Pop(h).(int) // smallest',
+    ],
+    [
+      'Max-heap',
+      'Add a Less method that returns h.IntSlice[i] > h.IntSlice[j]',
+    ],
+    ['Peek at the smallest', 'h.IntSlice[0]'],
+    [
+      'Linked list',
+      'l := list.New()\nl.PushBack(1); l.PushFront(0)\nfor e := l.Front(); e != nil; e = e.Next() { }',
+    ],
+  ],
+  'h := &MinHeap{[]int{5, 2, 8}}\nheap.Init(h)\nheap.Push(h, 1)\nl := list.New()\nl.PushBack(2)\nfmt.Println(heap.Pop(h), h.IntSlice[0], l.Front().Value)',
+  '1 2 2',
+  'Call heap.Push and heap.Pop, not your own methods, or the order breaks.',
+  'type MinHeap struct{ sort.IntSlice }\n\nfunc (h *MinHeap) Push(x any) { h.IntSlice = append(h.IntSlice, x.(int)) }\nfunc (h *MinHeap) Pop() any {\n    n := len(h.IntSlice)\n    v := h.IntSlice[n-1]\n    h.IntSlice = h.IntSlice[:n-1]\n    return v\n}',
+)
+
+sheet(
+  'patterns',
+  'Problem-solving patterns',
+  'fmt',
+  [
+    [
+      'Two pointers (sorted input)',
+      'l, r := 0, len(s)-1\nfor l < r {\n    sum := s[l] + s[r]\n    if sum == t { break }\n    if sum < t { l++ } else { r-- }\n}',
+    ],
+    [
+      'Sliding window (size k)',
+      'sum := 0\nfor i, v := range s {\n    sum += v\n    if i >= k { sum -= s[i-k] }\n}',
+    ],
+    [
+      'Seen before? (two sum)',
+      'seen := map[int]int{}\nfor i, v := range s {\n    if j, ok := seen[t-v]; ok { return j, i }\n    seen[v] = i\n}',
+    ],
+    [
+      'Binary search',
+      'lo, hi := 0, len(s)\nfor lo < hi {\n    mid := lo + (hi-lo)/2\n    if s[mid] < t { lo = mid + 1 } else { hi = mid }\n}',
+    ],
+    [
+      'Breadth-first search',
+      'q := []int{start}\nseen := map[int]bool{start: true}\nfor len(q) > 0 {\n    n := q[0]\n    q = q[1:]\n    for _, x := range graph[n] {\n        if !seen[x] { seen[x] = true; q = append(q, x) }\n    }\n}',
+    ],
+    [
+      'Depth-first search',
+      'func dfs(n int) {\n    if seen[n] { return }\n    seen[n] = true\n    for _, x := range graph[n] { dfs(x) }\n}',
+    ],
+  ],
+  's := []int{1, 3, 4, 7}\nl, r := 0, len(s)-1\nfor l < r && s[l]+s[r] != 7 {\n    if s[l]+s[r] < 7 {\n        l++\n    } else {\n        r--\n    }\n}\nfmt.Println(s[l], s[r])',
+  '3 4',
+  'Check the empty input and the one-item input before you trust a loop.',
+)
+
+sheet(
+  'files',
+  'Files, JSON, time and HTTP',
+  'encoding/json fmt time',
+  [
+    [
+      'Read / write a file',
+      'data, err := os.ReadFile("a.txt")\nerr = os.WriteFile("a.txt", data, 0o644)',
+    ],
+    [
+      'Struct to JSON and back',
+      'type U struct { Name string `json:"name"` }\nb, err := json.Marshal(u)\nerr = json.Unmarshal(b, &u)',
+    ],
+    [
+      'Time',
+      'start := time.Now()\ntime.Since(start)\ntime.Sleep(100 * time.Millisecond)',
+    ],
+    [
+      'Web request',
+      'res, err := http.Get(url)\nif err != nil { return err }\ndefer res.Body.Close()',
+    ],
+    [
+      'Small web server',
+      'http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {\n    fmt.Fprintln(w, "hi")\n})\nlog.Fatal(http.ListenAndServe(":8080", nil))',
+    ],
+  ],
+  'b, _ := json.Marshal(map[string]int{"a": 1})\nfmt.Println(string(b), 2*time.Second)',
+  '{"a":1} 2s',
+  'JSON only sees exported fields, the ones that start with a capital letter.',
+)
+
+sheet(
+  'testing',
+  'Testing and go commands',
+  'fmt',
+  [
+    [
+      'Test file and function',
+      '// add_test.go\nfunc TestAdd(t *testing.T) {\n    if got := Add(1, 2); got != 3 {\n        t.Errorf("got %d, want 3", got)\n    }\n}',
+    ],
+    [
+      'Table test',
+      'for _, tc := range []struct{ a, b, want int }{{1, 2, 3}} { }',
+    ],
+    [
+      'Run tests',
+      'go test -v ./...\ngo test -race ./...\ngo test -cover ./...',
+    ],
+    [
+      'Start a project',
+      'go mod init example.com/app\ngo get package\ngo mod tidy',
+    ],
+    ['Run, format, check', 'go run .\ngo build\ngo fmt ./...\ngo vet ./...'],
+    ['Read docs', 'go doc strings.Split'],
+  ],
+  'for _, tc := range []struct{ a, b, want int }{{1, 2, 3}} {\n    fmt.Println(tc.a+tc.b == tc.want)\n}',
+  'true',
+  'Test files must end in _test.go.',
 )
 
 module.exports = sheets

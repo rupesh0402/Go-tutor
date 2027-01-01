@@ -225,12 +225,16 @@ const ledgerSteps = [
 // Which quick-reference page helps with each reading topic.
 const refs = {}
 for (const [sheet, topics] of Object.entries({
-  types: 'start values functions',
+  types: 'start values',
+  flow: 'functions choices loops',
   math: 'arithmetic',
-  slices: 'slices append copying loops',
+  slices: 'slices append copying',
   maps: 'maps lookup',
   strings: 'text',
   channels: 'channels coordination',
+  interfaces: 'interfaces generic',
+  files: 'json http',
+  testing: 'testing',
   more: 'pointers structs errors io',
 }))
   for (const t of topics.split(' ')) refs[t] = 'cheat-' + sheet
