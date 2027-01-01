@@ -56,7 +56,7 @@ module.exports = [
     'return json.NewEncoder(w).Encode(map[string]int{"age":9})',
     'What happens to quotation marks in the name?',
     'Use w.Header().Set("Content-Type","application/json") before encoding.',
-    'w:=httptest.NewRecorder();var m map[string]string;if jsonReply(w,"A\\\"B")!=nil||w.Header().Get("Content-Type")!="application/json"||json.Unmarshal(w.Body.Bytes(),&m)!=nil||len(m)!=1||m["name"]!="A\\\"B"{t.Fatal("Check headers and escaping")}',
+    'w:=httptest.NewRecorder();var m map[string]string;if jsonReply(w,"A\\"B")!=nil||w.Header().Get("Content-Type")!="application/json"||json.Unmarshal(w.Body.Bytes(),&m)!=nil||len(m)!=1||m["name"]!="A\\"B"{t.Fatal("Check headers and escaping")}',
     ['encoding/json', 'net/http/httptest'],
   ),
 ]

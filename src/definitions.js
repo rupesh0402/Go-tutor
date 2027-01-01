@@ -37,7 +37,7 @@ function lesson(item, check) {
   if (item.id !== 'hello')
     check(
       text(item.signature) &&
-        /^func (\w+)[(\[]/.exec(item.signature)?.[1] === item.fn,
+        /^func (\w+)[([]/.exec(item.signature)?.[1] === item.fn,
       'Check function signature',
     )
   if (!['hello', 'table'].includes(item.id))

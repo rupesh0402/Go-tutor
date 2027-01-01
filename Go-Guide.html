@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-44f88cad5933d3cb1de76fda66f10aa2'; script-src 'nonce-44f88cad5933d3cb1de76fda66f10aa2'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-go-guide-static'; script-src 'nonce-go-guide-static'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Go from zero · Beginner guide</title>
-<style nonce="44f88cad5933d3cb1de76fda66f10aa2">
+<style nonce="go-guide-static">
 :root{color-scheme:light dark;--bg:#f9faf6;--ink:#1a343a;--accent:#00675c;--line:#c9d8d3;--tint:#e4f3ec;--warn:#b4561b}
 @media(prefers-color-scheme:dark){:root{--bg:#142124;--ink:#e5efed;--accent:#78dfc9;--line:#405655;--tint:#1c3637;--warn:#ffb379}}
 *{box-sizing:border-box}
@@ -42,7 +42,7 @@ main>button{margin:.2rem .3rem .2rem 0}
 <input id="search" type="search" aria-label="Search the guide" placeholder="Try append, maps or a project name">
 <div id="results"></div></details></header>
 <main id="reading" tabindex="-1"></main>
-<script nonce="44f88cad5933d3cb1de76fda66f10aa2">(function read(entries, initial) {
+<script nonce="go-guide-static">(function read(entries, initial) {
   const byId = (id) => document.getElementById(id)
   const all = Object.values(entries)
   const initialHash = location.hash.slice(1)
@@ -168,8 +168,7 @@ main>button{margin:.2rem .3rem .2rem 0}
       list(main, item.steps.slice(1))
       if (item.refs?.length) {
         add(main, 'h3', 'Quick reference')
-        for (const other of item.refs)
-          link(main, entries[other].title, other)
+        for (const other of item.refs) link(main, entries[other].title, other)
       }
       if (item.recap) {
         add(main, 'h3', 'Beginner lessons complete? Review before you move on')

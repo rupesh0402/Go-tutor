@@ -298,9 +298,8 @@ function library() {
   }
   return entries
 }
-function html(id = 'start') {
+function html(id = 'start', token = randomBytes(16).toString('hex')) {
   const entries = library()
-  const token = randomBytes(16).toString('hex')
   const source = JSON.stringify(entries).replaceAll('<', '\\u003c')
   const target = JSON.stringify(Object.hasOwn(entries, id) ? id : 'start')
   return require('./book-view').page(token, source, target)
@@ -309,5 +308,5 @@ module.exports = { library, html }
 if (require.main === module)
   require('node:fs').writeFileSync(
     require('node:path').resolve(__dirname, '../../Go-Guide.html'),
-    html(),
+    html('start', 'go-guide-static'),
   )

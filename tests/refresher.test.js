@@ -1,7 +1,12 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { lessons, check } = require('../src/engine')
-const { answer, detail, eligible, scheduler } = require('../src/lessons/coaching')
+const {
+  answer,
+  detail,
+  eligible,
+  scheduler,
+} = require('../src/lessons/coaching')
 const adaptive = require('../src/lessons/adaptive')
 test('interfaces follow five combined exercises', () => {
   assert.equal(lessons.length, 75)
@@ -64,7 +69,10 @@ test('a stub main cannot pass the invoice task', async () => {
   await assert.rejects(
     check(
       'invoice',
-      answer(lessons.lookup('invoice')).replace(/fmt.Println\(invoice.*\)/, 'fmt.Println(0)'),
+      answer(lessons.lookup('invoice')).replace(
+        /fmt.Println\(invoice.*\)/,
+        'fmt.Println(0)',
+      ),
     ),
     /Expected.*22.5/,
   )

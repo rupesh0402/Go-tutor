@@ -12,10 +12,7 @@ const lessons = require('../src/lesson')
 async function setup(t, id) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'tutor commands '))
   t.after(() => fs.rm(root, { recursive: true, force: true }))
-  const file = await create(
-    root,
-    lessons.lookup(id),
-  )
+  const file = await create(root, lessons.lookup(id))
   const cwd = path.dirname(file)
   const go = (...args) =>
     exec('go', args, { cwd, env: { ...process.env, GOWORK: 'off' } })
@@ -68,6 +65,9 @@ test('explain an empty saved main.go and recover in the lesson folder', async (t
     assert.match(result.fix, /Open Lesson Terminal/)
     return true
   })
-  await fs.writeFile(file, 'package main\nimport "fmt"\nfunc main(){fmt.Println("Hello, Go!")}')
+  await fs.writeFile(
+    file,
+    'package main\nimport "fmt"\nfunc main(){fmt.Println("Hello, Go!")}',
+  )
   assert.equal((await go('run', 'main.go')).stdout, 'Hello, Go!\n')
 })

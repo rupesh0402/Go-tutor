@@ -19,9 +19,15 @@ jobs:
           package-manager-cache: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.25.x'
+          go-version: '1.27.x'
           cache: false
+      - run: npm ci
+      - run: npm run lint
       - run: npm run check
+      - name: Check the committed guide is current
+        run: npm run build:guide && git diff --exit-code Go-Guide.html
+      - run: npm run build:offline && npm run test:offline
+      - run: xvfb-run -a node scripts/ci-host.js
       - run: npm run build:vsix
       - run: docker compose config --quiet
       - run: docker compose build

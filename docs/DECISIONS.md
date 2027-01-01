@@ -1,5 +1,11 @@
 # Decision log
 
+## Tighten CI and start splitting modules
+
+- Add lint, guide freshness, offline and editor tests to CI on Go 1.27.
+- Move the guide panel to `src/guide-panel.js`; test that lesson data is complete.
+- **Next:** confirm CI; continue splitting `src/extension.js`.
+
 ## Link the cheatsheet into lessons
 
 - Show quick references on lesson pages and a recap on lesson 18 in `handbook.js` and `book-view.js`.

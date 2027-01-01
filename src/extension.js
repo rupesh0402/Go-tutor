@@ -760,39 +760,13 @@ exports.activate = async (context) => {
     skills,
     saveSkills,
   )
-  let handbook
-  command('handbook', (page) => {
-    const project = projects.model()
-    if (
-      project
-        ? !project.book
-        : session &&
-          !session.complete &&
-          (session.assessment || session.mode !== 'Guided' || session.reduced)
-    )
-      return ui.showInformationMessage(
-        'Open the beginner guide in Guided mode or project practice.',
-      )
-    const id =
-      (typeof page === 'string' && page) ||
-      project?.book || (active() && !session.complete && session.id) || 'start'
-    if (!handbook) {
-      handbook = ui.createWebviewPanel(
-        'goDrill.handbook',
-        'Go from zero',
-        { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
-        {
-          enableScripts: true,
-          localResourceRoots: [],
-          retainContextWhenHidden: true,
-        },
-      )
-      handbook.onDidDispose(() => {
-        handbook = undefined
-      })
-      context.subscriptions.push(handbook)
-    } else handbook.reveal(handbook.viewColumn, true)
-    handbook.webview.html = require('./lessons/handbook').html(id)
+  require('./guide-panel')({
+    vscode,
+    context,
+    command,
+    projects,
+    active,
+    getSession: () => session,
   })
   command('check', async () => {
     if (experiments.model()) return experiments.execute()

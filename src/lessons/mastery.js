@@ -503,7 +503,8 @@ function record(s, task, correct, now = Date.now()) {
     if (kind === 'recall' || kind === 'final') r.recall = false
     if (kind !== 'teach') r.edge = false
     if (kind === 'edge') r.edgeMiss = true
-    if (['code', 'practical', 'final', 'retention'].includes(kind)) r.redo = true
+    if (['code', 'practical', 'final', 'retention'].includes(kind))
+      r.redo = true
     if (kind === 'final' || kind === 'practical') s.final = 0
     s.complete = false
   } else if (kind === 'code') r.redo = false

@@ -67,6 +67,11 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/lessons/terminal.js](../src/lessons/terminal.js) | Explain simple Go command failures in tutor-created terminals with shell integration. |
 | [docs/PILOT.md](../docs/PILOT.md) | Guide real-learner testing and release verification. |
 | [package.json](../package.json) | Declare extension entry point, Run and Submit toolbar actions, commands, menus, shortcuts, sidebar and npm scripts. |
+| [src/guide-panel.js](../src/guide-panel.js) | Open the beginner guide beside the editor. |
+| [eslint.config.js](../eslint.config.js) | Configure lint rules. |
+| [.prettierrc.json](../.prettierrc.json) | Set formatting style. |
+| [package-lock.json](../package-lock.json) | Pin development tools. |
+| [scripts/ci-host.js](../scripts/ci-host.js) | Download VS Code and run editor tests in CI. |
 | [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, run checks, submit verified passes and offer mentor prompt copying. |
 | [src/instructor.js](../src/instructor.js) | Keep the question in view, introduce Run and Submit once, show feedback and group optional tools. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |

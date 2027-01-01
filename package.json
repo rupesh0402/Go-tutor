@@ -236,6 +236,14 @@
     "build:guide": "node src/lessons/handbook.js",
     "build:workbook": "node scripts/workbook.js",
     "build:offline": "node scripts/offline.js",
-    "test:offline": "node scripts/check-offline.js"
+    "test:offline": "node scripts/check-offline.js",
+    "lint": "eslint . && prettier --check src scripts tests playground/worker.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "eslint": "9.39.1",
+    "globals": "16.5.0",
+    "prettier": "3.6.2",
+    "@vscode/test-electron": "2.5.2"
   }
 }

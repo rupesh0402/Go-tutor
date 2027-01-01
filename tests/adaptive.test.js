@@ -1,6 +1,12 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { miss, review, question, schedule, due } = require('../src/lessons/adaptive')
+const {
+  miss,
+  review,
+  question,
+  schedule,
+  due,
+} = require('../src/lessons/adaptive')
 const { lessons, check } = require('../src/engine')
 const { starter } = require('../src/course')
 const { model } = require('../src/instructor')

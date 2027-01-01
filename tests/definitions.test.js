@@ -38,3 +38,17 @@ test('reject unsafe project paths and incomplete graders and solutions', () => {
     assert.throws(() => check(change), /pipeline.js \[pipeline\]/)
   }
 })
+
+test('every lesson has its example, answer, quiz and reading route', () => {
+  const lessons = require('../src/lesson')
+  const { examples } = require('../src/lessons/foundations')
+  const answers = require('../src/lessons/answers')
+  const quiz = require('../src/lessons/exam')
+  const pages = require('../src/lessons/handbook').library()
+  for (const l of lessons) {
+    assert.ok(examples[l.id], l.id + ' example')
+    assert.ok(l.repair || answers[l.id], l.id + ' answer')
+    assert.ok(quiz[l.id], l.id + ' quiz')
+    assert.ok(pages[l.id]?.topics?.length, l.id + ' reading route')
+  }
+})

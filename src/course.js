@@ -118,4 +118,13 @@ function delay(run) {
     1000
   )
 }
-module.exports = { ensureLesson, upgrade, next, plan, starter, create, prepare, delay }
+module.exports = {
+  ensureLesson,
+  upgrade,
+  next,
+  plan,
+  starter,
+  create,
+  prepare,
+  delay,
+}

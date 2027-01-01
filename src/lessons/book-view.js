@@ -125,8 +125,7 @@ function read(entries, initial) {
       list(main, item.steps.slice(1))
       if (item.refs?.length) {
         add(main, 'h3', 'Quick reference')
-        for (const other of item.refs)
-          link(main, entries[other].title, other)
+        for (const other of item.refs) link(main, entries[other].title, other)
       }
       if (item.recap) {
         add(main, 'h3', 'Beginner lessons complete? Review before you move on')
