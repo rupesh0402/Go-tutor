@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; frame-src blob:">
 <title>Go Tutor · Offline practice</title>
 <style>
+#guide{width:min(96vw,52rem);padding:.6rem;border:1px solid var(--line);background:var(--surface);border-radius:12px}
+#guide::backdrop{background:#091b27aa}
+#reader{display:block;width:100%;height:78vh;margin-top:.5rem;border:0}
 *{box-sizing:border-box}body{margin:0;font:1rem/1.55 system-ui,sans-serif;color:#142f38;background:#f5f6f1}
 :root{--accent:#00695f;--surface:white;--sub:#45616a;--line:#cbd8d5}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
@@ -56,6 +59,7 @@ footer{max-width:94%;margin:1.5rem auto;color:var(--sub)}footer pre{max-height:2
 </aside>
 <article>
 <div class="row"><span id="position" class="eyebrow"></span><div><button id="prev">← Back</button> <button id="next">Next →</button></div></div>
+<button id="readFirst">Read first · Beginner guide →</button>
 <div class="row"><h1 id="title"></h1><button id="pin">Save for review</button></div>
 <div id="starter"></div>
 <p id="why"></p>
@@ -91,6 +95,8 @@ footer{max-width:94%;margin:1.5rem auto;color:var(--sub)}footer pre{max-height:2
 </article>
 </main>
 <footer><details><summary>Interpreter and licenses</summary><pre id="credits"></pre></details></footer>
+<dialog id="guide" aria-label="Go from zero"><form method="dialog"><button>Back to lesson</button></form>
+<iframe sandbox="allow-scripts" id="reader" title="Beginner guide"></iframe></dialog>
 <script>
 'use strict'
 /*FEEDBACK*/
@@ -102,6 +108,15 @@ const show=(id,text)=>{$(id).textContent=text}
 const drafts=new Map(), pins=new Set(), solved=new Set(), predictions=new Map()
 let kind='recall', cardIndex=0
 let practice=false,selected=0, step=0, worker, timer, size=0
+$('readFirst').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([data.handbook],{type:'text/html'}))
+ $('reader').src=url+'#'+data.lessons[selected].id
+ $('guide').onclose=()=>{
+  $('reader').removeAttribute('src')
+  URL.revokeObjectURL(url)
+ }
+ $('guide').showModal()
+}
 const intro={
  en:'A file holds your code. Look at main.go below. Go starts at func main(). Guess which words will share a line. Press Run example. Change Print to Println and run it again.',
  hi:'आपका कोड main.go फ़ाइल में है। Go प्रोग्राम func main() से शुरू होता है। अनुमान लगाएँ कि कौन से शब्द एक ही पंक्ति पर दिखेंगे। Run example दबाएँ। Print की जगह Println लिखकर फिर से चलाएँ।',

@@ -19,12 +19,14 @@ test('build a portable workbook, check a saved answer and protect existing attem
       cwd: parent,
     })
   const index = await fs.readFile(path.join(root, 'START.md'), 'utf8')
+  await fs.access(path.join(root, 'Go-Guide.html'))
   for (const [i, l] of lessons.entries()) {
     const name = workbook.name(l, i)
     assert.ok(index.includes(name))
     const dir = path.join(root, name)
     const brief = await fs.readFile(path.join(dir, 'README.md'), 'utf8')
     assert.ok(brief.includes(l.title))
+    assert.ok(brief.includes('../Go-Guide.html#' + l.id))
     assert.ok(
       (await fs.readFile(path.join(dir, 'answer.txt'), 'utf8')).includes(
         'package main',

@@ -27,6 +27,7 @@ function register(
     const exam = context.workspaceState.get('independent:' + dir, false)
     return {
       diagnosis: lastError?.dir === dir ? lastError.diagnosis : undefined,
+      book: exam ? undefined : spec.id,
       title: spec.title,
       mode: spec.chapter
         ? 'Finance project'

@@ -12,6 +12,18 @@ exports.run = async () => {
     assert.deepEqual(api.instructorButtons(), ['Run', 'Submit', 'Hint'])
     const original = vscode.window.activeTextEditor.document
     const text = original.getText()
+    await vscode.commands.executeCommand('goDrill.handbook')
+    for (let i = 0; i < 50 && !guideTab(); i++)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    function guideTab() {
+      return vscode.window.tabGroups.all
+        .flatMap((group) => group.tabs)
+        .find((tab) => tab.label === 'Go from zero')
+    }
+    assert.ok(guideTab(), 'Missing guide beside the editor')
+    assert.equal(vscode.window.activeTextEditor.document, original)
+    assert.equal(original.getText(), text)
+    await vscode.window.tabGroups.close(guideTab(), true)
     await vscode.commands.executeCommand('goDrill.rehearse')
     await expectButtons('Run experiment', 'Return to lesson')
     assert.match(vscode.window.activeTextEditor.document.getText(), /TODO/)
@@ -58,5 +70,9 @@ exports.run = async () => {
     process.env.GO_TUTOR_WORKSPACE ? 'Return to lesson' : 'Continue course',
   )
   assert.equal(api.active(), false)
+  if (doc.isUntitled && vscode.window.activeTextEditor?.document === doc)
+    await vscode.commands.executeCommand(
+      'workbench.action.revertAndCloseActiveEditor',
+    )
   console.log('GO_COACH_HOST_OK')
 }

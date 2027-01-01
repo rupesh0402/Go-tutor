@@ -88,8 +88,10 @@ async function create(root) {
       grade.toString() +
       ')().catch(e=>{console.error(e.message);process.exitCode=1})\n',
   )
+  await write('Go-Guide.html', require('../src/lessons/handbook').html())
   const contents = [
     '# Go Tutor · 75 exercises for any editor',
+    'New to Go? Open [Go from zero](Go-Guide.html) in a browser. Each exercise also links to its own reading page.',
     'Start at 01-hello. Open its README.md, type in main.go and save. The first task prints a greeting. Later tasks usually ask for a function that the tests will call. Each exercise has its own folder and Go module.',
     '## Check your code',
     'Install Go 1.22 or later. Open a terminal in the exercise folder. Run `go run main.go` for lesson 1 and `go test -v` for the others. Some exercises begin with a deliberate bug. Only run trusted code. These commands run with your account permissions.',
@@ -125,6 +127,7 @@ async function create(root) {
     const check = i === 0 ? 'go run main.go' : 'go test -v'
     const brief = [
       '# ' + l.name,
+      '[Read first · Beginner guide](../Go-Guide.html#' + l.id + ')',
       stage(l.id).title + ' · ' + l.concept,
       l.incident &&
         '## Read the incident first\n\n```text\n' + l.incident.log + '\n```',

@@ -134,6 +134,7 @@ function model(
       session.failures >= 3 && !session.review
         ? require('./lessons/alternatives')[l.id]
         : undefined,
+    book: guided && !session.assessment ? l.id : undefined,
     workbench: guided ? bench.guide(l) : undefined,
     trace: guided ? require('./lessons/guide').guide(l, history) : undefined,
     solution:
@@ -242,6 +243,8 @@ function markup() {
  #step{white-space:pre-wrap;margin:0}code{display:block;padding:8px;font:var(--vscode-editor-font-size) var(--vscode-editor-font-family);white-space:pre-wrap;background:var(--vscode-textCodeBlock-background);margin:6px 0}
  button{cursor:pointer;font:inherit;padding:6px;border:1px solid var(--vscode-contrastBorder,transparent);border-radius:3px;background:var(--vscode-button-secondaryBackground);color:var(--vscode-button-secondaryForeground);flex:1 1 74px}
  button:hover{background:var(--vscode-button-secondaryHoverBackground)}button:focus-visible{outline:2px solid var(--vscode-focusBorder);outline-offset:2px}
+ #book{width:100%;color:var(--vscode-textLink-foreground);background:transparent;text-align:left;padding:4px 0}
+ #book:hover{text-decoration:underline}
  #dock{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
  #dock button{flex:1 1 55px}
  #dock button.primary{background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
@@ -281,6 +284,7 @@ function markup() {
  <div id="brief">
  <h1 id="title"></h1>
  <div id="prompt"><code id="signature"></code><p id="task"></p></div>
+ <button id="book" hidden>Read first · Beginner guide →</button>
  <div id="dock"></div><div id="success" role="status"></div>
  </div>
  <aside id="intro" hidden><p><b>Run</b> checks your code here. After a ✓, <b>Submit</b> saves it and continues the course.</p><p>Open <b>Get unstuck</b> for a first step or <b>Learn</b> for a walkthrough.</p><button id="dismiss">Got it</button></aside>
@@ -342,6 +346,7 @@ function markup() {
    el('back').disabled=index===0
    el('forward').disabled=index===frames.length-1
  }
+ el('book').onclick=()=>api.postMessage('handbook')
  el('back').onclick=()=>{if(index>0)index--;renderTrace()}
  el('forward').onclick=()=>{if(index+1<frames.length)index++;renderTrace()}
  let lastCard=''
@@ -403,6 +408,7 @@ function markup() {
   const task=signature?m.task.slice(signature.length+3):m.task||''
   if(el('task').textContent!==task)el('task').textContent=task
   el('task').hidden=!task
+  el('book').hidden=!m.book
   el('intro').hidden=!m.intro
   el('helpPlan').hidden=!m.workbench
   for(const [id,key] of Object.entries({plan:'plan',syntax:'syntax',clue:'next',edge:'edge',reasoning:'explain'})){
@@ -510,6 +516,8 @@ function register(vscode, context, onRender = () => {}) {
           if (view !== v) return
           if (Array.isArray(action?.rendered)) onRender(action.rendered)
           else if (action === 'ready') send()
+          else if (action === 'handbook' && state?.book)
+            vscode.commands.executeCommand('goDrill.handbook')
           else if (action === 'dismissIntro') dismissIntro()
           else if (
             state?.discussion &&

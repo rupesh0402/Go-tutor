@@ -4,6 +4,8 @@ Learn Go in VS Code with 75 lessons and 15 projects. Write the code yourself, ge
 
 ## Quick start
 
+**New to programming?** Open [Go from zero](Go-Guide.html) in a browser. Start with your first file, then learn how to name variables, write functions and store values. In Guided lessons and practice projects, **Read first · Beginner guide** opens the pages for your task beside the editor.
+
 **Try it without installing anything.** [Download Go-Tutor.html](https://github.com/rupesh0402/Go-tutor/raw/refs/heads/main/Go-Tutor.html) or open [the local copy](Go-Tutor.html) in a browser. Explore all 75 lessons and run 47 examples offline. Use VS Code for graded exercises and saved progress.
 
 **Install the tutor.** [Download and unzip the project](https://github.com/rupesh0402/Go-tutor/archive/refs/heads/main.zip) or clone it. Open a terminal in the project folder.
@@ -18,7 +20,7 @@ In the setup menu, choose **1** and review the installation plan. Only run code 
 
 ## Your first lesson
 
-1. Write your solution under the question in the Go file. **Hint** gives a local clue.
+1. Choose **Read first** and trace the example. Write your solution under the question in the Go file. **Hint** gives a local clue.
 2. Choose **Run** to check your code. A ✓ means it passed. Take your time reviewing it.
 3. Choose **Submit** to save the passing solution and continue. If you edit it, run it again.
 

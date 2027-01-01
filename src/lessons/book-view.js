@@ -1,0 +1,197 @@
+// Shared by the editor panel, the offline tutor and the printable workbook.
+function read(entries, initial) {
+  const byId = (id) => document.getElementById(id)
+  const all = Object.values(entries)
+  const initialHash = location.hash.slice(1)
+  const home = Object.hasOwn(entries, initialHash) ? initialHash : initial
+  const main = byId('reading')
+  const history = []
+  let current
+  function add(parent, tag, value, style) {
+    const el = document.createElement(tag)
+    if (value != null) el.textContent = value
+    if (style) el.className = style
+    parent.append(el)
+    return el
+  }
+  function link(parent, label, id, topic, active = false) {
+    const button = add(parent, 'button', label)
+    if (active) button.setAttribute('aria-current', 'page')
+    button.onclick = () => go(id, topic)
+  }
+  function list(parent, items) {
+    const ol = add(parent, 'ol')
+    for (const step of items) add(ol, 'li', step)
+  }
+  function quiz(question, answer) {
+    const box = add(main, 'section', null, 'quiz')
+    add(box, 'h3', 'Predict before you run')
+    add(box, 'p', question)
+    if (answer) {
+      const reveal = add(box, 'details')
+      add(reveal, 'summary', 'Check your thinking')
+      add(reveal, 'p', answer)
+    }
+  }
+  function example(item) {
+    add(main, 'h3', 'Try this in a separate main.go')
+    add(main, 'pre', item.program.trim())
+    add(main, 'h3', 'What it prints')
+    add(main, 'pre', item.output || '(no output)', 'output')
+  }
+  function contents() {
+    const query = byId('search').value.toLowerCase().trim()
+    const results = byId('results')
+    results.replaceChildren()
+    let count = 0
+    for (const group of ['Basics', 'Lessons', 'Projects']) {
+      const matches = all.filter(
+        (p) =>
+          p.group === group &&
+          JSON.stringify(Object.values(p)).toLowerCase().includes(query),
+      )
+      if (!matches.length) continue
+      count += matches.length
+      add(results, 'h2', group)
+      for (const p of matches)
+        link(results, p.title, p.id, undefined, p.id === current.id)
+    }
+    if (!count)
+      add(
+        results,
+        'p',
+        'No pages found. Try a shorter name or a symbol like :=.',
+      )
+  }
+  function go(id, topic, back = false) {
+    const item = entries[id]
+    const topics = item.topics
+    topic = topic || topics?.[0] || id
+    if (!back && current && (id !== current.id || topic !== current.topic))
+      history.push(current)
+    current = { id, topic }
+    byId('back').disabled = !history.length
+    byId('home').hidden = id === home && topic === (topics?.[0] || id)
+    byId('index').open = false
+    main.replaceChildren()
+    const group = all.filter((p) => p.group === item.group)
+    const position = group.indexOf(item)
+    add(
+      main,
+      'small',
+      item.group + '   /   ' + (position + 1) + ' of ' + group.length,
+    )
+    add(main, 'h1', item.title)
+    if (topics) {
+      if (item.signature) add(main, 'pre', item.signature, 'signature')
+      add(main, 'p', item.task)
+      add(main, 'p', item.steps[0], 'plan')
+      add(main, 'h2', 'What to learn here')
+      const nav = add(main, 'nav')
+      for (const t of topics) link(nav, entries[t].title, id, t, t === topic)
+    }
+    const chapter = entries[topic]
+    if (topics) add(main, 'h2', chapter.title)
+    add(main, 'p', chapter.intro)
+    example(chapter)
+    add(main, 'h3', 'Follow the values')
+    list(main, chapter.steps)
+    add(main, 'h3', 'Syntax and useful operations')
+    const dl = add(main, 'dl')
+    for (const [syntax, meaning] of chapter.calls) {
+      add(add(dl, 'dt'), 'code', syntax)
+      add(dl, 'dd', meaning)
+    }
+    add(main, 'p', chapter.trap, 'trap')
+    quiz(chapter.question, chapter.answer)
+    if (topics) {
+      add(main, 'h2', 'Now try your task')
+      if (item.intro) add(main, 'p', item.intro)
+      if (item.program) example(item)
+      list(main, item.steps.slice(1))
+      quiz(item.question, item.answer)
+      const next = topics[topics.indexOf(topic) + 1]
+      if (next) link(main, 'Read next · ' + entries[next].title, id, next)
+      if (item.related.length) {
+        add(main, 'h3', 'Review earlier lessons')
+        for (const other of item.related)
+          link(main, entries[other].title, other)
+      }
+    } else {
+      const practice = all.filter((p) => p.topics?.[0] === id)
+      if (practice.length) {
+        add(main, 'h3', 'Use this idea')
+        for (const p of practice) link(main, p.title, p.id)
+      }
+    }
+    const footer = add(main, 'footer')
+    if (position)
+      link(footer, '← ' + group[position - 1].title, group[position - 1].id)
+    if (group[position + 1])
+      link(footer, group[position + 1].title + ' →', group[position + 1].id)
+    main.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }
+  byId('back').onclick = () => {
+    const prev = history.pop()
+    if (prev) go(prev.id, prev.topic, true)
+  }
+  byId('home').onclick = () => go(home)
+  byId('first').onclick = () => go('start')
+  byId('search').oninput = contents
+  byId('index').ontoggle = () => {
+    if (byId('index').open) {
+      contents()
+      byId('search').focus()
+    }
+  }
+  go(home)
+}
+function page(token, source, target) {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${token}'; script-src 'nonce-${token}'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go from zero · Beginner guide</title>
+<style nonce="${token}">
+:root{color-scheme:light dark;--bg:#f9faf6;--ink:#1a343a;--accent:#00675c;--line:#c9d8d3;--tint:#e4f3ec;--warn:#b4561b}
+@media(prefers-color-scheme:dark){:root{--bg:#142124;--ink:#e5efed;--accent:#78dfc9;--line:#405655;--tint:#1c3637;--warn:#ffb379}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main{max-width:48rem;margin:auto;padding:1rem clamp(.9rem,4vw,2rem)}
+header,nav,footer{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+strong{margin-right:auto;font-size:1.1rem}
+button,input,summary{font:inherit;font-size:.93rem;border-radius:.45rem;cursor:pointer;color:var(--accent);font-weight:600}
+button,input{border:1px solid var(--line);background:transparent;padding:.38rem .7rem;max-width:100%;text-align:left}
+button:hover{background:var(--tint)}button[aria-current]{background:var(--accent);color:var(--bg)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+#search{width:100%;cursor:text;font-weight:400;margin:.6rem 0}
+#results{max-height:48vh;overflow:auto}#results button{display:block;width:100%;border:0}
+#index{width:100%}main{outline:none;padding-bottom:3rem}
+small,strong,dt{color:var(--accent)}small{font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3{line-height:1.22;letter-spacing:-.02em}
+h1{font-size:clamp(1.6rem,5vw,2.2rem);margin:.4rem 0 1rem}
+h2{font-size:1.35rem;margin:1.75rem 0 .7rem}
+h3{font-size:1.05rem;margin:1.35rem 0 .5rem}
+pre,code{font:.94rem/1.55 var(--vscode-editor-font-family,ui-monospace),monospace;white-space:pre-wrap;tab-size:4}
+pre{background:#0c282e;color:#d6fff3;border-radius:.55rem;margin:.5rem 0;padding:.9rem}
+.output,.signature,.plan,.quiz{color:var(--ink);background:var(--tint);border-radius:.55rem;padding:.85rem 1rem}
+.quiz{margin-bottom:1rem}.quiz h3{margin-top:0}.quiz p{margin:.5rem 0}
+.trap{padding-left:1rem;border-left:3px solid var(--warn)}
+ol{padding-left:1.6rem}li{padding:.25rem 0}li::marker{color:var(--accent);font-weight:bold}
+dt{font-weight:bold}dd{margin:0 0 .7rem}
+footer{margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem;justify-content:space-between}
+main>button{margin:.2rem .3rem .2rem 0}
+@media print{header,button{display:none}pre{color:black;background:white;border:1px solid}body{color:black;background:white}}
+</style></head><body>
+<header><strong>Go from zero</strong>
+<button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button>
+<details id="index"><summary>Find a topic, lesson or project</summary>
+<input id="search" type="search" aria-label="Search the guide" placeholder="Try append, maps or a project name">
+<div id="results"></div></details></header>
+<main id="reading" tabindex="-1"></main>
+<script nonce="${token}">(${read.toString()})(${source},${target})</script></body></html>`
+}
+module.exports = { page }

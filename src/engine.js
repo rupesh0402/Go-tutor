@@ -113,7 +113,9 @@ async function inspect(src) {
     const data = JSON.parse(
       await go([], os.tmpdir(), src, 5000, '/home/coder/inspect'),
     )
-    if (data.schema === 2) return data
+    // Older practice containers lack map diagnostics. Only reparse affected buffers.
+    const counts = data['shape:counts']
+    if (data.schema === 2 && (!counts || 'hasReturn' in counts)) return data
   }
   return JSON.parse(
     await go(
@@ -204,6 +206,15 @@ function guidance(id, src, info) {
     return id === 'hello'
       ? 'Inside main, call fmt.Println with your greeting in quotes. Which characters should appear on screen?'
       : lesson.goal
+  const shape = info['shape:' + fn]
+  if (id === 'count' && shape) {
+    if (shape.nilMap && (!shape.hasReturn || shape.nilWrite))
+      return 'A declared map starts nil. Before the loop, use make(map[string]int) to create a map you can write to. Open Read first for a worked example.'
+    if (shape.shadowRange === 'words')
+      return 'Use for _, word := range words { … }. The slice is words. Each word is one string. The _ skips its position. What should change for this word?'
+    if (shape.hasReturn === false)
+      return 'The result type is map[string]int. After the loop, return the map you built so the caller can read the totals.'
+  }
   return 'Ready to run.'
 }
 async function checkTests(dir, src, signal) {

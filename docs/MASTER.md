@@ -18,6 +18,11 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 | File | Responsibility |
 | --- | --- |
+| [Go-Guide.html](../Go-Guide.html) | Read the self-contained beginner guide generated with `npm run build:guide`. |
+| [src/lessons/chapters.js](../src/lessons/chapters.js) | Teach syntax, storage and operations with runnable examples, predictions and explanations. |
+| [src/lessons/handbook.js](../src/lessons/handbook.js) | Connect each task to its reading pages and generate local HTML. |
+| [src/lessons/book-view.js](../src/lessons/book-view.js) | Render searchable chapters, examples and topic navigation in the editor and offline. |
+| [tests/handbook.test.js](../tests/handbook.test.js) | Execute chapter examples with Go and verify task links, search, navigation and map feedback. |
 | [src/lessons/workbench.js](../src/lessons/workbench.js) | Share self-help prompts, 18 runnable rehearsal starters and output comparisons. |
 | [scripts/workbook.js](../scripts/workbook.js) | Build a portable 75-exercise ZIP and local command-line checker. |
 | [tests/workbook.test.js](../tests/workbook.test.js) | Check exported content, saved attempts, error feedback and pass detection. |

@@ -29,17 +29,49 @@ func fields(fset *token.FileSet, list *ast.FieldList) []string {
 
 func analyze(fset *token.FileSet, fn *ast.FuncDecl) map[string]any {
 	out := map[string]any{"inputs": fields(fset, fn.Type.Params), "outputs": fields(fset, fn.Type.Results)}
+	out["hasReturn"] = false
+	uninitialized := make(map[string]bool)
+	checkWrite := func(expr ast.Expr) {
+		if idx, ok := expr.(*ast.IndexExpr); ok {
+			if id, ok := idx.X.(*ast.Ident); ok && uninitialized[id.Name] {
+				out["nilWrite"] = true
+			}
+		}
+	}
 	ast.Inspect(fn.Body, func(n ast.Node) bool {
 		switch x := n.(type) {
 		case *ast.FuncLit:
 			return false
+		case *ast.ReturnStmt:
+			out["hasReturn"] = true
+		case *ast.ValueSpec:
+			if _, ok := x.Type.(*ast.MapType); ok && len(x.Values) == 0 {
+				for _, name := range x.Names {
+					uninitialized[name.Name] = true
+				}
+			}
+		case *ast.IncDecStmt:
+			checkWrite(x.X)
 		case *ast.AssignStmt:
+			for _, lhs := range x.Lhs {
+				checkWrite(lhs)
+				if name, ok := lhs.(*ast.Ident); ok {
+					delete(uninitialized, name.Name)
+				}
+			}
 			if x.Tok == token.DEFINE {
 				out["var"] = true
 			}
 		case *ast.GenDecl:
 			out[x.Tok.String()] = true
-		case *ast.ForStmt, *ast.RangeStmt:
+		case *ast.RangeStmt:
+			out["loop"] = true
+			value, v := x.Value.(*ast.Ident)
+			input, i := x.X.(*ast.Ident)
+			if v && i && x.Tok == token.DEFINE && input.Name == value.Name && len(x.Body.List) == 0 {
+				out["shadowRange"] = input.Name
+			}
+		case *ast.ForStmt:
 			out["loop"] = true
 		case *ast.IfStmt:
 			out["if"] = true
@@ -52,6 +84,9 @@ func analyze(fset *token.FileSet, fn *ast.FuncDecl) map[string]any {
 		}
 		return true
 	})
+	if len(uninitialized) > 0 {
+		out["nilMap"] = true
+	}
 	return out
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"
@@ -117,6 +117,10 @@
         "icon": "$(terminal)"
       },
       {
+        "command": "goDrill.handbook",
+        "title": "Go Drill Coach: Open Beginner Guide"
+      },
+      {
         "command": "goDrill.show",
         "title": "Go Drill Coach: Show Instructor",
         "icon": "$(book)"
@@ -229,6 +233,7 @@
     "check": "sh scripts/check.sh",
     "gemini": "bash scripts/gemini.sh cli",
     "draft": "bash scripts/gemini.sh draft",
+    "build:guide": "node src/lessons/handbook.js",
     "build:workbook": "node scripts/workbook.js",
     "build:offline": "node scripts/offline.js",
     "test:offline": "node scripts/check-offline.js"

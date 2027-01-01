@@ -2,6 +2,14 @@
 
 Read newest first. Resume at **Start**. Respect **Stop**.
 
+## Teach Go from zero in 1.1.0
+
+- **Start** — Open `Go-Guide.html` or choose **Read first · Beginner guide** in Guided lessons and practice projects. Use **Start at page one** to learn file structure, variables and function names.
+- **Teach** — Connect 24 chapters to 75 lessons and 36 project, Ledger and ticket pages in `src/lessons/handbook.js`. Share `src/lessons/book-view.js` across the VS Code panel, offline reader and workbook. Give specific feedback for unfinished map code through `src/inspect.go` and `src/engine.js`.
+- **Verify** — Pass 376 automated checks including every chapter program. Verify the VSIX in an isolated VS Code host, both archives, 47 offline examples, 18 starter pairs and a Chrome draft-preservation check. Verify the installed Docker extension, map hint and unchanged checksums of the saved Go file and progress.
+- **Stop** — Install 1.1.0 only in the approved Docker VS Code attachment. Leave the browser editor image and open learner window unchanged. Keep local checkpoints and generated archives out of Git.
+- **Next** — Save any edits and run Developer: Reload Window in the attached window. Open lesson 13 and select Read first. Live activation in this window remains unverified.
+
 ## Finish Go Tutor 1.0.0
 
 - **Start** — Open `Go-Tutor.html` for offline practice, use `npm run build:workbook` for independent exercises or build the extension with `npm run build:vsix`.

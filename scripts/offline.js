@@ -42,6 +42,7 @@ const fullGo = new Set([
   'rain',
 ])
 const data = {
+  handbook: require('../src/lessons/handbook').html(),
   scenes,
   cards: require('../src/lessons/prediction-cards'),
   terms: glossary,

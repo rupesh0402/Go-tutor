@@ -1,0 +1,127 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { Script } = require('node:vm')
+const { model } = require('../src/instructor')
+const { inspect, guidance, lessons } = require('../src/engine')
+const { run } = require('../src/lessons/experiment')
+const book = require('../src/lessons/handbook')
+const topics = require('../src/lessons/chapters')
+
+test('every guided exercise and practice project has a reading route', () => {
+  const entries = book.library()
+  const projects = [
+    ...require('../src/projects/catalog').catalog,
+    ...require('../src/projects/portfolio').chapters,
+    ...require('../src/projects/tickets'),
+  ]
+  assert.equal(
+    Object.keys(entries).length,
+    lessons.length + projects.length + topics.length,
+  )
+  for (const l of [...lessons, ...projects]) {
+    const item = entries[l.id]
+    assert.ok(item?.topics.length && item.task, l.id)
+    for (const id of item.topics) assert.ok(entries[id]?.program, id)
+  }
+  for (const l of lessons) {
+    assert.equal(model({ id: l.id, mode: 'Guided' }, {}, true).book, l.id)
+    assert.equal(
+      model({ id: l.id, mode: 'Challenge' }, {}, true).book,
+      undefined,
+    )
+  }
+  assert.equal(entries.count.topics[0], 'maps')
+  assert.equal(entries.filter.topics[0], 'append')
+  assert.ok(entries.miniexpenses.topics.includes('maps'))
+  assert.ok(entries.miniintro.topics.includes('functions'))
+  assert.match(book.html('count'), /Content-Security-Policy/)
+  new Script(
+    book
+      .html('count')
+      .split(/<script[^>]*>/)[1]
+      .split('</script>')[0],
+  )
+})
+test('a learner declaring a nil map, shadowing the input and omitting a return gets concrete guidance', async () => {
+  let src =
+    'package main\nfunc counts(words []string) map[string]int {\n var mp map[string]int;\n for _, words := range words {\n }\n}'
+  const hint = async () => guidance('count', src, await inspect(src))
+  assert.match(await hint(), /make\(map\[string\]int\)/)
+  src = src.replace('var mp map[string]int', 'mp := make(map[string]int)')
+  assert.match(await hint(), /word := range words/)
+  src = src
+    .replace('_, words', '_, word')
+    .replace('{\n }', '{\n mp[word]++\n }')
+  assert.match(await hint(), /return/)
+  src = src.replace(' }\n}', ' }\n return mp\n}')
+  assert.match(await hint(), /Ready to run/)
+})
+for (const page of topics)
+  test('Go primer · ' + page.title, async () => {
+    assert.ok(
+      page.calls.length >= 3 &&
+        page.steps.length >= 2 &&
+        page.question &&
+        page.answer,
+    )
+    assert.equal((await run(page.program)).trim(), page.output)
+  })
+test('a map write still needs initialization after adding return, but assignment first is valid', async () => {
+  const code =
+    'package main\nfunc counts(words []string)map[string]int{var m map[string]int; for _,word:=range words {m[word]++}; return m}'
+  assert.match(guidance('count', code, await inspect(code)), /make\(map/)
+  const valid = code.replace('for _,', 'm=map[string]int{}; for _,')
+  assert.match(guidance('count', valid, await inspect(valid)), /Ready to run/)
+})
+test('open the requested lesson, search for an operation, navigate and return', () => {
+  const make = () => ({
+    children: [],
+    append(child) {
+      this.children.push(child)
+    },
+    replaceChildren() {
+      this.children = []
+    },
+    focus() {},
+    setAttribute() {},
+    value: '',
+  })
+  const elements = {}
+  const find = (id) => (elements[id] ??= make())
+  const document = { createElement: make, getElementById: find }
+  new Script(
+    book
+      .html()
+      .split(/<script[^>]*>/)[1]
+      .split('</script>')[0],
+  ).runInNewContext({
+    document,
+    window: { scrollTo() {} },
+    location: { hash: '#count' },
+  })
+  const visible = () =>
+    find('reading')
+      .children.map((c) => c.textContent || '')
+      .join('\n')
+  assert.match(visible(), /13 · Maps/)
+  assert.match(visible(), /stock := make/)
+  find('search').value = 'append'
+  find('search').oninput()
+  find('results')
+    .children.find((el) => el.textContent === 'How append grows a slice')
+    .onclick()
+  assert.match(visible(), /bag = append/)
+  find('back').onclick()
+  assert.match(visible(), /13 · Maps/)
+  find('first').onclick()
+  assert.match(visible(), /Your first Go file/)
+  find('search').value = ''
+  find('search').oninput()
+  for (const button of [...find('results').children].filter(
+    (el) => el.onclick,
+  )) {
+    button.onclick()
+    assert.ok(visible().includes(button.textContent))
+    assert.doesNotMatch(visible(), /undefined|\[object Object\]/)
+  }
+})
