@@ -27,7 +27,7 @@ const dest = path.join(root, 'dist')
 fs.mkdirSync(dest, { recursive: true })
 const wasm = path.join(dest, 'go.wasm')
 go('build', '-trimpath', '-ldflags=-s -w', '-o', wasm, '.')
-const yaegi = go('list', '-m', '-f', '{{.Dir}}', 'github.com/traefik/yaegi')
+const yaegi = JSON.parse(go('list', '-m', '-json', 'github.com/traefik/yaegi'))
 // The interpreter predates several Go features and has different nil-interface semantics.
 const fullGo = new Set([
   'describe',
@@ -47,8 +47,10 @@ const data = {
   cards: require('../src/lessons/learning/prediction-cards'),
   terms: glossary,
   credits:
-    'Yaegi v0.16.1 by Traefik Labs and contributors\nhttps://github.com/traefik/yaegi\n' +
-    read(yaegi, 'LICENSE') +
+    'Yaegi ' +
+    yaegi.Version +
+    ' by Traefik Labs and contributors\nhttps://github.com/traefik/yaegi\n' +
+    read(yaegi.Dir, 'LICENSE') +
     '\nGo runtime and standard library\n' +
     read(
       fs.existsSync(path.join(goroot, 'LICENSE'))

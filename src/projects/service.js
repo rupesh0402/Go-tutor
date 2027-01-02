@@ -107,7 +107,7 @@ From a host with Docker, run these in a trusted copy of this project. The tutor 
 
 Repeat the two requests. Restart the container. Explain why the count reset and how you would persist it. Keep the published port bound to loopback.
 `,
-    Dockerfile: `FROM golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437 AS tools
+    Dockerfile: `FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS tools
 WORKDIR /src
 COPY go.mod main.go api_test.go ./
 COPY internal/api/handler.go internal/api/

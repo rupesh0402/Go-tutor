@@ -1,5 +1,13 @@
 # Decision log
 
+## Refresh deprecated checks and patch versions
+
+- **Start** — Replace unsupported ESLint 9, refresh all direct npm development dependencies and lock Yaegi 0.16.3. Derive interpreter credits from the installed module.
+- **Keep** — Request current Node 26 and Go 1.27 patches for Checks and Pages. Keep the checked revision gate. Align generated project workflows and Docker builders with the verified pins. Schedule npm and Go patch reviews in Dependabot.
+- **Isolate** — Clear the editor terminal’s Electron flag for the CI host. Disable chat and telemetry only in its temporary profile. The first host attempt launched plain Node and the next exposed deprecated URL handling in Code helpers. The final run passed without deprecation warnings.
+- **Verify** — Use Node 26.15.1 and Go 1.27.5 for lint, 25 focused tests, 18 offline starters and repairs, 47 programs and 24 links. Verify clean npm installation, module checksums, the VSIX, Docker build, Gitleaks 8.30.1 and VS Code 1.151.1.
+- **Stop** — Commit locally. **Next** — Run the full check at push and confirm hosted Checks and Pages. Resume the strings trial in [PILOT.md](PILOT.md).
+
 ## Group lesson modules by responsibility
 
 - Move `src/lessons/` files into `catalog/`, `learning/`, `help/` and `views/`; update paths, packaging and the workbook.

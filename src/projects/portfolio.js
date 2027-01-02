@@ -185,7 +185,7 @@ chapter(
   'Dockerfile',
   'Compose your handler in main, keeping the original income and spent variables. Write a two-stage Dockerfile with a Go builder, go build, COPY --from and an ENTRYPOINT. Use fictional accounts. Test locally with docker build -t ledger . after reviewing it. The coach only checks the recipe text.',
   '# Write the container recipe here.',
-  'FROM golang:1.25 AS build\nWORKDIR /app\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /ledger .\nFROM scratch\nCOPY --from=build /ledger /ledger\nENTRYPOINT ["/ledger"]\n',
+  'FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS build\nWORKDIR /app\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /ledger .\nFROM scratch\nCOPY --from=build /ledger /ledger\nENTRYPOINT ["/ledger"]\n',
   '',
 )
 chapter(
@@ -193,7 +193,7 @@ chapter(
   '.github/workflows/test.yml',
   'Write a GitHub Actions workflow for pull_request with checkout, setup-go, go test and go vet. Inspect it locally. Publishing and deployment remain separate.',
   '# Describe your test job here.',
-  'name: checks\non: pull_request\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-go@v5\n        with:\n          go-version: "1.25"\n      - run: go test ./...\n      - run: go vet ./...\n',
+  'name: checks\non: pull_request\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0\n        with:\n          go-version: "1.27.x"\n          check-latest: true\n      - run: go test ./...\n      - run: go vet ./...\n',
   '',
 )
 chapter(

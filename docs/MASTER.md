@@ -70,7 +70,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [eslint.config.js](../eslint.config.js) | Configure lint rules. |
 | [.prettierrc.json](../.prettierrc.json) | Set formatting style. |
 | [package-lock.json](../package-lock.json) | Pin development tools. |
-| [scripts/ci-host.js](../scripts/ci-host.js) | Download VS Code and run editor tests in CI. |
+| [scripts/ci-host.js](../scripts/ci-host.js) | Run editor tests in an isolated profile using installed or downloaded VS Code. |
 | [site/index.html](../site/index.html) | Landing page for the published site. |
 | [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Build both offline files and deploy all three pages from a successful Checks push on main. |
 | [src/content/bugs.js](../src/content/bugs.js) | Broken programs to repair, with tested fixes. |
@@ -230,7 +230,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [LICENSE](../LICENSE) | State MIT reuse and attribution terms. |
 | [.gitignore](../.gitignore) | Exclude local secrets, editor state, dependencies and build artifacts. |
 | [.github/workflows/checks.yml](../.github/workflows/checks.yml) | Run CI tests, package builds and repository secret checks. |
-| [.github/dependabot.yml](../.github/dependabot.yml) | Schedule dependency updates. |
+| [.github/dependabot.yml](../.github/dependabot.yml) | Schedule weekly Actions, Docker, npm and playground Go dependency updates. |
 | [.github/ISSUE_TEMPLATE/bug.md](../.github/ISSUE_TEMPLATE/bug.md) | Collect bug reports and reproduction steps. |
 | [.github/ISSUE_TEMPLATE/feature.md](../.github/ISSUE_TEMPLATE/feature.md) | Collect feature proposals. |
 | [.github/pull_request_template.md](../.github/pull_request_template.md) | Guide change summaries and contributor verification. |

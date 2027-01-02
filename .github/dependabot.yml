@@ -8,3 +8,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      patches:
+        update-types: ["patch"]
+  - package-ecosystem: gomod
+    directory: /playground
+    schedule:
+      interval: weekly
+    groups:
+      patches:
+        update-types: ["patch"]
