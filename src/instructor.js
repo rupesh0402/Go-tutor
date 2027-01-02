@@ -5,12 +5,23 @@ const visuals = require('./lessons/visuals')
 const bench = require('./lessons/workbench')
 
 function location(message, doc) {
-  const match = /(?:^|\s)(?:\.\/)?(main|age_test)\.go:(\d+)(?::\d+)?:/m.exec(
-    message || '',
-  )
+  const match =
+    /(?:^|[\s/\\])(main|age_test)\.go:(\d+)(?::\d+)?(?=:|\s|$)/m.exec(
+      message || '',
+    )
   if (!match) return
   const line = Number(match[2])
   if (line >= 1 && line <= doc.lineCount) return line
+}
+
+function recap(id) {
+  const topic = require('./content/topics').topicFor(id)
+  if (topic)
+    return {
+      title: topic.title,
+      recap: topic.recap,
+      repair: topic.lessonIds.includes(id),
+    }
 }
 
 function model(
@@ -111,6 +122,8 @@ function model(
       actions: ['check', 'submit', 'endInterview'],
     }
   }
+  const flow = require('./app/topic-loop').topicView(session, busy)
+  if (flow) return { ...common, ...flow }
   const base = lessons.lookup(session.id)
   const l = session.review
     ? require('./lessons/adaptive').review(base, session.reviewVersion || 1)
@@ -139,10 +152,7 @@ function model(
         ? require('./lessons/alternatives')[l.id]
         : undefined,
     book: guided && !session.assessment ? l.id : undefined,
-    topic:
-      guided && !session.assessment
-        ? require('./commands/topic').topicFor(l.id)
-        : undefined,
+    topic: guided && !session.assessment ? recap(l.id) : undefined,
     workbench: guided ? bench.guide(l) : undefined,
     trace: guided ? require('./lessons/guide').guide(l, history) : undefined,
     solution:
@@ -289,19 +299,24 @@ function markup() {
  nav:empty{display:none}nav{margin-bottom:10px}
  #font{flex:none;background:transparent;color:inherit;padding:2px 5px}
  #level,#stage{display:block}
- @media(max-height:420px){#brief{position:static}#prompt{max-height:none}}
+ #topicFlow button,#topicRecap button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #topicFlow p{white-space:pre-line}
+ #topicFlow summary:focus-visible{outline:2px solid var(--vscode-focusBorder)}
+ @media(max-height:420px),(max-width:260px){#brief{position:static}#prompt{max-height:none}}
  @media(forced-colors:active){button,select{border:1px solid ButtonText}#picture .changed{outline:1px solid Highlight}}
  </style></head><body>
  <header><span id="mode"></span><span id="count"></span><button id="font" aria-label="Cycle text size">Aa</button></header>
  <div id="brief">
- <h1 id="title"></h1>
+ <h1 id="title" aria-live="polite"></h1>
  <div id="prompt"><code id="signature"></code><p id="task"></p></div>
  <button id="book" hidden>Read first · Beginner guide →</button>
  <button id="cheatsheet" hidden>Cheatsheet · types, syntax, how-tos →</button>
  <div id="dock"></div><div id="success" role="status"></div>
  </div>
- <details id="topicRecap" hidden><summary id="topicTitle"></summary>
- <p id="topicText"></p><button id="openTopic">Open full lesson</button></details>
+ <section id="topicFlow" aria-labelledby="title" hidden></section>
+ <details id="topicRecap"  hidden><summary id="topicTitle"></summary>
+ <p id="topicText"></p><button id="openTopic">Open full lesson</button>
+ <button id="repairTopic" hidden>Repair a broken example</button></details>
  <section id="reference" hidden>
  <h2>Recommended solution</h2>
  <code id="referenceCode"></code><p id="referenceWhy"></p>
@@ -315,6 +330,7 @@ function markup() {
  <details id="explain" hidden><summary id="errorTitle"></summary>
  <small id="where"></small><code id="evidence"></code>
  <p id="meaning"></p><h2 id="fixLabel">What to try</h2><p id="fix"></p>
+ <button id="journal">Error journal</button>
  <code id="sample"></code><code id="guide"></code>
  <details><summary>Compiler and test output</summary><code id="raw"></code></details>
  </details>
@@ -358,7 +374,9 @@ function markup() {
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
  const panel=(${require('./lessons/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
- const names={rehearse:'Try a starter',predict:'Predict output',interview:'Timed interview',endInterview:'End round',notebook:'Mistake notebook',profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run',submit:'Submit',mentor:'Mentor options',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
+ const renderTopic=(${require('./lessons/topic-panel').toString()})(el,api)
+ el('repairTopic').onclick=()=>api.postMessage('rehearse')
+ const names={startProblem:'Start problem',nextProblem:'Next',rehearse:'Try a starter',predict:'Predict output',interview:'Timed interview',endInterview:'End round',notebook:'Mistake notebook',profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run',submit:'Submit',mentor:'Mentor options',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
  function renderTrace(){
    el('trace').hidden=!frames.length
@@ -368,6 +386,7 @@ function markup() {
    el('back').disabled=index===0
    el('forward').disabled=index===frames.length-1
  }
+ el('journal').onclick=()=>api.postMessage('journal')
  el('openTopic').onclick=()=>api.postMessage('topic')
  el('book').onclick=()=>api.postMessage('handbook')
  el('cheatsheet').onclick=()=>api.postMessage('cheatsheet')
@@ -418,6 +437,7 @@ function markup() {
  }
 
  window.addEventListener('message',({data:m})=>{
+  el('repairTopic').hidden=!m.topic?.repair
   el('topicRecap').hidden=!m.topic
   el('topicTitle').textContent=m.topic?m.topic.title+' · quick recap':''
   el('topicText').textContent=m.topic?.recap||''
@@ -430,6 +450,7 @@ function markup() {
     window.scrollTo(0,0)
     index=0
   }
+  renderTopic(m)
   const signature=m.signature && m.task?.startsWith(m.signature+' · ')?m.signature:''
   el('signature').hidden=!signature
   if(el('signature').textContent!==signature)el('signature').textContent=signature
@@ -500,7 +521,7 @@ function markup() {
   }
   el('commands').hidden=!m.command
   el('practice').hidden=!m.command
-  el('review').hidden=!m.lessonKey||m.actions.includes('endInterview')
+  el('review').hidden=!!m.flow||!m.lessonKey||m.actions.includes('endInterview')
   el('hintbox').hidden=!m.hint||m.hint===m.step||!!done
   el('previousbox').hidden=!m.previous||!!m.diagnosis
   const key=m.actions.join()+!!m.reference+m.title+m.auto+m.mastery?.placement
@@ -557,7 +578,20 @@ function register(vscode, context, onRender = () => {}) {
           if (view !== v) return
           if (Array.isArray(action?.rendered)) onRender(action.rendered)
           else if (action === 'ready') send()
-          else if (action === 'topic' && state?.topic)
+          else if (
+            state?.flow &&
+            !state.busy &&
+            action?.topicKey === state.lessonKey &&
+            state.flow.choices.includes(action.answer)
+          )
+            vscode.commands.executeCommand(
+              'goDrill.topicAnswer',
+              action.topicKey,
+              action.answer,
+            )
+          else if (action === 'journal' && state?.diagnosis)
+            vscode.commands.executeCommand('goDrill.journal')
+          else if (action === 'topic' && (state?.topic || state?.flow?.intro))
             vscode.commands.executeCommand('goDrill.topic')
           else if (action === 'handbook' && state?.book)
             vscode.commands.executeCommand('goDrill.handbook')

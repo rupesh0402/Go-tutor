@@ -43,7 +43,7 @@ Try improving a hint for a missing return. Read [the diagnostic rules](../src/le
 
 ## Check the offline reader
 
-Use `npm run build:offline` and `npm run test:offline` to rebuild and verify the optional handout. Its first build needs the pinned Go interpreter module. The ordinary extension build has no dependency on this download. Open `dist/Go-Tutor.html` to preview it. Keep this generated handout out of Git. Pages builds it from the checked commit. Run `npm run build:guide` and include the updated `Go-Guide.html` when changing the guide.
+Use `npm run build:offline` and `npm run test:offline` to rebuild and verify the optional handout. Its first build needs the pinned Go interpreter module. The ordinary extension build has no dependency on this download. Open `dist/Go-Tutor.html` to preview it. Keep this generated handout out of Git. Pages builds it from the checked commit. Run `npm run build:guide` to generate `dist/Go-Guide.html`. After building both files, run `npm run check:links`. Both downloads are generated in CI and stay out of Git.
 
 ## 4. Try your change in an editor
 

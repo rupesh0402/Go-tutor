@@ -8,7 +8,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 2. Follow `startTrack → begin → course.create → openSaved`. Debugging asks for a diagnosis before generating files. Cancelling leaves the previous checkpoint in place.
 3. Edit the generated Go file. The parser reads the buffer. The instructor keeps the task above live feedback and groups optional tools under expandable sections. Run confirmed scratch experiments separately from submissions and automatic validation.
 4. Follow `goDrill.check → runChecks → engine.check`. Run and automatic checks test a temporary copy. A pass belongs to the session, document and version in memory. Show the matching `coaching.reference` in `src/instructor.js` on a passing exercise and keep the example for the next ordinary lesson in `src/app/navigation.js`. Terminal tests use the learner's saved files. Terminal commands do not award passes.
-5. Choose a learning path to apply `journey.nextOnPath` during advancement. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual runs unlock a worked answer. Follow `goDrill.submit` through the version guard and save, then `adaptive.schedule → advance → course.next`.
+5. Choose a learning path to apply `journey.nextOnPath` during advancement. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual runs unlock a worked answer. Follow `goDrill.submit` through the version guard and save, then `adaptive.schedule → advance → course.next`. For a topic lesson, save the debrief before advancing. Next resumes the same scheduling logic. See [the topic guide](TOPICS.md).
 6. Choose Mastery to run placement and retrieval checks. Route independent coding checks through `begin` and `submit`, then restore the previous checkpoint.
 7. Resume from VS Code workspace state or the dedicated Docker checkpoint. Keep IDs stable across releases. Never commit generated practice folders, credentials or learner history.
 
@@ -18,7 +18,6 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 | File | Responsibility |
 | --- | --- |
-| [Go-Guide.html](../Go-Guide.html) | Read the self-contained beginner guide generated with `npm run build:guide`. |
 | [src/lessons/chapters.js](../src/lessons/chapters.js) | Teach syntax, storage and operations with runnable examples, predictions and explanations. |
 | [src/content/cheatsheet.js](../src/content/cheatsheet.js) | Quick-reference pages for types, collections, strings, bits and channels, with runnable demos. |
 | [src/content/interview-practice.js](../src/content/interview-practice.js) | Interview questions with hints and tested solutions. |
@@ -73,7 +72,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [package-lock.json](../package-lock.json) | Pin development tools. |
 | [scripts/ci-host.js](../scripts/ci-host.js) | Download VS Code and run editor tests in CI. |
 | [site/index.html](../site/index.html) | Landing page for the published site. |
-| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Build the offline tutor and deploy all three pages from a successful Checks push on main. |
+| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Build both offline files and deploy all three pages from a successful Checks push on main. |
 | [src/content/bugs.js](../src/content/bugs.js) | Broken programs to repair, with tested fixes. |
 | [src/commands/reference.js](../src/commands/reference.js) | Compare answers, browse exercises, open labs and explain errors. |
 | [src/commands/progress.js](../src/commands/progress.js) | Print the progress report. |
@@ -82,7 +81,21 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [scripts/practice.js](../scripts/practice.js) | Create a folder to solve and test a question. |
 | [tests/practice.test.js](../tests/practice.test.js) | Check every starter fails and every solution passes. |
 | [src/commands/topic.js](../src/commands/topic.js) | Match guided exercises to a topic recap and open the full Markdown lesson once per learner. |
-| [src/content/topics/strings.md](../src/content/topics/strings.md) | Teach string storage, rune counts, prediction, scratch experiments and repairs. |
+| [docs/TOPICS.md](../docs/TOPICS.md) | Add a topic from the metadata template and follow the pilot roadmap. |
+| [scripts/check-links.js](../scripts/check-links.js) | Check local builds against published links and reader routes. |
+| [src/app/topic-loop.js](../src/app/topic-loop.js) | Handle the prediction, optional check, saved debrief and Next. |
+| [src/commands/journal.js](../src/commands/journal.js) | Save, revisit and delete local learner notes. |
+| [src/lessons/topic-panel.js](../src/lessons/topic-panel.js) | Render instructor questions and feedback with native controls. |
+| [src/content/topics.js](../src/content/topics.js) | Read nested topic sources and validate their lesson IDs and required parts. |
+| [tests/journal.test.js](../tests/journal.test.js) | Verify opt-in storage, profile separation and deletion. |
+| [src/content/topics/strings/topic.json](../src/content/topics/strings/topic.json) | Match lesson IDs and set optional quick check choices. |
+| [src/content/topics/strings/intro.md](../src/content/topics/strings/intro.md) | Introduce the counting task in the instructor. |
+| [src/content/topics/strings/predict.md](../src/content/topics/strings/predict.md) | Predict a byte count before coding. |
+| [src/content/topics/strings/debrief.md](../src/content/topics/strings/debrief.md) | Explain the submitted task, failure cases and real use. |
+| [src/content/topics/strings/exercises/letters.json](../src/content/topics/strings/exercises/letters.json) | Define the graded Unicode exercise and its answer. |
+| [src/content/topics/strings/repair/letters.json](../src/content/topics/strings/repair/letters.json) | Rehearse the broken byte counter with checked output. |
+| [src/content/topics/strings/reference.md](../src/content/topics/strings/reference.md) | Teach strings and supply the cheatsheet, debugger walkthrough and reading links. |
+| [src/content/topics/strings/interview.md](../src/content/topics/strings/interview.md) | Supply the string interview questions and tested answers. |
 | [tests/topics.test.js](../tests/topics.test.js) | Run topic examples, input changes, reference rows and deliberate failures. Check recap access and preview recovery. |
 | [src/extension.js](../src/extension.js) | Activate the extension and connect editor, course and assessment services. |
 | [src/app/state.js](../src/app/state.js) | Initialize shared state and workspace storage per activation. Check active sessions and pass validity. |

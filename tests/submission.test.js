@@ -67,6 +67,7 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
         handlers[id] = fn
       },
       executeCommand: (id, ...args) => {
+        if (id === 'goDrill.instructor.focus') return Promise.resolve()
         if (id === 'vscode.diff') diff = args
         else return handlers[id]?.()
       },
@@ -108,15 +109,17 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   t.mock.method(course, 'create', async (_, l) => '/practice/' + l.id + '.go')
   const subscriptions = []
   t.after(() => subscriptions.forEach((item) => item?.dispose?.()))
-  await require('../src/extension').activate({
-    subscriptions,
-    workspaceState: {
-      get: (key, fallback) => state[key] ?? fallback,
-      update: async (key, value) => {
-        state[key] = value
+  const activate = () =>
+    require('../src/extension').activate({
+      subscriptions,
+      workspaceState: {
+        get: (key, fallback) => state[key] ?? fallback,
+        update: async (key, value) => {
+          state[key] = value
+        },
       },
-    },
-  })
+    })
+  await activate()
   const command = (name) => handlers['goDrill.' + name]()
   function edit(text) {
     source = text
@@ -214,4 +217,33 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   assert.equal(state.session.id, prior.id)
   assert.equal(state.mastery.interviews.warmer.passed, false)
   assert.deepEqual(state.history, before)
+
+  await handlers['goDrill.browse']('letters')
+  assert.match(shown.flow.snippet, /Go界/)
+  await handlers['goDrill.topicAnswer'](shown.lessonKey, '5')
+  assert.match(shown.flow.feedback, /Correct/)
+  await command('startProblem')
+  source = require('../src/lessons/answers').letters
+  await command('check')
+  assert.ok(shown.pass)
+  await command('submit')
+  assert.equal(state.history.letters.passes, 1)
+  assert.equal(shown.mode, 'Debrief')
+  subscriptions.splice(0).forEach((item) => item?.dispose?.())
+  state.session = structuredClone(state.session)
+  shown = undefined
+  await activate()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(shown.mode, 'Debrief')
+  await command('continue')
+  assert.equal(state.session.id, 'letters')
+  const key = shown.lessonKey
+  await handlers['goDrill.topicAnswer'](key, 'No')
+  assert.match(shown.flow.feedback, /Review queued/)
+  await handlers['goDrill.topicAnswer'](key, 'Yes')
+  assert.equal(state.history.letters.lastPrediction, 'retry')
+  assert.ok(state.history.letters.reviewDue)
+  assert.equal(state.history.letters.passes, 1)
+  await Promise.all([command('nextProblem'), command('nextProblem')])
+  assert.equal(state.session.id, 'count')
 })

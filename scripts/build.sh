@@ -16,7 +16,7 @@ cp src/lessons/*.js "$dest/src/lessons/"
 cp src/app/*.js "$dest/src/app/"
 cp src/commands/*.js "$dest/src/commands/"
 cp src/content/*.js "$dest/src/content/"
-cp src/content/topics/*.md "$dest/src/content/topics/"
+cp -R src/content/topics/. "$dest/src/content/topics/"
 version=$(node -p 'require("./package.json").version')
 # Catch missing runtime modules or stale manifest paths before distributing.
 (

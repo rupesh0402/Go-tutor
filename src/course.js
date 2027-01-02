@@ -19,7 +19,11 @@ function starter(l) {
     '// ' + l.name,
     ...lines.map((s) => (s.trim() ? '// ' + s.trim() : '//')),
     '',
-    l.broken || (l.id === 'hello' ? '' : 'package main'),
+    l.broken ||
+      (!l.review &&
+        require('./content/topics').lessonTopic(l.id)?.exercises[l.id]
+          .starter) ||
+      (l.id === 'hello' ? '' : 'package main'),
     '',
     '',
   ].join('\n')

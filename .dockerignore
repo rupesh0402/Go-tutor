@@ -11,7 +11,8 @@
 !src/app/*.js
 !src/commands/*.js
 !src/content/*.js
-!src/content/topics/*.md
+!src/content/topics/**/*.md
+!src/content/topics/**/*.json
 !src/projects/*.js
 !src/projects/wordfreq/*.go
 !src/projects/wordfreq/PROJECT.md

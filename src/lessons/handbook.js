@@ -262,6 +262,9 @@ function library() {
       intro: l.concept,
       steps: [
         firstSteps[l.id] || help.plan,
+        ...(l.id === 'lostwrites'
+          ? ['Open LAB.md beside main.go for an optional guided race check.']
+          : []),
         ...(firstSteps[l.id] ? [help.plan] : []),
         help.syntax,
         examples[l.id][5],
@@ -313,8 +316,13 @@ function html(id = 'start', token = randomBytes(16).toString('hex')) {
   return require('./book-view').page(token, source, target)
 }
 module.exports = { library, html }
-if (require.main === module)
+if (require.main === module) {
+  require('node:fs').mkdirSync(
+    require('node:path').resolve(__dirname, '../../dist'),
+    { recursive: true },
+  )
   require('node:fs').writeFileSync(
-    require('node:path').resolve(__dirname, '../../Go-Guide.html'),
+    require('node:path').resolve(__dirname, '../../dist/Go-Guide.html'),
     html('start', 'go-guide-static'),
   )
+}

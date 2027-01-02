@@ -84,6 +84,7 @@ module.exports = async function createApp(vscode, context) {
   const pending = coaching.scheduler()
   const canAuto = () =>
     active() &&
+    state.session.topicStep !== 'intro' &&
     ws.isTrusted &&
     !!state.session.root &&
     !(lesson()?.experiment && !state.session.observed) &&

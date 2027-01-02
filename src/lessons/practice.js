@@ -103,10 +103,23 @@ Inspect escape decisions for main.go. Find a pointer retained after its function
 `,
 }
 function practice(id) {
+  if (id === 'lostwrites')
+    return {
+      'LAB.md':
+        `# Find the conflicting writes
+
+1. Open an integrated terminal in the folder containing this main.go and coach_test.go. Save the broken starter. Predict the final count for eight workers.
+2. Run go test -race -count=1 here. Expect a failure. Under WARNING: DATA RACE find Write and Previous write. Follow each main.go line into count. Which variable do both workers change?
+3. Find where each worker reads the old count. Waiting for everyone to finish cannot protect an update. Make the read and increment one synchronized operation. Avoid waiting at a barrier while holding a lock.
+4. Save, repeat the command and compare the total with the test. A clean run covers only paths that ran. If cgo, a C compiler or platform support is missing, use the supplied report and continue with Run.
+
+[Race detector guide](https://go.dev/doc/articles/race_detector)
+
+` + traces['LAB.md'],
+    }
   if (id === 'allocations') return performance
   if (id === 'sqlquery') return sql
-  if (['schedule', 'pool', 'lostwrites', 'blocked', 'merge'].includes(id))
-    return traces
+  if (['schedule', 'pool', 'blocked', 'merge'].includes(id)) return traces
   if (['retain', 'escape', 'collect'].includes(id)) return memory
 }
 module.exports = { practice }

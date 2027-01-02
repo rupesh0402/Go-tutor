@@ -3,6 +3,7 @@ const drill = require('./drill')
 const rounds = [
   {
     id: 'nearby',
+    difficulty: 'Easy',
     title: 'Repeat alerts',
     minutes: 15,
     signature: 'func nearby(ids []int, gap int) int',
@@ -52,6 +53,7 @@ const rounds = [
   },
   {
     id: 'warmer',
+    difficulty: 'Medium',
     title: 'Next higher reading',
     minutes: 20,
     signature: 'func warmer(values []int) []int',
@@ -103,6 +105,7 @@ const rounds = [
   },
   {
     id: 'burst',
+    difficulty: 'Hard',
     title: 'Shortest traffic burst',
     minutes: 30,
     signature: 'func burst(deltas []int, limit int) int',
@@ -168,6 +171,7 @@ const rounds = [
   },
   {
     id: 'checkpoint',
+    difficulty: 'Easy',
     title: 'Replay from a timestamp',
     minutes: 12,
     signature: 'func checkpoint(times []int, start int) int',
@@ -212,6 +216,7 @@ const rounds = [
   },
   {
     id: 'span',
+    difficulty: 'Medium',
     title: 'Distinct text span',
     minutes: 20,
     imports: [],
@@ -257,6 +262,7 @@ const rounds = [
   },
   {
     id: 'deploy',
+    difficulty: 'Hard',
     title: 'Deployment dependencies',
     minutes: 30,
     signature: 'func deploy(n int, edges [][2]int) bool',
@@ -358,6 +364,8 @@ function options(results = {}) {
         label: r.title,
         id: r.id,
         description:
+          r.difficulty +
+          ' · ' +
           r.minutes +
           ' min · ' +
           (!last

@@ -4,11 +4,11 @@
 
 ## Start from zero
 
-Open [Go-Guide.html](../Go-Guide.html) in a browser, or choose **Read first · Beginner guide** above Run in a Guided lesson or practice project. In VS Code, **F1 → Go Drill Coach: Open Beginner Guide** opens the same reader. Use **Start at page one** to begin with a blank file. The opening chapters cover the parts of a Go program, variables, types, names, parameters and return values.
+Open [Go-Guide.html](https://rupesh0402.github.io/Go-tutor/Go-Guide.html) in a browser, or choose **Read first · Beginner guide** above Run in a Guided lesson or practice project. In VS Code, **F1 → Go Drill Coach: Open Beginner Guide** opens the same reader. Use **Start at page one** to begin with a blank file. The opening chapters cover the parts of a Go program, variables, types, names, parameters and return values.
 
 Use **Find a topic, lesson or project** to look up an operation such as `append`. Pick a topic on your task page, predict the output and trace the values. Expand **Check your thinking** to compare your reasoning. The complete examples have their own `main` function. Run one in a separate folder with `go run main.go`. Leave the exercise file for your own function.
 
-For lesson 13, start with [Initialize and use a map](../Go-Guide.html#count). Follow what happens to the tea count, then predict the result for a missing key. Compare that with [growing a slice](../Go-Guide.html#append). A nil slice can receive values through `append`. Writing a map entry requires an initialized map. Choose **Return to opening page** to get back to the task.
+For lesson 13, start with [Initialize and use a map](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#count). Follow what happens to the tea count, then predict the result for a missing key. Compare that with [growing a slice](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#append). A nil slice can receive values through `append`. Writing a map entry requires an initialized map. Choose **Return to opening page** to get back to the task.
 
 Each of the 75 lessons, 15 projects, 18 Ledger chapters and three tickets has a reading page. Reading never submits work or changes your progress. Rebuild this file with `npm run build:guide`. Rebuild the offline tutor and workbook separately to update their embedded copies.
 

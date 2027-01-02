@@ -28,11 +28,11 @@ jobs:
         with:
           go-version: '1.27.x'
           cache: false
-      - run: npm run build:offline
+      - run: npm run build:guide && npm run build:offline && npm run check:links
       - name: Collect the pages
         run: |
           mkdir _site
-          cp site/index.html Go-Guide.html dist/Go-Tutor.html _site/
+          cp site/index.html dist/Go-Guide.html dist/Go-Tutor.html _site/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

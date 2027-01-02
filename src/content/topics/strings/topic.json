@@ -1,0 +1,23 @@
+{
+  "title": "Strings",
+  "interviews": ["iv-reverse", "iv-palindrome", "iv-anagram"],
+  "order": 1,
+  "lessonIds": ["letters"],
+  "related": [
+    "cli",
+    "audit",
+    "window",
+    "parse",
+    "reflecttags",
+    "refactor",
+    "allocations"
+  ],
+  "recap": "len counts bytes. A range loop visits one rune at a time and gives its starting byte position. In “héllo”, é takes two bytes.",
+  "predictionChoices": ["3", "5", "6"],
+  "check": {
+    "prompt": "A name field accepts two code points. Does “é界” fit?",
+    "choices": ["Yes", "No"],
+    "answer": "Yes",
+    "why": "é and 界 are two runes. Their five UTF-8 bytes matter for a storage limit, but this field counts code points."
+  }
+}

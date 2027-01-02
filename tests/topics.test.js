@@ -9,7 +9,10 @@ const folder = path.join(__dirname, '..', 'src', 'content', 'topics')
 
 for (const file of fs.readdirSync(folder))
   test('topic lesson programs print what they claim · ' + file, () => {
-    const text = fs.readFileSync(path.join(folder, file), 'utf8')
+    const text = fs.readFileSync(
+      path.join(folder, file, 'reference.md'),
+      'utf8',
+    )
     const blocks = [...text.matchAll(/```(\w+)\n([\s\S]*?)```/g)]
     let checked = 0
     blocks.forEach(([, language, body], i) => {
@@ -62,7 +65,10 @@ test('a topic lesson opens once, and a failure never blocks', async () => {
 })
 
 const { run } = require('../src/lessons/experiment')
-const strings = fs.readFileSync(path.join(folder, 'strings.md'), 'utf8')
+const strings = fs.readFileSync(
+  path.join(folder, 'strings', 'reference.md'),
+  'utf8',
+)
 const programs = [...strings.matchAll(/```go\n([\s\S]*?)```/g)].map((m) => m[1])
 
 test('the prediction and learner edits work in the actual scratch runner', async () => {
@@ -153,7 +159,7 @@ test('guided text visits keep a recap and allow reopening the lesson without exp
     preserveFocus: true,
     preview: false,
   })
-  assert.equal(opened[1][1], path.join(folder, 'strings.md'))
+  assert.equal(opened[1][1], path.join(folder, 'strings', 'reference.md'))
   saved.learner = 'New learner'
   await show('audit')
   assert.equal(opened.length, 3)
@@ -167,4 +173,76 @@ test('guided text visits keep a recap and allow reopening the lesson without exp
     await reopen()
   }
   assert.equal(opened.length, 3)
+})
+
+test('validate topic content and reject missing parts or stale IDs', (t) => {
+  const { load, validate, topics } = require('../src/content/topics')
+  const catalog = require('../src/lesson')
+  for (const topic of topics) {
+    validate(topic, catalog)
+    assert.throws(
+      () => validate({ ...topic, lessonIds: ['missing'] }, catalog),
+      /Unknown lesson/,
+    )
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'missing-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  fs.cpSync(path.join(folder, 'strings'), dir, { recursive: true })
+  fs.unlinkSync(path.join(dir, 'intro.md'))
+  assert.throws(() => load(dir), /intro.md/)
+})
+
+test('check the prediction, repair and quick check with Go', async () => {
+  const { predict, check, repairs } =
+    require('../src/content/topics').lessonTopic('letters')
+  const program =
+    'package main\nimport "fmt"\nfunc main(){' +
+    predict.snippet +
+    ';fmt.Println(len([]rune("é界")) == 2)}'
+  assert.equal(
+    (await run(program)).trim(),
+    predict.answer + '\n' + (check.answer === 'Yes'),
+  )
+  assert.notEqual(
+    (await run(repairs.letters.start)).trim(),
+    repairs.letters.output,
+  )
+  assert.equal(
+    (await run(repairs.letters.solved)).trim(),
+    repairs.letters.output,
+  )
+})
+
+test('compile strings cheatsheet fragments with their inputs in scope', async () => {
+  const { rows } = require('../src/content/topics').lessonTopic(
+    'letters',
+  ).cheatsheet
+  const code = Object.fromEntries(rows)
+  const prints = [
+    'Find',
+    'Change',
+    'Split and join',
+    'Length',
+    'Number to text',
+    'Character tests',
+  ]
+    .flatMap((label) => code[label].split(/; |\n/))
+    .map((expr) => 'fmt.Println(' + expr.split('//')[0].trim() + ')')
+  const source = [
+    'package main',
+    'import ("fmt";"strings";"slices";"strconv";"unicode")',
+    'func main(){',
+    's:="go";parts:=[]string{"g","o"};r:=\'a\'',
+    ...prints,
+    code['Build in a loop'],
+    code['Loop over characters'].replace('{ }', '{fmt.Println(i,r)}'),
+    '{',
+    code['Reverse a string'],
+    '}',
+    code['Text to number'],
+    code['Letter to 0..25'],
+    'fmt.Println(s,n,f,err,i)',
+    '}',
+  ].join('\n')
+  assert.match(await run(source), /og 42 1.5 <nil> 0/)
 })

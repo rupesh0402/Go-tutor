@@ -103,6 +103,12 @@ const rules = [
     'float64(quantity) * price',
   ],
   [
+    /cannot assign to .*strings? are immutable|cannot assign to .*string index/i,
+    'Strings are immutable',
+    'Indexing a string reads a byte. Go does not let you overwrite that byte.',
+    'For a code point edit, convert the text to a rune slice, edit the slice and convert it back to a string.',
+  ],
+  [
     /cannot assign to .*constant|cannot assign to .*neither addressable/,
     'Assignment to a constant',
     'A constant cannot receive a new value.',
@@ -155,7 +161,7 @@ const rules = [
     /deadlock|test timed out|still blocked|goroutine leak/i,
     'Waiting for progress',
     'An operation is still waiting. A timeout alone cannot identify which goroutine caused it.',
-    'Find a blocked stack frame and its missing sender, receiver, cancellation or Done call.',
+    'Read each goroutine’s bracketed wait reason. Follow the first main.go line under it. Which sender, receiver, cancellation or Done call could unblock it?',
     'select { case out <- v: case <-ctx.Done(): }',
   ],
   [
@@ -279,13 +285,22 @@ function explain(raw, source = '', lesson = {}, failures = 0) {
     .map((s) => s.trim())
     .find((s) => match?.[0].test(s) || /\.go:\d+:/.test(s))
   const result = raw.split('\n').find((s) => /\w+_test\.go:\d+:/.test(s))
+  const trace =
+    /panic:/.test(raw) && line
+      ? 'Skip runtime frames. Start at ' +
+        position[1] +
+        ':' +
+        line +
+        ' and read down to see who called it. '
+      : ''
   return {
     title,
     meaning,
     fix:
-      title === 'Unknown identifier' && lesson.fn
+      trace +
+      (title === 'Unknown identifier' && lesson.fn
         ? require('./coaching').detail(raw, lesson) + ' ' + fix
-        : fix,
+        : fix),
     where: position ? position[1] + ' · line ' + line : '',
     evidence: (result || evidence || raw).trim().slice(0, 260),
     code: code?.slice(0, 200),

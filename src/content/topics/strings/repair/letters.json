@@ -1,0 +1,6 @@
+{
+  "start": "package main\n\nimport \"fmt\"\n\nfunc letters(s string) int {\n    // TODO: Repair the count. Compare the two nonempty inputs.\n    return len(s)\n}\n\nfunc main() {\n    fmt.Println(letters(\"Go\"))\n    fmt.Println(letters(\"é界\"))\n    fmt.Println(letters(\"\"))\n}\n",
+  "solved": "package main\n\nimport \"fmt\"\n\nfunc letters(s string) int {\n\treturn len([]rune(s))\n}\n\nfunc main() {\n    fmt.Println(letters(\"Go\"))\n    fmt.Println(letters(\"é界\"))\n    fmt.Println(letters(\"\"))\n}\n",
+  "output": "2\n2\n0",
+  "plan": "Compare the two inputs. Both have two code points. Count runes instead of measuring storage in bytes."
+}

@@ -80,3 +80,10 @@ test('offer six distinct interviews with clear time budgets and tested example f
     )
   }
 })
+
+test('graded interview choices show each difficulty before starting', () => {
+  const levels = interviews
+    .options()
+    .map((item) => item.description.split(' · ')[0])
+  assert.deepEqual([...new Set(levels)].sort(), ['Easy', 'Hard', 'Medium'])
+})

@@ -81,6 +81,11 @@ async function create(root) {
       filter: (f) => path.extname(f) === '' || f.endsWith('.js'),
     },
   )
+  await fs.cp(
+    path.join(source, 'src', 'content'),
+    path.join(engine, 'content'),
+    { recursive: true },
+  )
   await write(
     'check.js',
     name.toString() +

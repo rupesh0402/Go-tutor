@@ -301,3 +301,123 @@ For log lines, split on whitespace with `strings.Fields`. A blank line produces 
 Choose **Return to lesson** if you opened an experiment. For **Unicode**, write `func letters(s string) int` in the original file. Return the rune count, including zero for an empty string. Choose **Run**, then **Submit** after a pass.
 
 For other text exercises, follow the task in the instructor. Reopen this page anytime with **F1 → Go Drill Coach: Open Topic Lesson**.
+
+## Cheatsheet · Strings, characters and conversion
+
+### Find
+
+```go
+strings.Contains(s, "go")
+strings.HasPrefix(s, "g"); strings.HasSuffix(s, "o")
+strings.Index(s, "o"); strings.Count(s, "o")
+```
+
+### Change
+
+```go
+strings.ToUpper(s); strings.ToLower(s)
+strings.TrimSpace(s)
+strings.ReplaceAll(s, "a", "b")
+strings.Repeat("-", 5)
+```
+
+### Split and join
+
+```go
+strings.Fields(s)  // on whitespace
+strings.Split(s, ",")
+strings.Join(parts, ",")
+```
+
+### Build in a loop
+
+```go
+var b strings.Builder
+b.WriteString("hi"); b.String()
+```
+
+### Length
+
+```go
+len(s)          // bytes
+len([]rune(s))  // characters (code points)
+```
+
+### Loop over characters
+
+```go
+for i, r := range s { }  // r is a rune
+```
+
+### Reverse a string
+
+```go
+r := []rune(s)
+slices.Reverse(r)
+s = string(r)
+```
+
+### Text to number
+
+```go
+n, err := strconv.Atoi("42")
+f, err := strconv.ParseFloat("1.5", 64)
+```
+
+### Number to text
+
+```go
+strconv.Itoa(42)
+fmt.Sprintf("%.2f", 1.5)
+```
+
+### Character tests
+
+```go
+unicode.IsLetter(r); unicode.IsDigit(r)
+unicode.ToUpper(r)  // import "unicode"
+```
+
+### Letter to 0..25
+
+```go
+i := r - 'a'  // lowercase a-z only
+```
+
+### Example
+
+```go
+package main
+
+import "fmt"
+import "slices"
+import "strconv"
+import "strings"
+
+func main() {
+    r := []rune("olleh")
+    slices.Reverse(r)
+    n, _ := strconv.Atoi("41")
+    fmt.Println(strings.ToUpper(string(r)), n+1)
+}
+```
+
+```text
+HELLO 42
+```
+
+Strings cannot be changed in place. s[0] is a byte. string(65) means "A", not "65".
+
+## Optional debugger practice
+
+After your function passes, save it. If the free Go extension and its debugger are available, set a breakpoint on the return line in letters with F9. Open coach_test.go in the same exercise folder. Choose Debug Test above the test function.
+
+In Variables, inspect s. Predict the byte count and the rune count. Add len(s) to Watch. Step over a line with F10 or continue with F5 to see another input. Which input makes the counts differ? Stop debugging with Shift+F5 and remove the breakpoint with F9. If debugging is unavailable, use the range experiment above and compare the printed positions instead.
+
+## Further reading
+
+- Start with [A Tour of Go](https://go.dev/tour/) and [Go by Example](https://gobyexample.com/).
+- Explore [strings, bytes and runes](https://go.dev/blog/strings) and [slices](https://go.dev/blog/slices-intro).
+- Look up the [standard library](https://pkg.go.dev/std), [Effective Go](https://go.dev/doc/effective_go) or [code review comments](https://go.dev/wiki/CodeReviewComments).
+- Practise with [Learn Go with Tests](https://quii.gitbook.io/learn-go-with-tests) or [Exercism](https://exercism.org/tracks/go).
+- Investigate [races](https://go.dev/doc/articles/race_detector) and [performance](https://go.dev/doc/diagnostics).

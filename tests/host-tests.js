@@ -43,10 +43,13 @@ exports.run = async () => {
     await vscode.commands.executeCommand('goDrill.return')
     await expectButtons('Run', 'Submit', 'Hint')
     await vscode.commands.executeCommand('goDrill.browse', 'letters')
+    await expectButtons('Start problem')
+    await vscode.commands.executeCommand('goDrill.startProblem')
+    await expectButtons('Run', 'Submit', 'Hint')
     const preview = () =>
       vscode.window.tabGroups.all
         .flatMap((group) => group.tabs)
-        .find((tab) => tab.label.includes('strings.md'))
+        .find((tab) => tab.label.includes('reference.md'))
     for (let i = 0; i < 50 && !preview(); i++)
       await new Promise((resolve) => setTimeout(resolve, 100))
     assert.ok(preview(), 'Missing strings topic preview')

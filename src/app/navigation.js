@@ -54,7 +54,10 @@ module.exports = function registerNavigation({
       target.paused = false
       await save()
       refresh()
-      if (managed && target === state.session)
+      if (
+        (managed || target.topicStep === 'debrief') &&
+        target === state.session
+      )
         showInstructor().then(undefined, (e) => log.appendLine(e.message))
     } catch (e) {
       ui.showErrorMessage(
@@ -94,6 +97,12 @@ module.exports = function registerNavigation({
       started: Date.now(),
       continuous: true,
     }
+    if (
+      mode === 'Guided' &&
+      !assessment &&
+      require('../content/topics').lessonTopic(l.id)
+    )
+      state.session.topicStep = 'intro'
     if (mode === 'Interview')
       state.session.deadline = state.session.started + (l.minutes || 20) * 60000
     // Keep only the course example for the next lesson, never the learner's buffer.
@@ -282,6 +291,8 @@ module.exports = function registerNavigation({
       lessons.some((l) => !history()[l.id]?.passes)
     )
       return startTrack()
+    if (state.session?.topicStep === 'debrief' && !state.session.complete)
+      return openSaved()
     if (state.session?.continuous || state.session?.mode === 'Guided') {
       if (state.session.checked && !state.session.complete)
         return advance(state.session)

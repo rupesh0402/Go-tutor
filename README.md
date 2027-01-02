@@ -2,7 +2,11 @@
 
 Learn Go in VS Code with 75 lessons and 15 projects. Write the code yourself, get local hints and check your work with Go. No chatbot or API key required.
 
-[Open the Go Tutor site](https://rupesh0402.github.io/Go-tutor/) · [Cheatsheet](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#cheat-types) · [Interview practice](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#iv-evenodd) · [Bug hunts](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#bug-nilmap)
+[Open the Go Tutor site](https://rupesh0402.github.io/Go-tutor/) · [Download the guide](https://rupesh0402.github.io/Go-tutor/#download) · [Cheatsheet](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#cheat-types) · [Interview practice](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#iv-evenodd) · [Bug hunts](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#bug-nilmap)
+
+**Try the strings lesson in VS Code.** Choose **Go Drill Coach: Browse Course** and select **Unicode**. Predict the output or choose **Start problem**. Under the strings recap, try **Repair a broken example**. Run and Submit your solution to see the debrief. Choose **Next** whenever you like. A missed quick check schedules practice and keeps your pass.
+
+**Remember a fix.** Open **Go Drill Coach: Error Journal** in the Command Palette. Edit the message to remove private details and add your fix. Notes stay in the current workspace for this learner. Select one to revisit or delete it. For an optional race check, open the **Debug lost updates** lesson and follow its LAB.md.
 
 ## Quick start
 

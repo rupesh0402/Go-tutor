@@ -165,48 +165,7 @@ sheet(
   'Go has no built-in set type.',
 )
 
-sheet(
-  'strings',
-  'Strings, characters and conversion',
-  'fmt slices strconv strings',
-  [
-    [
-      'Find',
-      'strings.Contains(s, "go")\nstrings.HasPrefix(s, "g"); strings.HasSuffix(s, "o")\nstrings.Index(s, "o"); strings.Count(s, "o")',
-    ],
-    [
-      'Change',
-      'strings.ToUpper(s); strings.ToLower(s)\nstrings.TrimSpace(s)\nstrings.ReplaceAll(s, "a", "b")\nstrings.Repeat("-", 5)',
-    ],
-    [
-      'Split and join',
-      'strings.Fields(s)  // on whitespace\nstrings.Split(s, ",")\nstrings.Join(parts, ",")',
-    ],
-    [
-      'Build in a loop',
-      'var b strings.Builder\nb.WriteString("hi"); b.String()',
-    ],
-    [
-      'Length',
-      'len(s)          // bytes\nlen([]rune(s))  // characters (code points)',
-    ],
-    ['Loop over characters', 'for i, r := range s { }  // r is a rune'],
-    ['Reverse a string', 'r := []rune(s)\nslices.Reverse(r)\ns = string(r)'],
-    [
-      'Text to number',
-      'n, err := strconv.Atoi("42")\nf, err := strconv.ParseFloat("1.5", 64)',
-    ],
-    ['Number to text', 'strconv.Itoa(42)\nfmt.Sprintf("%.2f", 1.5)'],
-    [
-      'Character tests',
-      'unicode.IsLetter(r); unicode.IsDigit(r)\nunicode.ToUpper(r)  // import "unicode"',
-    ],
-    ['Letter to 0..25', "i := r - 'a'  // lowercase a-z only"],
-  ],
-  'r := []rune("olleh")\nslices.Reverse(r)\nn, _ := strconv.Atoi("41")\nfmt.Println(strings.ToUpper(string(r)), n+1)',
-  'HELLO 42',
-  'Strings cannot be changed in place. s[0] is a byte. string(65) means "A", not "65".',
-)
+sheets.push(require('./topics').lessonTopic('letters').cheatsheet)
 
 sheet(
   'math',

@@ -159,6 +159,7 @@ module.exports = function registerEditor({
           ? 'Mastery complete. Open Progress for your skill map.'
           : 'Coding path complete. Choose Mastery to keep learning.',
       )
+    if (['intro', 'debrief'].includes(state.session.topicStep)) return draw('')
     if (state.busy)
       return draw(currentPass() ? 'Submitting…' : 'Checking your work…')
     const pass = currentPass()

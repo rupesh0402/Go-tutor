@@ -1,5 +1,6 @@
 const drill = require('./drill')
 
+const text = require('../content/topics/strings/exercises/letters.json')
 module.exports = [
   drill(
     'positive',
@@ -37,15 +38,14 @@ module.exports = [
     ['slices'],
   ),
   drill(
-    'letters',
-    'Unicode',
-    'func letters(s string) int',
-    'Count Unicode code points in valid UTF-8.',
-    'len(s) counts bytes. A range loop over a string decodes one rune per iteration. A rune is a Unicode code point.',
-    'for _, r := range s { fmt.Println(r) }',
-    'How many bytes encode é?',
-    'Use for range s with a counter. You can ignore both values.',
-    'if letters("aé🐹")!=3||letters("")!=0||letters("go")!=2{t.Fatal("aé🐹 contains three code points")}',
+    text.id,
+    text.title,
+    text.signature,
+    text.goal,
+    text.concept,
+    text.example,
+    ...text.hints,
+    text.test,
   ),
   drill(
     'count',

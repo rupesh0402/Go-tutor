@@ -1,0 +1,15 @@
+{
+  "id": "letters",
+  "title": "Unicode",
+  "signature": "func letters(s string) int",
+  "goal": "Count Unicode code points in valid UTF-8.",
+  "concept": "len(s) counts bytes. A range loop over a string decodes one rune per iteration. A rune is a Unicode code point.",
+  "example": "for _, r := range s { fmt.Println(r) }",
+  "hints": [
+    "How many bytes encode é?",
+    "Use for range s with a counter. You can ignore both values."
+  ],
+  "test": "if letters(\"aé🐹\")!=3||letters(\"\")!=0||letters(\"go\")!=2{t.Fatal(\"aé🐹 contains three code points\")}",
+  "solution": "package main\n\nimport \"unicode/utf8\"\n\nfunc letters(s string) int {\n\treturn utf8.RuneCountInString(s)\n}\n",
+  "starter": "package main"
+}

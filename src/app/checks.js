@@ -75,6 +75,7 @@ module.exports = function registerChecks({
         ))
       if (!ok || !same()) return
       state.verified = state.lastFeedback = undefined
+      if (run.topicStep === 'intro') run.topicStep = 'code'
       const checkedAt = Date.now()
       const late = run.deadline && checkedAt >= run.deadline
       refresh()
@@ -267,6 +268,13 @@ module.exports = function registerChecks({
       }
       if (run.continuous || run.mode === 'Guided') {
         run.checked = true
+        if (require('../content/topics').lessonTopic(run.id)) {
+          run.topicStep = 'debrief'
+          await save()
+          refresh()
+          await showInstructor()
+          return
+        }
         await save()
         if (run.needsReview && state.session === run) {
           const [prompt, correct, wrong, why] = adaptive.question(lesson())

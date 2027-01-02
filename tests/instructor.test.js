@@ -275,3 +275,19 @@ test('show a matching Go example on each passed exercise, and keep assessments i
     /func nonempty/,
   )
 })
+
+test('trace hints find learner frames and distinguish blocked goroutines', () => {
+  const { explain } = require('../src/lessons/explain')
+  const raw =
+    'panic: runtime error: index out of range\n/usr/local/go/src/runtime/panic.go:2\n/work/main.go:3 +0x42'
+  assert.equal(location(raw, { lineCount: 4 }), 3)
+  assert.match(explain(raw).fix, /main.go:3/)
+  assert.match(
+    explain('fatal error: all goroutines are asleep - deadlock!').fix,
+    /wait reason/,
+  )
+  assert.equal(
+    explain('cannot assign to s[0] (strings are immutable)').title,
+    'Strings are immutable',
+  )
+})

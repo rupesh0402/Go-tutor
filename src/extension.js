@@ -43,6 +43,7 @@ exports.activate = async (context) => {
     skills,
     saveSkills,
   )
+  require('./commands/journal')(app)
   require('./commands/practice')(app)
   require('./guide-panel')({
     vscode,
@@ -61,6 +62,7 @@ exports.activate = async (context) => {
   const course = { ...tools, ...editor, ...navigation }
   const assessments = registerAssessments(course)
   const { runChecks } = registerChecks({ ...course, ...assessments })
+  require('./app/topic-loop').register(course)
   watchEditor({ ...course, runChecks })
   return { active, instructorButtons: () => state.instructorButtons }
 }

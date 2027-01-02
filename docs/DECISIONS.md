@@ -1,5 +1,14 @@
 # Decision log
 
+## Pilot strings in the instructor before adding more topics
+
+- **Start** — Read [the strings trial](PILOT.md) and [topic handoff](TOPICS.md). Use Browse Course → Unicode. The previous focus fix passed Checks and Pages at 9f89b4c.
+- **Keep** — Preserve the letters ID. Read the graded exercise, repair, interviews, reference and cheatsheet from `src/content/topics/strings/`. Keep optional predictions and debrief answers separate from passes. Restore the submitted lesson until Next in `src/app/navigation.js`. Never save an error journal entry without the learner accepting the message and entering a fix.
+- **Build** — Generate both handouts in dist during Checks and Pages. Validate published routes with `scripts/check-links.js`. Include nested content in Docker, VSIX and the workbook.
+- **Verify** — Pass 165 focused tests and 9 timed interview tests. Check lint, VSIX contents, isolated VS Code host, Docker offline catalog load, 24 Pages links, 18 offline starters and repairs and 47 programs. Reproduce the lostwrites race with Go and pass the repaired version. Reserve the full check for push.
+- **Stop** — Commit locally. No learner observations are available. No manual screen reader or debugger trial has been completed. **Next** — Run the consent-based pilot, address observed friction, then try slices and arrays. Follow TOPICS.md for remaining practice work and the URL shortener.
+
+
 ## Keep the Go editor active when opening a topic
 
 - **Start** — Open Unicode in the isolated VS Code host. Linux CI caught the default preview command taking focus after c271c00.

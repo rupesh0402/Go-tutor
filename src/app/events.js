@@ -128,9 +128,10 @@ module.exports = function watchEditor({
     state.session &&
     !state.session.paused &&
     !state.session.complete &&
-    managed
+    (managed || state.session.topicStep === 'debrief')
   ) {
-    if (state.session.checked) advance(state.session)
+    if (state.session.checked && state.session.topicStep !== 'debrief')
+      advance(state.session)
     else openSaved()
   }
   if (

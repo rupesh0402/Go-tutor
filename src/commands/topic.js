@@ -1,21 +1,6 @@
 // Open a full topic lesson beside the editor before a new kind of problem.
 const path = require('node:path')
-const { library } = require('../lessons/handbook')
-
-// Reading topic -> lesson file. Add a line here for each new topic.
-const topics = {
-  text: {
-    name: 'strings',
-    title: 'Strings',
-    recap:
-      'len counts bytes. A range loop visits one rune at a time and gives its starting byte position. In “héllo”, é takes two bytes.',
-  },
-}
-let pages
-function topicFor(id) {
-  pages ||= library()
-  return pages[id]?.topics?.map((t) => topics[t]).find(Boolean)
-}
+const { topicFor } = require('../content/topics')
 
 module.exports = function registerTopic({
   vscode,
@@ -29,7 +14,7 @@ module.exports = function registerTopic({
     vscode.commands.executeCommand(
       'vscode.openWith',
       vscode.Uri.file(
-        path.join(__dirname, '..', 'content', 'topics', name + '.md'),
+        path.join(__dirname, '..', 'content', 'topics', name, 'reference.md'),
       ),
       'vscode.markdown.preview.editor',
       {
@@ -66,5 +51,3 @@ module.exports = function registerTopic({
     }
   }
 }
-
-module.exports.topicFor = topicFor
