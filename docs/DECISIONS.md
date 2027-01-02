@@ -1,5 +1,13 @@
 # Decision log
 
+## Teach the concepts behind log classification one at a time
+
+- **Start** — Open Guided lesson 20 and choose Build up to audit. The learner reported difficulty inferring the required output and seeing how a Boolean example related to a missing two-value return.
+- **Show** — Give lessons 1–20 checked input and output examples. Share audit cases across the instructor, grader and scratch starter. Keep the two-result explanation specific to audit.
+- **Practise** — Teach ten concepts with ten short questions each. Use five related patterns per concept with two practice inputs and a separate test input. Offer editable Go scratch buffers. Review missed questions in reverse order. Keep the 50-question test optional, resumable and separate from passes. Store question IDs and results by learner in the workspace. Retakes repeat the same test.
+- **Verify** — Pass 41 focused tests, including execution of all 150 complete snippets, twenty lessons’ examples and both starter states. Verify the VS Code host, lint, VSIX contents and Docker execution without networking. Fix the initial starter’s unused variables by returning the two named results.
+- **Stop** — Commit locally. **Next** — Try the sequence with a consenting learner. Check whether they can write audit unaided a few days later. Keep other topics and graded coding assessments distinct. Reserve the full check for push.
+
 ## Refresh deprecated checks and patch versions
 
 - **Start** — Replace unsupported ESLint 9, refresh all direct npm development dependencies and lock Yaegi 0.16.3. Derive interpreter credits from the installed module.

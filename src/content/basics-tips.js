@@ -1,0 +1,73 @@
+// Explain the new operation before asking the learner to use it.
+module.exports = {
+  values: [
+    'Go reads a declaration from right to left. Give the value a name, then print that name.',
+    'The two plus signs mean increase by one. Two minus signs decrease by one.',
+    'With += you add to what is already there. With = you replace the old value.',
+    'An integer assignment copies the number. Track x and y separately.',
+    'An int is a whole number. A var declaration with no initial value gives an int zero.',
+  ],
+  numbers: [
+    'The star means multiply. Do that part first.',
+    'Parentheses tell Go which calculation to do first.',
+    'A slash divides. Count how many complete pairs fit in the number.',
+    'The percent sign gives the remainder. How many items are left after making pairs?',
+    'float64 converts a number to a type that can hold fractions. Convert before dividing.',
+  ],
+  conditions: [
+    'Read >= as greater than or equal to. Pay attention to the equality part.',
+    'An even number leaves nothing over when divided by two. == compares two values and != asks whether they differ.',
+    'Go runs the body between braces when the comparison is true.',
+    'The else block runs only when the if condition is false.',
+    'Read && as and. Both sides must be true for the whole expression to be true.',
+  ],
+  loops: [
+    'len counts how many items are present. It does not add the numbers.',
+    'Indexes start at zero. The square brackets after the slice name select one item.',
+    'A running total starts at zero. Update it once for every item.',
+    'Use a counter to track how many items satisfy the comparison. Zero is neither positive nor negative.',
+    'Read a for loop as three steps. Start once, check the condition before each turn and update after each turn.',
+  ],
+  fields: [
+    'Imagine drawing a box around each word. A tab, written as \\t, also separates words.',
+    'Spaces, tabs and newlines (\\n) are whitespace. A line can have characters but no words.',
+    'Index zero selects the first word even when the line starts with spaces.',
+    'Number the words 0, 1, 2 and so on. Look at the number inside the brackets.',
+    'If there are three words their indexes are 0, 1 and 2. The length itself is out of bounds.',
+  ],
+  guard: [
+    'Calling len is safe on an empty slice. Reading its first element would cause a panic.',
+    'Check for at least one word before using index zero.',
+    'The counter may already include earlier lines. Keep those rejections.',
+    'Test the number of words on each line. An empty string and a run of spaces both have zero words.',
+    'continue moves to the next line in the loop. break stops the loop. return leaves the function.',
+  ],
+  case: [
+    'Use the strings package to convert lowercase letters to uppercase.',
+    'A function can return a new value without changing its input. Follow which value reaches Print.',
+    'Split the line before converting the first word so the message stays separate.',
+    'Adding strings joins their text. Changing case leaves punctuation in place.',
+    'Equality compares the exact spelling of two strings. Convert to a shared case first.',
+  ],
+  switch: [
+    'Look for the case equal to the value after switch. Go stops after the chosen branch.',
+    'A lowercase letter and its uppercase version are different in a direct comparison.',
+    'Several accepted labels can share one case. Compare the normalized word.',
+    'The whole word must match a listed case. Otherwise follow default.',
+    'Count an unknown word as one rejection. Keep earlier rejections.',
+  ],
+  maps: [
+    'A string key names an entry. Reading a missing key gives the zero value for the map’s value type.',
+    'Incrementing a key reads the current count, adds one and writes it back.',
+    'Trace only the value under the named key. An assignment can set a nonzero starting count.',
+    'len on a map counts distinct keys. Looking up a key gives the count stored there.',
+    'Go keeps differently spelled keys separate unless you normalize them yourself.',
+  ],
+  results: [
+    'Follow the first return value into the first variable and the second into the second variable.',
+    'An underscore discards a value. The position of the underscore tells you which result to ignore.',
+    'Read this smaller helper in two passes. First cross out blanks, then count the remaining first words.',
+    'Separate the number of distinct keys from how many times one key appeared.',
+    'Even when every line is blank the function must return a map and a number.',
+  ],
+}

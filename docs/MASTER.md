@@ -84,6 +84,14 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [docs/TOPICS.md](../docs/TOPICS.md) | Add a topic from the metadata template and follow the pilot roadmap. |
 | [scripts/check-links.js](../scripts/check-links.js) | Check local builds against published links and reader routes. |
 | [src/app/topic-loop.js](../src/app/topic-loop.js) | Handle the prediction, optional check, saved debrief and Next. |
+| [src/commands/basics.js](../src/commands/basics.js) | Handle the practice panel, learner progress, review stack and resumable mixed test. |
+| [src/content/targets.js](../src/content/targets.js) | Show checked inputs, outputs and explanations in guided lessons 1–20. |
+| [src/content/audit-help.js](../src/content/audit-help.js) | Share audit cases between the grader, starter and instructor. Explain the two return values. |
+| [src/content/basics.js](../src/content/basics.js) | Generate practice questions and reserve a separate variation of every pattern for the test. |
+| [src/content/basics-tips.js](../src/content/basics-tips.js) | Explain each operation before asking the learner to apply it. |
+| [src/content/basics-scratch.js](../src/content/basics-scratch.js) | Make editable Go examples and a runnable audit starter with four tasks. |
+| [src/lessons/views/basics.js](../src/lessons/views/basics.js) | Display practice, feedback, test scores and review actions inside VS Code. |
+| [tests/basics.test.js](../tests/basics.test.js) | Execute Go examples and check practice, scratch edits, webview navigation, test resume and review. |
 | [src/commands/journal.js](../src/commands/journal.js) | Save, revisit and delete local learner notes. |
 | [src/lessons/views/topic-panel.js](../src/lessons/views/topic-panel.js) | Render instructor questions and feedback with native controls. |
 | [src/content/topics.js](../src/content/topics.js) | Read nested topic sources and validate their lesson IDs and required parts. |

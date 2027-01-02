@@ -154,6 +154,11 @@ function model(
       session.failures >= 3 && !session.review
         ? require('./lessons/catalog/alternatives')[l.id]
         : undefined,
+    basics: guided && !session.assessment && !session.review ? l.id : undefined,
+    targets:
+      guided && !session.assessment && !session.review
+        ? require('./content/targets')[l.id]
+        : undefined,
     book: guided && !session.assessment ? l.id : undefined,
     topic: guided && !session.assessment ? recap(l.id) : undefined,
     workbench: guided ? bench.guide(l) : undefined,
@@ -318,6 +323,12 @@ function markup() {
  <button id="cheatsheet" hidden>Cheatsheet · types, syntax, how-tos →</button>
  <div id="dock"></div><div id="success" role="status"></div>
  </div>
+ <section id="targets" hidden>
+ <h2>Example input</h2><code id="call"></code>
+ <h2>Expected output</h2><code id="expected"></code><small id="resultOrder" hidden>First result · counts by level<br>Second result · number of rejected lines</small><p id="because"></p>
+ <details id="moreCases"><summary>More examples</summary><code id="moreOutput"></code></details>
+ </section>
+ <button id="basics" hidden>Practise the basics</button>
  <section id="topicFlow" aria-labelledby="title" hidden></section>
  <details id="topicRecap"  hidden><summary id="topicTitle"></summary>
  <p id="topicText"></p><button id="openTopic">Open full lesson</button>
@@ -392,6 +403,7 @@ function markup() {
    el('forward').disabled=index===frames.length-1
  }
  el('journal').onclick=()=>api.postMessage('journal')
+ el('basics').onclick=()=>api.postMessage('basics')
  el('openTopic').onclick=()=>api.postMessage('topic')
  el('book').onclick=()=>api.postMessage('handbook')
  el('cheatsheet').onclick=()=>api.postMessage('cheatsheet')
@@ -456,6 +468,16 @@ function markup() {
     index=0
   }
   renderTopic(m)
+  const [sample,...more]=m.targets||[]
+  el('targets').hidden=!sample
+  el('call').textContent=sample?.[0]||''
+  el('expected').textContent=sample?.[1]||''
+  el('resultOrder').hidden=m.basics!=='audit'
+  el('because').textContent=sample?.[2]||''
+  el('moreCases').hidden=!more.length
+  el('moreOutput').textContent=more.map(([input,output,why])=>input+'\\n→ '+output+'\\n'+why).join('\\n\\n')
+  el('basics').hidden=!m.basics
+  el('basics').textContent=m.basics==='audit'?'Build up to audit · 10 small steps':'Practise the basics'
   const signature=m.signature && m.task?.startsWith(m.signature+' · ')?m.signature:''
   el('signature').hidden=!signature
   if(el('signature').textContent!==signature)el('signature').textContent=signature
@@ -594,6 +616,8 @@ function register(vscode, context, onRender = () => {}) {
               action.topicKey,
               action.answer,
             )
+          else if (action === 'basics' && state?.basics)
+            vscode.commands.executeCommand('goDrill.basics')
           else if (action === 'journal' && state?.diagnosis)
             vscode.commands.executeCommand('goDrill.journal')
           else if (action === 'topic' && (state?.topic || state?.flow?.intro))

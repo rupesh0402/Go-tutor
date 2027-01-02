@@ -21,6 +21,10 @@
   "contributes": {
     "commands": [
       {
+        "command": "goDrill.basics",
+        "title": "Go Drill Coach: Practise the Basics"
+      },
+      {
         "command": "goDrill.journal",
         "title": "Go Drill Coach: Error Journal"
       },

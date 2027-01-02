@@ -10,6 +10,10 @@ Record one anonymous row per attempt locally. Include the step, where the learne
 
 A few days later, ask them to validate a different text input against a code point limit and explain the difference from a byte limit. Aim for four of five to finish independently and four of five to solve the follow-up. Record whether they explained the error first. No lesson or quick check should hold anyone back. See [topic handoff](TOPICS.md) for the next steps.
 
+## Log classification follow-up
+
+With consent, ask the learner to describe the two results before opening a hint. Watch where they need help with fields, blank inputs, case conversion, branching, counting or returning two values. Offer the ten practice steps and the guided starter. Check they can leave and resume the mixed test. A few days later, ask them to write a similar classifier with different labels in a fresh file. Record unaided completion separately from the question score.
+
 ## First visit
 
 1. Invite a first-time programmer to open Go-Tutor.html, change the greeting and predict its line breaks. Ask what they think the computer is doing.

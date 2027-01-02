@@ -72,6 +72,28 @@ function register(
     await ui.showTextDocument(doc, { preview: false })
     refresh()
   }
+  async function openPractice(item, origin) {
+    const doc = await ws.openTextDocument({
+      language: 'go',
+      content: item.start,
+    })
+    drafts.set(doc, {
+      lesson: origin || {},
+      expected: item.output,
+      title: item.title,
+      task: item.task + '\n\nExpected output\n' + item.output,
+      step: 'Your original file stays unchanged. Scratch runs do not count toward your score.',
+      actions: origin ? ['runExperiment', 'return'] : ['runExperiment'],
+    })
+    await ui.showTextDocument(doc, {
+      viewColumn: vscode.ViewColumn.One,
+      preview: false,
+    })
+    refresh()
+    await vscode.commands.executeCommand('goDrill.instructor.focus', {
+      preserveFocus: true,
+    })
+  }
   async function execute() {
     const doc = current(),
       draft = drafts.get(doc)
@@ -144,6 +166,6 @@ function register(
     const { lesson, ...view } = draft
     return view
   }
-  return { execute, model }
+  return { execute, model, openPractice }
 }
 module.exports = { run, register }

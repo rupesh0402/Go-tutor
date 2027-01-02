@@ -43,6 +43,7 @@ exports.activate = async (context) => {
     skills,
     saveSkills,
   )
+  require('./commands/basics')({ ...app, experiments })
   require('./commands/journal')(app)
   require('./commands/practice')(app)
   require('./guide-panel')({

@@ -4,6 +4,10 @@ Learn Go in VS Code with 75 lessons and 15 projects. Write the code yourself, ge
 
 [Open the Go Tutor site](https://rupesh0402.github.io/Go-tutor/) · [Download the guide](https://rupesh0402.github.io/Go-tutor/#download) · [Cheatsheet](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#cheat-types) · [Interview practice](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#iv-evenodd) · [Bug hunts](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#bug-nilmap)
 
+**Build up to lesson 20.** Guided lessons 1–20 show an example input, expected output and explanation. In **Log classification**, choose **Build up to audit** or use **Go Drill Coach: Practise the Basics** from the Command Palette. Try ten exercises per step, from counters to returning two values. Choose **Try in Go editor** for an editable copy. Choose **Write audit with prompts** from the lesson 20 practice menu to put the steps together.
+
+The optional 50-question mixed test saves your place after each answer. It uses five new variations per concept. Review misses after finishing, then return to your original file. Practice and test scores stay separate from course passes.
+
 **Try the strings lesson in VS Code.** Choose **Go Drill Coach: Browse Course** and select **Unicode**. Predict the output or choose **Start problem**. Under the strings recap, try **Repair a broken example**. Run and Submit your solution to see the debrief. Choose **Next** whenever you like. A missed quick check schedules practice and keeps your pass.
 
 **Remember a fix.** Open **Go Drill Coach: Error Journal** in the Command Palette. Edit the message to remove private details and add your fix. Notes stay in the current workspace for this learner. Select one to revisit or delete it. For an optional race check, open the **Debug lost updates** lesson and follow its LAB.md.
