@@ -1,5 +1,5 @@
-const lessons = require('../lesson')
-const bank = require('./exam')
+const lessons = require('../../lesson')
+const bank = require('../catalog/exam')
 const placement = [
   [
     'hello',

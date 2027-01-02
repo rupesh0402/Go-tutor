@@ -2,9 +2,9 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { Script } = require('node:vm')
 const { check, lessons } = require('../src/engine')
-const { explain } = require('../src/lessons/explain')
-const { practice } = require('../src/lessons/practice')
-const { reviewSource } = require('../src/lessons/review')
+const { explain } = require('../src/lessons/help/explain')
+const { practice } = require('../src/lessons/help/practice')
+const { reviewSource } = require('../src/lessons/learning/review')
 const instructor = require('../src/instructor')
 const experiments = lessons.filter((l) => l.experiment)
 test('two deliberate failures across the full course', () => {
@@ -60,7 +60,7 @@ test('render valid sidebar script and expose relevant controls', () => {
   assert.match(reviewSource('go func(){}()', {}), /goroutine/)
 })
 for (const [id, choice] of Object.entries(
-  require('../src/lessons/alternatives'),
+  require('../src/lessons/catalog/alternatives'),
 )) {
   test('grade alternative · ' + id, async () => {
     const show = (failures) =>

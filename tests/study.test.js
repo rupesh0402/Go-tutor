@@ -1,7 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const mentor = require('../src/lessons/mentor')
-const notebook = require('../src/lessons/notebook')
+const mentor = require('../src/lessons/help/mentor')
+const notebook = require('../src/lessons/learning/notebook')
 const lessons = require('../src/lesson')
 
 test('notebook prioritizes queued independent retries and exposes only learning evidence', async () => {

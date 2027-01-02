@@ -293,7 +293,7 @@ const pairs = {
 function card(id, step = 0, misses = 0) {
   const item = pairs[id]?.[step]
   if (!pairs[id] && step === 1) {
-    const e = require('./examples')[id]
+    const e = require('../catalog/examples')[id]
     if (e) {
       const { before, after, changed } = e[8]
       return {
@@ -312,7 +312,7 @@ function card(id, step = 0, misses = 0) {
   }
   if (!item) {
     if (step || pairs[id]) return
-    const l = require('../lesson').lookup(id)
+    const l = require('../../lesson').lookup(id)
     if (!l) return
     const prompt = l.hints[0].includes('?')
       ? l.hints[0].split('?')[0] + '?'

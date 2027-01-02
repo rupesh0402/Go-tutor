@@ -28,9 +28,15 @@ async function run(source) {
 }
 async function verify() {
   assert.equal(data.lessons.length, 75)
-  assert.deepEqual(data.cards, require('../src/lessons/prediction-cards'))
+  assert.deepEqual(
+    data.cards,
+    require('../src/lessons/learning/prediction-cards'),
+  )
   for (const lesson of data.lessons)
-    assert.deepEqual(lesson.quiz, require('../src/lessons/exam')[lesson.id])
+    assert.deepEqual(
+      lesson.quiz,
+      require('../src/lessons/catalog/exam')[lesson.id],
+    )
   assert.ok(data.lessons.slice(0, 18).every((l) => l.browser))
   assert.ok(data.lessons.filter((l) => l.browser).length >= 47)
   const starters = data.lessons.filter((l) => l.practice)

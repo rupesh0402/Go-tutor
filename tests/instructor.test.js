@@ -91,7 +91,7 @@ test('worked solution appears on the third failed submission in each mode', () =
   }
 })
 test('guided discussions probe, explain and retest without grading', () => {
-  const { discussion, card } = require('../src/lessons/dialogue')
+  const { discussion, card } = require('../src/lessons/help/dialogue')
   const ask = discussion()
   for (const l of require('../src/lesson').slice(0, 18)) {
     const run = { id: l.id, mode: 'Guided', started: 1 }
@@ -119,7 +119,7 @@ test('guided discussions probe, explain and retest without grading', () => {
   }
 })
 test('later lessons invite reflection without scoring a free response', () => {
-  const ask = require('../src/lessons/dialogue').discussion()
+  const ask = require('../src/lessons/help/dialogue').discussion()
   for (const l of require('../src/lesson').slice(18)) {
     const d = model({ id: l.id, mode: 'Guided' }, {}, true).discussion
     assert.match(ask(d).prompt, /\?$/)
@@ -200,7 +200,7 @@ test('Run stays first during placement and has a Go editor button', () => {
 test('keep the prompt through errors and only enable submission for a passing run', () => {
   const lessons = require('../src/lesson')
   const { starter } = require('../src/course')
-  const visuals = require('../src/lessons/visuals')
+  const visuals = require('../src/lessons/help/visuals')
   for (const lesson of lessons) {
     const m = model({ ...guided, id: lesson.id }, {}, true, 'Syntax error', 3)
     assert.equal(m.task, lesson.task)
@@ -277,7 +277,7 @@ test('show a matching Go example on each passed exercise, and keep assessments i
 })
 
 test('trace hints find learner frames and distinguish blocked goroutines', () => {
-  const { explain } = require('../src/lessons/explain')
+  const { explain } = require('../src/lessons/help/explain')
   const raw =
     'panic: runtime error: index out of range\n/usr/local/go/src/runtime/panic.go:2\n/work/main.go:3 +0x42'
   assert.equal(location(raw, { lineCount: 4 }), 3)

@@ -50,7 +50,7 @@ async function prepare(dir, l) {
     'module example.com/' + l.id.toLowerCase() + '\n\ngo 1.22\n',
   )
   for (const [name, text] of Object.entries(
-    require('./lessons/practice').practice(l.id) || {},
+    require('./lessons/help/practice').practice(l.id) || {},
   ))
     await add(name, text)
   if (l.id === 'table') {

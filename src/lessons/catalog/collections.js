@@ -1,6 +1,6 @@
-const drill = require('./drill')
+const drill = require('../help/drill')
 
-const text = require('../content/topics/strings/exercises/letters.json')
+const text = require('../../content/topics/strings/exercises/letters.json')
 module.exports = [
   drill(
     'positive',

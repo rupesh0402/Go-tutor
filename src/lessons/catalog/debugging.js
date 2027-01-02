@@ -1,6 +1,6 @@
 // Present only the incident log before revealing the source. Keep each repair
 // beside its broken implementation so changes to their contract stay together.
-const drill = require('./drill')
+const drill = require('../help/drill')
 
 function incident(spec) {
   const lesson = drill(

@@ -11,7 +11,7 @@ test('progress skips prior passes and stays complete', () => {
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length)
   assert.ok(delay({ failures: 2 }) < delay({}))
   assert.match(
-    require('../src/lessons/adaptive').miss(
+    require('../src/lessons/learning/adaptive').miss(
       {},
       {},
       lessons[1],

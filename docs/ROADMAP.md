@@ -68,7 +68,7 @@ Implementation references include [lessons](../src/lesson.js), [course flow](../
 
 ### 4. Curriculum and independent projects — in progress
 
-- [x] Order seven tracks by prerequisite in [src/lesson.js](../src/lesson.js). Follow shared state, cancellation and services with four log-based repairs in [debugging.js](../src/lessons/debugging.js).
+- [x] Order seven tracks by prerequisite in [src/lesson.js](../src/lesson.js). Follow shared state, cancellation and services with four log-based repairs in [debugging.js](../src/lessons/catalog/debugging.js).
 - [x] Build [Word Frequency](../src/projects/wordfreq/PROJECT.md) with two Go sources, runnable tests, failure cases, fresh attempts and a review rubric.
 - [ ] Add unseen timed problems and interview debriefs covering correctness, edge cases, complexity and design trade-offs.
 

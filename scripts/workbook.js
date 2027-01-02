@@ -5,11 +5,11 @@ const { execFileSync } = require('node:child_process')
 const source = path.resolve(__dirname, '..')
 const lessons = require('../src/lesson')
 const course = require('../src/course')
-const bench = require('../src/lessons/workbench')
-const { guide, prerequisites } = require('../src/lessons/guide')
-const { answer } = require('../src/lessons/coaching')
-const { program } = require('../src/lessons/foundations')
-const { stage } = require('../src/lessons/journey')
+const bench = require('../src/lessons/views/workbench')
+const { guide, prerequisites } = require('../src/lessons/help/guide')
+const { answer } = require('../src/lessons/help/coaching')
+const { program } = require('../src/lessons/catalog/foundations')
+const { stage } = require('../src/lessons/learning/journey')
 function name(lesson, index) {
   return String(index + 1).padStart(2, '0') + '-' + lesson.id
 }
@@ -18,7 +18,7 @@ async function grade() {
   const path = require('node:path')
   const fs = require('node:fs/promises')
   const { check, lessons } = require('./tutor/engine')
-  const { explain } = require('./tutor/lessons/explain')
+  const { explain } = require('./tutor/lessons/help/explain')
   const number = process.argv[2] || ''
   const lesson = lessons[Number(number) - 1]
   if (!/^\d{1,2}$/.test(number) || !lesson || process.argv.length !== 3)
@@ -93,7 +93,7 @@ async function create(root) {
       grade.toString() +
       ')().catch(e=>{console.error(e.message);process.exitCode=1})\n',
   )
-  await write('Go-Guide.html', require('../src/lessons/handbook').html())
+  await write('Go-Guide.html', require('../src/lessons/views/handbook').html())
   const contents = [
     '# Go Tutor · 75 exercises for any editor',
     'New to Go? Open [Go from zero](Go-Guide.html) in a browser. Each exercise also links to its own reading page.',

@@ -23,7 +23,7 @@ exports.activate = async (context) => {
     await store.update('mastery', value)
     refresh()
   }
-  const experiments = require('./lessons/experiment').register(
+  const experiments = require('./lessons/views/experiment').register(
     vscode,
     context,
     command,

@@ -1,8 +1,8 @@
 // Print the learner's progress report.
 const { lessons } = require('../engine')
-const predictions = require('../lessons/predictions')
-const interviews = require('../lessons/interviews')
-const mastery = require('../lessons/mastery')
+const predictions = require('../lessons/learning/predictions')
+const interviews = require('../lessons/learning/interviews')
+const mastery = require('../lessons/learning/mastery')
 
 module.exports = function register({
   command,

@@ -1,5 +1,5 @@
-const journey = require('./journey')
-const { go, lessons } = require('../engine')
+const journey = require('../learning/journey')
+const { go, lessons } = require('../../engine')
 const path = require('node:path')
 const fs = require('node:fs/promises')
 function register(
@@ -65,7 +65,7 @@ function register(
       return ui.showInformationMessage(
         'Finish your independent exercise before opening the notebook.',
       )
-    return require('./notebook').open(ui, history(), (entry) => {
+    return require('../learning/notebook').open(ui, history(), (entry) => {
       if (session() !== prior) return
       if (entry.passed) return assess(entry.id)
       return vscode.commands.executeCommand('goDrill.browse', entry.id)
@@ -161,7 +161,8 @@ function register(
       if (action === 'Prepare') {
         const dir = path.dirname(file)
         const base =
-          lessons.lookup(run.id) || require('./interviews').lookup(run.id)
+          lessons.lookup(run.id) ||
+          require('../learning/interviews').lookup(run.id)
         if (
           !base ||
           !/^go-[a-zA-Z-]+-[a-zA-Z0-9]{6}$/.test(path.basename(dir)) ||
@@ -170,10 +171,13 @@ function register(
           return
         try {
           await fs.access(file)
-          await require('../course').prepare(
+          await require('../../course').prepare(
             dir,
             run.review
-              ? require('./adaptive').review(base, run.reviewVersion || 1)
+              ? require('../learning/adaptive').review(
+                  base,
+                  run.reviewVersion || 1,
+                )
               : base,
           )
         } catch (e) {

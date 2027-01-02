@@ -1,7 +1,7 @@
 // Compare answers, browse exercises, open lab guides and explain errors.
 const path = require('node:path')
 const { lessons } = require('../engine')
-const { explain } = require('../lessons/explain')
+const { explain } = require('../lessons/help/explain')
 
 module.exports = function register({
   vscode,
@@ -58,7 +58,7 @@ module.exports = function register({
     if (
       !active() ||
       !getSession().generated ||
-      !require('../lessons/practice').practice(getSession().id)
+      !require('../lessons/help/practice').practice(getSession().id)
     )
       return ui.showInformationMessage(
         'Open a generated exercise with a lab guide first.',

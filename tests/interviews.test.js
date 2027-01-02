@@ -1,10 +1,10 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { check, lessons } = require('../src/engine')
-const interviews = require('../src/lessons/interviews')
+const interviews = require('../src/lessons/learning/interviews')
 const { starter } = require('../src/course')
 const { model } = require('../src/instructor')
-const { portable, format } = require('../src/lessons/profiles')
+const { portable, format } = require('../src/lessons/learning/profiles')
 
 for (const r of interviews.rounds) {
   test('check two approaches and a broken answer for ' + r.id, async () => {
@@ -52,7 +52,7 @@ test('keep timed tasks and deadlines across reloads, hide solutions and separate
   const backup = {
     format,
     mastery: {
-      ...require('../src/lessons/mastery').initial(),
+      ...require('../src/lessons/learning/mastery').initial(),
       interviews: results,
     },
     history: {},

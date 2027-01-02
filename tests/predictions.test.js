@@ -3,10 +3,10 @@ const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
-const deck = require('../src/lessons/predictions')
+const deck = require('../src/lessons/learning/predictions')
 const lessons = require('../src/lesson')
-const { portable, format } = require('../src/lessons/profiles')
-const { initial } = require('../src/lessons/mastery')
+const { portable, format } = require('../src/lessons/learning/profiles')
+const { initial } = require('../src/lessons/learning/mastery')
 
 test('execute each prediction against Go and check every lesson link and option', (t) => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'predict-'))

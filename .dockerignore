@@ -7,7 +7,7 @@
 !src/*.js
 !src/inspect.go
 !src/instructor.svg
-!src/lessons/*.js
+!src/lessons/**/*.js
 !src/app/*.js
 !src/commands/*.js
 !src/content/*.js

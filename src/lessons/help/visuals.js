@@ -44,7 +44,7 @@ const scenes = {
     'var p *Fault\np == nil\n*Fault implements error',
     'err = p\ntype *Fault • value nil\nerr != nil',
   ],
-  'Goroutines and channels': require('./traces')
+  'Goroutines and channels': require('../catalog/traces')
     .trace('square')
     .map((x) => x.join('\n')),
   Deadlock: [
@@ -59,7 +59,7 @@ const scenes = {
     'A writes 1   B writes 1\nOne update is lost.',
     'Protect the full update with one shared mutex.\nA: 0 → 1   B: 1 → 2',
   ],
-  'Memory and collection': require('./traces')
+  'Memory and collection': require('../catalog/traces')
     .trace('collect')
     .map((x) => x.join('\n')),
   'Print and Println': [
@@ -157,8 +157,8 @@ const defaults = {
   collect: 'Memory and collection',
 }
 // Reuse the two tested outcomes for each later experiment.
-const { program } = require('./foundations')
-for (const [id, example] of Object.entries(require('./examples'))) {
+const { program } = require('../catalog/foundations')
+for (const [id, example] of Object.entries(require('../catalog/examples'))) {
   if (defaults[id]) continue
   const [title, reason, , , output, , , , edit] = example
   defaults[id] = title

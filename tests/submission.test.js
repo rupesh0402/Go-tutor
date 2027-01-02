@@ -170,7 +170,7 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
 
   // Practice must not advance a lesson or count as an independent pass.
   const priorHistory = structuredClone(state.history)
-  const cards = require('../src/lessons/prediction-cards')
+  const cards = require('../src/lessons/learning/prediction-cards')
   vscode.window.showInformationMessage = async (_, options, action) =>
     cards.find((c) => c.code === options?.detail)?.answer || action
   await command('predict')
@@ -202,7 +202,7 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   assert.equal(state.session.id, 'nearby')
   await command('continue')
   assert.equal(state.session.deadline, run.deadline)
-  const r = require('../src/lessons/interviews').lookup(run.id)
+  const r = require('../src/lessons/learning/interviews').lookup(run.id)
   source = 'package main\n' + r.signature + '{' + r.answer + '}'
   await command('check')
   assert.ok(shown.pass)
@@ -223,7 +223,7 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   await handlers['goDrill.topicAnswer'](shown.lessonKey, '5')
   assert.match(shown.flow.feedback, /Correct/)
   await command('startProblem')
-  source = require('../src/lessons/answers').letters
+  source = require('../src/lessons/catalog/answers').letters
   await command('check')
   assert.ok(shown.pass)
   await command('submit')

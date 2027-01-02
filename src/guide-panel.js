@@ -48,6 +48,6 @@ module.exports = function registerGuide({
       })
       context.subscriptions.push(handbook)
     } else handbook.reveal(handbook.viewColumn, true)
-    handbook.webview.html = require('./lessons/handbook').html(id)
+    handbook.webview.html = require('./lessons/views/handbook').html(id)
   })
 }

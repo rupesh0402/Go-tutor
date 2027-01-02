@@ -7,7 +7,7 @@ const files = new Map(
     (path) => [path.split('/')[1], fs.readFileSync(path, 'utf8')],
   ),
 )
-const ids = require('../src/lessons/handbook').library()
+const ids = require('../src/lessons/views/handbook').library()
 let count = 0
 function check(target) {
   const url = new URL(target, base)

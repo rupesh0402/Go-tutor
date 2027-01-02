@@ -3,8 +3,8 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
 const lessons = require('../src/lesson')
-const bank = require('../src/lessons/exam')
-const cards = require('../src/lessons/prediction-cards')
+const bank = require('../src/lessons/catalog/exam')
+const cards = require('../src/lessons/learning/prediction-cards')
 
 function reader() {
   const template = fs.readFileSync(
@@ -37,9 +37,9 @@ function reader() {
       browser: true,
       scene: 0,
       quiz: bank[l.id],
-      practice: require('../src/lessons/workbench').exercise(l),
-      recommended: require('../src/lessons/coaching').reference(l),
-      help: require('../src/lessons/workbench').guide(l),
+      practice: require('../src/lessons/views/workbench').exercise(l),
+      recommended: require('../src/lessons/help/coaching').reference(l),
+      help: require('../src/lessons/views/workbench').guide(l),
     })),
     terms: {},
     scenes: { demo: ['ok'] },
@@ -50,7 +50,7 @@ function reader() {
     .split('</script>')[0]
     .replace(
       '/*FEEDBACK*/',
-      require('../src/lessons/workbench').feedback.toString(),
+      require('../src/lessons/views/workbench').feedback.toString(),
     )
     .replace('@@DATA@@', () => JSON.stringify(data))
     .replace('@@WASM@@', '""')
@@ -148,7 +148,7 @@ test('show the recommended function only for a matching current starter run', ()
   el.run.onclick()
   el.replyToRun({ data: 'wrong' })
   assert.ok(el.passed.hidden)
-  const output = require('../src/lessons/workbench').exercise(
+  const output = require('../src/lessons/views/workbench').exercise(
     lessons[12],
   ).output
   el.run.onclick()

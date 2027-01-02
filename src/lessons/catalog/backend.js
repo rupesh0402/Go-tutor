@@ -1,4 +1,4 @@
-const drill = require('./drill')
+const drill = require('../help/drill')
 
 module.exports = [
   drill(

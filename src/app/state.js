@@ -1,8 +1,8 @@
 const course = require('../course')
-const interviews = require('../lessons/interviews')
-const mastery = require('../lessons/mastery')
-const coaching = require('../lessons/coaching')
-const adaptive = require('../lessons/adaptive')
+const interviews = require('../lessons/learning/interviews')
+const mastery = require('../lessons/learning/mastery')
+const coaching = require('../lessons/help/coaching')
+const adaptive = require('../lessons/learning/adaptive')
 const path = require('node:path')
 const { selected, lessons } = require('../engine')
 

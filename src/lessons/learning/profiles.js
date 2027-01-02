@@ -1,14 +1,14 @@
-const lessons = require('../lesson')
+const lessons = require('../../lesson')
 const mastery = require('./mastery')
 const journey = require('./journey')
 const fs = require('node:fs/promises')
 const path = require('node:path')
-const catalog = require('../projects/catalog').catalog
+const catalog = require('../../projects/catalog').catalog
 const knownProjects = new Set(
   [
     ...catalog,
-    ...require('../projects/portfolio').chapters,
-    ...require('../projects/tickets'),
+    ...require('../../projects/portfolio').chapters,
+    ...require('../../projects/tickets'),
   ].map((p) => p.id),
 )
 const format = 'go-tutor-progress/1'

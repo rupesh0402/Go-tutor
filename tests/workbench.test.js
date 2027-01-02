@@ -1,8 +1,8 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const lessons = require('../src/lesson')
-const { run } = require('../src/lessons/experiment')
-const bench = require('../src/lessons/workbench')
+const { run } = require('../src/lessons/views/experiment')
+const bench = require('../src/lessons/views/workbench')
 const { model } = require('../src/instructor')
 
 test('give each learner a plan and a way to check their understanding without sharing code', () => {

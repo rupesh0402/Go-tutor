@@ -1,5 +1,5 @@
 // Timed rounds are separate from the numbered course and its mastery scores.
-const drill = require('./drill')
+const drill = require('../help/drill')
 const rounds = [
   {
     id: 'nearby',

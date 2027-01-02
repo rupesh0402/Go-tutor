@@ -1,7 +1,7 @@
 const course = require('../course')
-const mastery = require('../lessons/mastery')
-const predictions = require('../lessons/predictions')
-const { explain } = require('../lessons/explain')
+const mastery = require('../lessons/learning/mastery')
+const predictions = require('../lessons/learning/predictions')
+const { explain } = require('../lessons/help/explain')
 const instructor = require('../instructor')
 const { selected, inspect, guidance } = require('../engine')
 

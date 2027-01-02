@@ -31,12 +31,12 @@ The first six exercises should start with Hello, Go! and end with Branching. A t
 
 ## 3. Make one small change
 
-Try improving a hint for a missing return. Read [the diagnostic rules](../src/lessons/explain.js). Write a regression case in [advanced.test.js](../tests/advanced.test.js) using the existing `explain` helper. For example, assert that a missing return mentions a branch. Run the test, adjust the rule, then rerun it. Check an unrelated error still receives its own explanation.
+Try improving a hint for a missing return. Read [the diagnostic rules](../src/lessons/help/explain.js). Write a regression case in [advanced.test.js](../tests/advanced.test.js) using the existing `explain` helper. For example, assert that a missing return mentions a branch. Run the test, adjust the rule, then rerun it. Check an unrelated error still receives its own explanation.
 
 | To change | Start with | Run |
 | --- | --- | --- |
 | Lessons | [Lesson example](../CONTRIBUTING.md#add-a-lesson) and [catalog](../src/lesson.js) | `node --test tests/course.test.js tests/refresher.test.js` |
-| Errors and reviews | [Diagnostics](../src/lessons/explain.js) and [adaptive feedback](../src/lessons/adaptive.js) | `node --test tests/advanced.test.js tests/adaptive.test.js` |
+| Errors and reviews | [Diagnostics](../src/lessons/help/explain.js) and [adaptive feedback](../src/lessons/learning/adaptive.js) | `node --test tests/advanced.test.js tests/adaptive.test.js` |
 | Projects | [Registry](../src/projects/catalog.js) and [grader](../src/projects/project.js) | `node --test tests/project.test.js` |
 | Sidebar and commands | [Extension](../src/extension.js) and [view](../src/instructor.js) | `node --test tests/instructor.test.js` then `npm run test:host` |
 | Documentation | [File map](MASTER.md) and [roadmap](ROADMAP.md) | `node --test tests/documentation.test.js` |

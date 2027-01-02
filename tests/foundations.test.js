@@ -1,9 +1,13 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { inspect, check, guidance, lessons } = require('../src/engine')
-const { examples, program } = require('../src/lessons/foundations')
-const { run } = require('../src/lessons/experiment')
-const { guide, prerequisites, explainLine } = require('../src/lessons/guide')
+const { examples, program } = require('../src/lessons/catalog/foundations')
+const { run } = require('../src/lessons/views/experiment')
+const {
+  guide,
+  prerequisites,
+  explainLine,
+} = require('../src/lessons/help/guide')
 test('all walkthroughs use earlier prerequisites and include a practice plan', () => {
   for (const l of lessons) {
     assert.ok(
@@ -49,7 +53,7 @@ test('project assessment requires independent skills and preserves practice', as
     path = require('node:path')
   const { readiness, catalog } = require('../src/projects/catalog')
   const { create, readSources } = require('../src/projects/project')
-  const m = require('../src/lessons/mastery')
+  const m = require('../src/lessons/learning/mastery')
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'project-readiness-'))
   t.after(() => fs.rm(root, { recursive: true, force: true }))
   const state = m.initial(),

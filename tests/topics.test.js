@@ -64,7 +64,7 @@ test('a topic lesson opens once, and a failure never blocks', async () => {
   assert.equal(opened, 1)
 })
 
-const { run } = require('../src/lessons/experiment')
+const { run } = require('../src/lessons/views/experiment')
 const strings = fs.readFileSync(
   path.join(folder, 'strings', 'reference.md'),
   'utf8',

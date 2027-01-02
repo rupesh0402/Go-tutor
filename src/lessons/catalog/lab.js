@@ -1,4 +1,4 @@
-const drill = require('./drill')
+const drill = require('../help/drill')
 
 // Keep each independent exercise, regression test and worked solution together.
 module.exports = function lab(spec) {

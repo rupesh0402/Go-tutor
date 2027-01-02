@@ -1,5 +1,5 @@
 const cards = require('./prediction-cards')
-const lessons = require('../lesson')
+const lessons = require('../../lesson')
 const intervals = [0, 1, 3, 7, 14, 30]
 // Count calendar days without adding a fixed number of hours across DST.
 function day(d = new Date()) {

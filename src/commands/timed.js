@@ -1,5 +1,5 @@
 // Run timed interview rounds and show the debrief.
-const interviews = require('../lessons/interviews')
+const interviews = require('../lessons/learning/interviews')
 
 module.exports = function register({
   vscode,

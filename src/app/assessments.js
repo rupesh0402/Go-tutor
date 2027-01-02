@@ -1,6 +1,6 @@
-const mastery = require('../lessons/mastery')
-const predictions = require('../lessons/predictions')
-const adaptive = require('../lessons/adaptive')
+const mastery = require('../lessons/learning/mastery')
+const predictions = require('../lessons/learning/predictions')
+const adaptive = require('../lessons/learning/adaptive')
 const { lessons } = require('../engine')
 
 module.exports = function registerAssessments({
@@ -29,7 +29,7 @@ module.exports = function registerAssessments({
     log.appendLine(mastery.map(skills(), history()))
     log.show(true)
   }
-  require('../lessons/study').register(
+  require('../lessons/views/study').register(
     vscode,
     command,
     skills,
@@ -170,7 +170,7 @@ module.exports = function registerAssessments({
     lesson,
     getSession: () => state.session,
   })
-  require('../lessons/profiles').register(
+  require('../lessons/learning/profiles').register(
     vscode,
     command,
     store,

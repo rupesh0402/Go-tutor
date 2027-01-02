@@ -246,7 +246,7 @@
     "check": "sh scripts/check.sh",
     "gemini": "bash scripts/gemini.sh cli",
     "draft": "bash scripts/gemini.sh draft",
-    "build:guide": "node src/lessons/handbook.js",
+    "build:guide": "node src/lessons/views/handbook.js",
     "build:workbook": "node scripts/workbook.js",
     "build:offline": "node scripts/offline.js",
     "check:links": "node scripts/check-links.js",

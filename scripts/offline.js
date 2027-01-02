@@ -5,11 +5,11 @@ const { execFileSync } = require('node:child_process')
 const { gzipSync } = require('node:zlib')
 const { Script } = require('node:vm')
 const lessons = require('../src/lesson')
-const { examples, program } = require('../src/lessons/foundations')
-const { stage, glossary } = require('../src/lessons/journey')
-const { scenes, preferred } = require('../src/lessons/visuals')
-const bank = require('../src/lessons/exam')
-const bench = require('../src/lessons/workbench')
+const { examples, program } = require('../src/lessons/catalog/foundations')
+const { stage, glossary } = require('../src/lessons/learning/journey')
+const { scenes, preferred } = require('../src/lessons/help/visuals')
+const bank = require('../src/lessons/catalog/exam')
+const bench = require('../src/lessons/views/workbench')
 const root = path.resolve(__dirname, '..')
 const read = (...p) => fs.readFileSync(path.join(...p), 'utf8')
 const cwd = path.join(root, 'playground')
@@ -42,9 +42,9 @@ const fullGo = new Set([
   'rain',
 ])
 const data = {
-  handbook: require('../src/lessons/handbook').html(),
+  handbook: require('../src/lessons/views/handbook').html(),
   scenes,
-  cards: require('../src/lessons/prediction-cards'),
+  cards: require('../src/lessons/learning/prediction-cards'),
   terms: glossary,
   credits:
     'Yaegi v0.16.1 by Traefik Labs and contributors\nhttps://github.com/traefik/yaegi\n' +
@@ -76,10 +76,10 @@ const data = {
       quiz: bank[l.id],
       practice: bench.exercise(l),
       recommended: bench.available(l.id)
-        ? require('../src/lessons/coaching').reference(l)
+        ? require('../src/lessons/help/coaching').reference(l)
         : undefined,
       help: bench.guide(l),
-      reference: l.repair || require('../src/lessons/answers')[l.id],
+      reference: l.repair || require('../src/lessons/catalog/answers')[l.id],
       browser:
         !fullGo.has(l.id) &&
         (!e[7]?.includes('import (') ||

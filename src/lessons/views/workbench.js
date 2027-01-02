@@ -1,6 +1,6 @@
 // Each starter is deliberately incomplete but runs. The caller makes each case visible.
-const { examples } = require('./foundations')
-const bank = require('./exam')
+const { examples } = require('../catalog/foundations')
+const bank = require('../catalog/exam')
 const starters = {
   hello: [
     'Put your greeting between double quotes. Check the comma, space and exclamation mark.',
@@ -68,7 +68,7 @@ const starters = {
     'a := []int{3, 5}\nb := clone(a)\nb[0] = 9\nfmt.Println(a)\nfmt.Println(b)',
     '[3 5]\n[9 5]',
   ],
-  letters: [require('../content/topics/strings/repair/letters.json').plan],
+  letters: [require('../../content/topics/strings/repair/letters.json').plan],
   count: [
     'Draw a row for each word. On each visit increase just that word’s total. Inspect the missing word as well.',
     'm := map[string]int{}\nreturn m',
@@ -112,7 +112,9 @@ const indent = (s) =>
     .map((line) => '    ' + line)
     .join('\n')
 function exercise(l) {
-  const repair = require('../content/topics').lessonTopic(l.id)?.repairs[l.id]
+  const repair = require('../../content/topics').lessonTopic(l.id)?.repairs[
+    l.id
+  ]
   if (repair) return repair
   const entry = starters[l.id]
   if (!entry) return
@@ -135,7 +137,8 @@ function exercise(l) {
     clone:
       'package main\n\nfunc clone(src []int) []int {\n\treturn append([]int{}, src...)\n}\n',
   }
-  const reference = portable[l.id] || require('./coaching').answer({ id: l.id })
+  const reference =
+    portable[l.id] || require('../help/coaching').answer({ id: l.id })
   const solved =
     l.id === 'hello'
       ? reference

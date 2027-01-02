@@ -6,7 +6,7 @@ const {
   question,
   schedule,
   due,
-} = require('../src/lessons/adaptive')
+} = require('../src/lessons/learning/adaptive')
 const { lessons, check } = require('../src/engine')
 const { starter } = require('../src/course')
 const { model } = require('../src/instructor')

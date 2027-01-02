@@ -1,4 +1,4 @@
-const lessons = require('../lesson')
+const lessons = require('../../lesson')
 const mastery = require('./mastery')
 const stages = [
   ['Your first program', 'hello', 'Save, run and explain your first program.'],
@@ -236,7 +236,7 @@ function dashboard(state, history, now = Date.now()) {
     .filter((l) => state.skills[l.id]?.reviewAt <= now)
     .sort((a, b) => state.skills[a.id].reviewAt - state.skills[b.id].reviewAt)
   const independent = lessons.filter((l) => levels[l.id] >= 4).length
-  const projects = require('../projects/catalog')
+  const projects = require('../../projects/catalog')
   const options = projects.catalog
     .map((p) => ({
       title: p.title,

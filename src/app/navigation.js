@@ -1,8 +1,8 @@
 const course = require('../course')
-const journey = require('../lessons/journey')
-const { diagnose } = require('../lessons/diagnosis')
-const coaching = require('../lessons/coaching')
-const adaptive = require('../lessons/adaptive')
+const journey = require('../lessons/learning/journey')
+const { diagnose } = require('../lessons/help/diagnosis')
+const coaching = require('../lessons/help/coaching')
+const adaptive = require('../lessons/learning/adaptive')
 const path = require('node:path')
 const { lessons } = require('../engine')
 
@@ -217,7 +217,7 @@ module.exports = function registerNavigation({
   })
   command('refresher', () => startTrack('refresher', lessons.lookup('invoice')))
   command('debugging', () => startTrack('debugging'))
-  const trackTerminal = require('../lessons/terminal').watch(
+  const trackTerminal = require('../lessons/help/terminal').watch(
     ui,
     context,
     () => {
@@ -366,7 +366,9 @@ module.exports = function registerNavigation({
   })
   command('reviewBasics', async () => {
     if (!active() || state.session.mode !== 'Guided') return
-    const list = require('../lessons/guide').prerequisites(state.session.id)
+    const list = require('../lessons/help/guide').prerequisites(
+      state.session.id,
+    )
     if (!list.length)
       return ui.showInformationMessage(
         'This is the first lesson. Use the walkthrough and Experiment to get started.',
@@ -383,7 +385,7 @@ module.exports = function registerNavigation({
       { title: 'Review a prerequisite without leaving this exercise' },
     )
     if (!pick) return
-    const frames = require('../lessons/guide').guide(pick.l, history())
+    const frames = require('../lessons/help/guide').guide(pick.l, history())
     const doc = await ws.openTextDocument({
       language: 'markdown',
       content: frames

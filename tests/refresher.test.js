@@ -6,8 +6,8 @@ const {
   detail,
   eligible,
   scheduler,
-} = require('../src/lessons/coaching')
-const adaptive = require('../src/lessons/adaptive')
+} = require('../src/lessons/help/coaching')
+const adaptive = require('../src/lessons/learning/adaptive')
 test('interfaces follow five combined exercises', () => {
   assert.equal(lessons.length, 75)
   assert.equal(lessons[0].name, '01 · Hello, Go!')

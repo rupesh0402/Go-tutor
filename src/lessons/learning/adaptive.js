@@ -144,7 +144,7 @@ const variants = {
   ],
 }
 function review(l, version = 2) {
-  const other = version === 2 && require('./transfer').contract(l.id)
+  const other = version === 2 && require('../catalog/transfer').contract(l.id)
   if (other) {
     const { signature, goal, test, fn } = other
     return {

@@ -7,9 +7,9 @@ Fork the repository, clone your fork, and create a small branch for one change. 
 ## Add a lesson
 
 1. Pick the relevant module in `src/lessons/`. Copy a nearby drill and give it a unique letters-only ID. IDs persist in saved progress. Keep existing IDs stable. A new topic file must also be listed in `src/lesson.js`.
-2. Define one measurable task, a short concept explanation, a related example, and two progressively more specific hints. Use the [drill arguments](src/lessons/drill.js) in order.
+2. Define one measurable task, a short concept explanation, a related example, and two progressively more specific hints. Use the [drill arguments](src/lessons/help/drill.js) in order.
 3. Supply a Go test body for the generated TestCoach function. Put grader-only imports and helpers in the optional final arguments. These tests execute on learner machines. Keep them deterministic and local.
-4. Add the ID to the core order in `src/lesson.js` for a required exercise. Supply a runnable worked solution in `src/lessons/answers.js` and a negative test in `tests/refresher.test.js`. Exercise empty inputs, boundaries and alternative solutions. Make sure the generated lesson still works with `go test -v`.
+4. Add the ID to the core order in `src/lesson.js` for a required exercise. Supply a runnable worked solution in `src/lessons/catalog/answers.js` and a negative test in `tests/refresher.test.js`. Exercise empty inputs, boundaries and alternative solutions. Make sure the generated lesson still works with `go test -v`.
 5. Update the README course table, planner and lesson count if needed. Check a new session and an existing checkpoint.
 
 For example, a draft exercise in a topic's array could look like this.

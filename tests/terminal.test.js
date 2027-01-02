@@ -58,7 +58,7 @@ test('explain an empty saved main.go and recover in the lesson folder', async (t
   const { file, go } = await setup(t, 'hello')
   await fs.writeFile(file, '')
   await assert.rejects(go('run', 'main.go'), (error) => {
-    const result = require('../src/lessons/explain').explain(error.stderr)
+    const result = require('../src/lessons/help/explain').explain(error.stderr)
     assert.equal(result.where, 'main.go · line 1')
     assert.match(result.meaning, /end of file/)
     assert.match(result.fix, /package main/)

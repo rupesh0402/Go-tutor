@@ -1,14 +1,14 @@
-const chapters = require('./chapters')
-const bugs = require('../content/bugs')
-const sheets = require('../content/cheatsheet')
-const questions = require('../content/interview-practice')
-const lessons = require('../lesson')
-const { examples, program } = require('./foundations')
+const chapters = require('../help/chapters')
+const bugs = require('../../content/bugs')
+const sheets = require('../../content/cheatsheet')
+const questions = require('../../content/interview-practice')
+const lessons = require('../../lesson')
+const { examples, program } = require('../catalog/foundations')
 const { guide } = require('./workbench')
-const { prerequisites } = require('./guide')
-const { catalog } = require('../projects/catalog')
-const { chapters: ledger } = require('../projects/portfolio')
-const tickets = require('../projects/tickets')
+const { prerequisites } = require('../help/guide')
+const { catalog } = require('../../projects/catalog')
+const { chapters: ledger } = require('../../projects/portfolio')
+const tickets = require('../../projects/tickets')
 const { randomBytes } = require('node:crypto')
 
 const routes = {}
@@ -318,11 +318,11 @@ function html(id = 'start', token = randomBytes(16).toString('hex')) {
 module.exports = { library, html }
 if (require.main === module) {
   require('node:fs').mkdirSync(
-    require('node:path').resolve(__dirname, '../../dist'),
+    require('node:path').resolve(__dirname, '../../../dist'),
     { recursive: true },
   )
   require('node:fs').writeFileSync(
-    require('node:path').resolve(__dirname, '../../dist/Go-Guide.html'),
+    require('node:path').resolve(__dirname, '../../../dist/Go-Guide.html'),
     html('start', 'go-guide-static'),
   )
 }

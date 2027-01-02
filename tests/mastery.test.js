@@ -1,7 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const m = require('../src/lessons/mastery')
-const bank = require('../src/lessons/exam')
+const m = require('../src/lessons/learning/mastery')
+const bank = require('../src/lessons/catalog/exam')
 const lessons = require('../src/lesson')
 const placed = () => ({
   ...m.initial(),

@@ -19,8 +19,8 @@ test('mean reports the actual failing case and checks both zero positions', asyn
     )
   }
 })
-const m = require('../src/lessons/mastery')
-const j = require('../src/lessons/journey')
+const m = require('../src/lessons/learning/mastery')
+const j = require('../src/lessons/learning/journey')
 test('learning stages partition the course, profiles resolve and review gives an actionable recommendation', () => {
   const ids = j.stages.flatMap((s) => s.ids)
   assert.equal(ids.length, 75)
@@ -35,7 +35,9 @@ test('learning stages partition the course, profiles resolve and review gives an
     bill: { passes: 1 },
   }
   assert.match(j.dashboard(state, history).advice, /Personal introduction/)
-  for (const frames of Object.values(require('../src/lessons/visuals').scenes))
+  for (const frames of Object.values(
+    require('../src/lessons/help/visuals').scenes,
+  ))
     assert.ok(
       frames.length >= 3 &&
         frames.every((f) => typeof f === 'string' && f.length),
@@ -67,8 +69,8 @@ test('remembered skills use calendar intervals, then a miss schedules fresh codi
   assert.equal(s.skills.hello.reviewAt, undefined)
 })
 test('all lessons offer runnable examples and changed inputs have verified outcomes', async () => {
-  const { examples, program } = require('../src/lessons/foundations')
-  const { run } = require('../src/lessons/experiment')
+  const { examples, program } = require('../src/lessons/catalog/foundations')
+  const { run } = require('../src/lessons/views/experiment')
   assert.equal(Object.keys(examples).length, 75)
   for (const { id } of lessons.slice(18)) {
     const { before, after, changed } = examples[id][8]
@@ -80,8 +82,8 @@ test('all lessons offer runnable examples and changed inputs have verified outco
   }
 })
 test('preserve pre-upgrade reviews while providing new independent contracts', async () => {
-  const { review } = require('../src/lessons/adaptive')
-  const answers = require('../src/lessons/answers')
+  const { review } = require('../src/lessons/learning/adaptive')
+  const answers = require('../src/lessons/catalog/answers')
   for (const l of lessons.slice(0, 18))
     assert.notEqual(review(l).task, l.task, l.id)
   const l = lessons.lookup('bill')
@@ -90,7 +92,7 @@ test('preserve pre-upgrade reviews while providing new independent contracts', a
   await assert.rejects(check('bill', answers.bill, true), /shipping/)
 })
 test('mentor limits code and keeps unrelated learner data out of the preview', () => {
-  const { prompt } = require('../src/lessons/mentor')
+  const { prompt } = require('../src/lessons/help/mentor')
   const text = prompt(
     'Mock interview',
     lessons[1],
@@ -119,7 +121,7 @@ test('every learning path prioritizes its own skills and reaches every lesson ex
   assert.equal(j.nextOnPath('beginner', 'hello', {}).id, 'add')
 })
 test('terminal hints stay local to simple lesson commands and explain stale saves first', () => {
-  const { diagnosis, commandOf } = require('../src/lessons/terminal')
+  const { diagnosis, commandOf } = require('../src/lessons/help/terminal')
   const read = (value) => commandOf({ commandLine: { value } })
   assert.equal(read('go test -v ./...'), 'test')
   assert.equal(read('go run main.go'), 'run')

@@ -277,7 +277,7 @@ function register(
           ] || ''
         lastError = {
           dir,
-          diagnosis: require('../lessons/explain').explain(
+          diagnosis: require('../lessons/help/explain').explain(
             failure.message,
             src,
             {},

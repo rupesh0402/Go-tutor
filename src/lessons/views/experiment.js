@@ -1,6 +1,6 @@
 const bench = require('./workbench')
-const { examples, program } = require('./foundations')
-const { go, inspect } = require('../engine')
+const { examples, program } = require('../catalog/foundations')
+const { go, inspect } = require('../../engine')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const os = require('node:os')
@@ -37,7 +37,7 @@ function register(
     const text = doc.lineAt(line).text
     const info = await inspect(doc.getText())
     const detail = text.trim()
-      ? require('./guide').explainLine(text, info, l)
+      ? require('../help/guide').explainLine(text, info, l)
       : 'Blank lines separate ideas for readers. They do not produce output.'
     await ui.showInformationMessage('Line ' + (line + 1), {
       modal: true,
@@ -112,7 +112,7 @@ function register(
       draft.diagnosis = undefined
     } catch (error) {
       if (doc.version !== version) return
-      draft.diagnosis = require('./explain').explain(
+      draft.diagnosis = require('../help/explain').explain(
         error.message,
         source,
         draft.lesson,

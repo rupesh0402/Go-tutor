@@ -1,4 +1,4 @@
-const interviews = require('../lessons/interviews')
+const interviews = require('../lessons/learning/interviews')
 const { lessons, inspect } = require('../engine')
 
 module.exports = function watchEditor({

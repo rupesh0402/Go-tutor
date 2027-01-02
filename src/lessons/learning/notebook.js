@@ -1,5 +1,5 @@
 // Rebuild the notebook from per-learner counters. Never persist source or diagnostics.
-const lessons = require('../lesson')
+const lessons = require('../../lesson')
 const labels = {
   syntax: [
     'Syntax',

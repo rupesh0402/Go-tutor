@@ -1,8 +1,8 @@
-const mastery = require('../lessons/mastery')
-const journey = require('../lessons/journey')
-const { explain } = require('../lessons/explain')
-const coaching = require('../lessons/coaching')
-const adaptive = require('../lessons/adaptive')
+const mastery = require('../lessons/learning/mastery')
+const journey = require('../lessons/learning/journey')
+const { explain } = require('../lessons/help/explain')
+const coaching = require('../lessons/help/coaching')
+const adaptive = require('../lessons/learning/adaptive')
 const instructor = require('../instructor')
 const { lessons, check } = require('../engine')
 
@@ -187,7 +187,10 @@ module.exports = function registerChecks({
         return
       }
       if (!same()) return
-      const review = require('../lessons/review').reviewSource(source, lesson())
+      const review = require('../lessons/learning/review').reviewSource(
+        source,
+        lesson(),
+      )
       state.verified = {
         run,
         doc,

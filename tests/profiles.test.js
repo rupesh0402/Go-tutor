@@ -1,7 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const p = require('../src/lessons/profiles')
-const m = require('../src/lessons/mastery')
+const p = require('../src/lessons/learning/profiles')
+const m = require('../src/lessons/learning/mastery')
 const snapshot = () => ({
   format: p.format,
   resume: 'mean',

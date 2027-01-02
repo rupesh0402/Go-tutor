@@ -1,6 +1,6 @@
 const { lessonTopic } = require('../content/topics')
 const { lessons } = require('../engine')
-const adaptive = require('../lessons/adaptive')
+const adaptive = require('../lessons/learning/adaptive')
 
 function topicView(run, busy) {
   if (!run || run.assessment || run.complete || run.paused) return

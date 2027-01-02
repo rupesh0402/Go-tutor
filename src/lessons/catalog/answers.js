@@ -13,7 +13,8 @@ module.exports = {
     'package main\n\nfunc filter(nums []int) []int {\n\tvar evens []int\n\tfor _, n := range nums {\n\t\tif n%2 == 0 {\n\t\t\tevens = append(evens, n)\n\t\t}\n\t}\n\treturn evens\n}\n',
   clone:
     'package main\n\nimport "slices"\n\nfunc clone(src []int) []int {\n\treturn slices.Clone(src)\n}\n',
-  letters: require('../content/topics/strings/exercises/letters.json').solution,
+  letters: require('../../content/topics/strings/exercises/letters.json')
+    .solution,
   find: 'package main\n\nfunc find(m map[string]int, key string) (int, bool) {\n\tvalue, ok := m[key]\n\treturn value, ok\n}\n',
   bump: 'package main\n\nfunc bump(p *int) {\n\tif p != nil {\n\t\t*p++\n\t}\n}\n',
   area: 'package main\n\ntype Rect struct {\n\tW, H int\n}\n\nfunc (r Rect) Area() int {\n\treturn r.W * r.H\n}\n\nfunc area(w, h int) int {\n\tr := Rect{W: w, H: h}\n\treturn r.Area()\n}\n',

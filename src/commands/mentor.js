@@ -30,7 +30,7 @@ module.exports = function register({
       active() &&
       current() === doc &&
       doc.version === version
-    const mentor = require('../lessons/mentor')
+    const mentor = require('../lessons/help/mentor')
     const ask =
       typeof question === 'string' ? question.trim().slice(0, 700) : ''
     const text = await mentor.prepare(

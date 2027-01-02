@@ -1,8 +1,8 @@
 const { randomBytes } = require('node:crypto')
 const lessons = require('./lesson')
-const journey = require('./lessons/journey')
-const visuals = require('./lessons/visuals')
-const bench = require('./lessons/workbench')
+const journey = require('./lessons/learning/journey')
+const visuals = require('./lessons/help/visuals')
+const bench = require('./lessons/views/workbench')
 
 function location(message, doc) {
   const match =
@@ -101,7 +101,7 @@ function model(
       ],
     }
   if (session.assessment === 'interview') {
-    const round = require('./lessons/interviews').lookup(session.id)
+    const round = require('./lessons/learning/interviews').lookup(session.id)
     const left = Math.max(0, Math.ceil((session.deadline - Date.now()) / 1000))
     return {
       ...common,
@@ -126,11 +126,14 @@ function model(
   if (flow) return { ...common, ...flow }
   const base = lessons.lookup(session.id)
   const l = session.review
-    ? require('./lessons/adaptive').review(base, session.reviewVersion || 1)
+    ? require('./lessons/learning/adaptive').review(
+        base,
+        session.reviewVersion || 1,
+      )
     : base
   const guided = session.mode === 'Guided' && !session.reduced
   const reference = pass
-    ? require('./lessons/coaching').reference(session)
+    ? require('./lessons/help/coaching').reference(session)
     : undefined
   const hello = l.id === 'hello'
   return {
@@ -149,15 +152,17 @@ function model(
     diagnosis,
     alternative:
       session.failures >= 3 && !session.review
-        ? require('./lessons/alternatives')[l.id]
+        ? require('./lessons/catalog/alternatives')[l.id]
         : undefined,
     book: guided && !session.assessment ? l.id : undefined,
     topic: guided && !session.assessment ? recap(l.id) : undefined,
     workbench: guided ? bench.guide(l) : undefined,
-    trace: guided ? require('./lessons/guide').guide(l, history) : undefined,
+    trace: guided
+      ? require('./lessons/help/guide').guide(l, history)
+      : undefined,
     solution:
       session.failures >= 3
-        ? require('./lessons/coaching').answer({
+        ? require('./lessons/help/coaching').answer({
             ...session,
             reviewVersion: session.reviewVersion || 1,
           })
@@ -235,7 +240,7 @@ function model(
             'stageCheck',
           ]
         : []),
-      ...(session.generated && require('./lessons/practice').practice(l.id)
+      ...(session.generated && require('./lessons/help/practice').practice(l.id)
         ? ['lab']
         : []),
       ...(session.mode === 'Guided' ? ['help'] : []),
@@ -373,8 +378,8 @@ function markup() {
  <section id="dashboard" hidden><h2>Your next session</h2><p id="advice"></p><p id="scores"></p><h2>Learning path</h2><div id="stages"></div></section></details>
  <script nonce="${n}">
  const api=acquireVsCodeApi(), el=id=>document.getElementById(id)
- const panel=(${require('./lessons/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
- const renderTopic=(${require('./lessons/topic-panel').toString()})(el,api)
+ const panel=(${require('./lessons/views/panel').toString()})(el,${JSON.stringify(visuals.scenes)})
+ const renderTopic=(${require('./lessons/views/topic-panel').toString()})(el,api)
  el('repairTopic').onclick=()=>api.postMessage('rehearse')
  const names={startProblem:'Start problem',nextProblem:'Next',rehearse:'Try a starter',predict:'Predict output',interview:'Timed interview',endInterview:'End round',notebook:'Mistake notebook',profiles:'Learner profiles',portfolio:'Ledger and tickets',stageCheck:'Stage checks',path:'Choose path',glossary:'Glossary',setupCheck:'Setup check',experiment:'Experiment',runExperiment:'Run experiment',explainLine:'Explain this line',reviewBasics:'Review basics',mastery:'Mastery',compare:"Compare code",lab:"Lab guide",browse:"Browse course",gradeProject:'Grade Project',startProject:'Start Project',check:'Run',submit:'Submit',mentor:'Mentor options',terminal:'Terminal',explainTerminal:'Explain Terminal Error',help:'Hint',toggle:'Stop',continue:'Continue course',return:'Return to lesson',progress:'Progress',start:'Start lesson'}
  let frames=[],index=0,traceTitle=''
@@ -560,7 +565,7 @@ function register(vscode, context, onRender = () => {}) {
     welcomed = true
     context.workspaceState?.update('runSubmitIntro', true)
   }
-  const discuss = require('./lessons/dialogue').discussion()
+  const discuss = require('./lessons/help/dialogue').discussion()
   const send = () => {
     if (view?.visible && state)
       view.webview.postMessage({

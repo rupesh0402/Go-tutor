@@ -18,21 +18,21 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 | File | Responsibility |
 | --- | --- |
-| [src/lessons/chapters.js](../src/lessons/chapters.js) | Teach syntax, storage and operations with runnable examples, predictions and explanations. |
+| [src/lessons/help/chapters.js](../src/lessons/help/chapters.js) | Teach syntax, storage and operations with runnable examples, predictions and explanations. |
 | [src/content/cheatsheet.js](../src/content/cheatsheet.js) | Quick-reference pages for types, collections, strings, bits and channels, with runnable demos. |
 | [src/content/interview-practice.js](../src/content/interview-practice.js) | Interview questions with hints and tested solutions. |
-| [src/lessons/handbook.js](../src/lessons/handbook.js) | Connect each task to its reading pages and generate local HTML. |
-| [src/lessons/book-view.js](../src/lessons/book-view.js) | Render searchable chapters, examples and topic navigation in the editor and offline. |
+| [src/lessons/views/handbook.js](../src/lessons/views/handbook.js) | Connect each task to its reading pages and generate local HTML. |
+| [src/lessons/views/book-view.js](../src/lessons/views/book-view.js) | Render searchable chapters, examples and topic navigation in the editor and offline. |
 | [tests/handbook.test.js](../tests/handbook.test.js) | Execute chapter examples with Go and verify task links, search, navigation and map feedback. |
-| [src/lessons/workbench.js](../src/lessons/workbench.js) | Share self-help prompts, 18 runnable rehearsal starters and output comparisons. |
+| [src/lessons/views/workbench.js](../src/lessons/views/workbench.js) | Share self-help prompts, 18 runnable rehearsal starters and output comparisons. |
 | [scripts/workbook.js](../scripts/workbook.js) | Build a portable 75-exercise ZIP and local command-line checker. |
 | [tests/workbook.test.js](../tests/workbook.test.js) | Check exported content, saved attempts, error feedback and pass detection. |
 | [tests/workbench.test.js](../tests/workbench.test.js) | Run placeholders and completed starters with Go and verify mode restrictions. |
 | [src/definitions.js](../src/definitions.js) | Validate course and project definitions, paths, teaching fields and references. |
-| [src/lessons/interviews.js](../src/lessons/interviews.js) | Define six timed interviews, grading cases, comparison solutions and debriefs. |
-| [src/lessons/notebook.js](../src/lessons/notebook.js) | Rank mistakes by review status and open a fresh attempt. |
-| [src/lessons/prediction-cards.js](../src/lessons/prediction-cards.js) | Share 36 output predictions and eight counterexample exercises with the offline reader. |
-| [src/lessons/predictions.js](../src/lessons/predictions.js) | Schedule practice, track streaks and validate per-learner data. |
+| [src/lessons/learning/interviews.js](../src/lessons/learning/interviews.js) | Define six timed interviews, grading cases, comparison solutions and debriefs. |
+| [src/lessons/learning/notebook.js](../src/lessons/learning/notebook.js) | Rank mistakes by review status and open a fresh attempt. |
+| [src/lessons/learning/prediction-cards.js](../src/lessons/learning/prediction-cards.js) | Share 36 output predictions and eight counterexample exercises with the offline reader. |
+| [src/lessons/learning/predictions.js](../src/lessons/learning/predictions.js) | Schedule practice, track streaks and validate per-learner data. |
 | [tests/definitions.test.js](../tests/definitions.test.js) | Reject malformed lesson and project definitions. |
 | [tests/interviews.test.js](../tests/interviews.test.js) | Verify timed grading, alternative solutions, generated files and portable outcomes. |
 | [tests/predictions.test.js](../tests/predictions.test.js) | Execute snippets and counterexamples with Go and exercise spacing, cancellation and backups. |
@@ -44,17 +44,17 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | File | Responsibility |
 | --- | --- |
 | [tests/journey.test.js](../tests/journey.test.js) | Check exact boundary diagnostics and learning path regressions. |
-| [src/lessons/journey.js](../src/lessons/journey.js) | Map stages, paths, beginner primers, glossary and readiness. |
-| [src/lessons/panel.js](../src/lessons/panel.js) | Show progress and highlight changed rows during illustration playback. |
-| [src/lessons/study.js](../src/lessons/study.js) | Handle path, glossary, stage checks and setup diagnostics. |
-| [src/lessons/visuals.js](../src/lessons/visuals.js) | Choose a relevant illustration for each lesson and compare tested experiment outcomes. |
-| [src/lessons/examples.js](../src/lessons/examples.js) | Supply real isolated examples and verified edits for lessons 19–75. |
-| [src/lessons/transfer.js](../src/lessons/transfer.js) | Provide new alternate contracts and reference solutions for beginner reviews. |
-| [src/lessons/mentor.js](../src/lessons/mentor.js) | Preview selected code, optional diagnostics and destination before copying a prompt or asking a VS Code model. |
+| [src/lessons/learning/journey.js](../src/lessons/learning/journey.js) | Map stages, paths, beginner primers, glossary and readiness. |
+| [src/lessons/views/panel.js](../src/lessons/views/panel.js) | Show progress and highlight changed rows during illustration playback. |
+| [src/lessons/views/study.js](../src/lessons/views/study.js) | Handle path, glossary, stage checks and setup diagnostics. |
+| [src/lessons/help/visuals.js](../src/lessons/help/visuals.js) | Choose a relevant illustration for each lesson and compare tested experiment outcomes. |
+| [src/lessons/catalog/examples.js](../src/lessons/catalog/examples.js) | Supply real isolated examples and verified edits for lessons 19–75. |
+| [src/lessons/catalog/transfer.js](../src/lessons/catalog/transfer.js) | Provide new alternate contracts and reference solutions for beginner reviews. |
+| [src/lessons/help/mentor.js](../src/lessons/help/mentor.js) | Preview selected code, optional diagnostics and destination before copying a prompt or asking a VS Code model. |
 | [src/projects/portfolio.js](../src/projects/portfolio.js) | Build 18 cumulative finance chapters, snapshots and original tests. |
 | [src/projects/tickets.js](../src/projects/tickets.js) | Supply workplace incidents and regression fixtures. |
 | [tests/portfolio.test.js](../tests/portfolio.test.js) | Verify chapter continuity and test each repair against its defect. |
-| [src/lessons/profiles.js](../src/lessons/profiles.js) | Switch learner histories, validate portable data and support clean starts. |
+| [src/lessons/learning/profiles.js](../src/lessons/learning/profiles.js) | Switch learner histories, validate portable data and support clean starts. |
 | [tests/profiles.test.js](../tests/profiles.test.js) | Test profile restoration, data minimization and malformed backups. |
 | [playground/go.mod](../playground/go.mod) | Pin Yaegi for optional browser builds. |
 | [playground/go.sum](../playground/go.sum) | Verify the pinned interpreter download. |
@@ -63,7 +63,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [playground/worker.js](../playground/worker.js) | Run one disposable WebAssembly interpreter per submission. |
 | [scripts/offline.js](../scripts/offline.js) | Build the standalone browser handout at `dist/Go-Tutor.html`. |
 | [scripts/check-offline.js](../scripts/check-offline.js) | Verify the bundled worker against real course examples. |
-| [src/lessons/terminal.js](../src/lessons/terminal.js) | Explain simple Go command failures in tutor-created terminals with shell integration. |
+| [src/lessons/help/terminal.js](../src/lessons/help/terminal.js) | Explain simple Go command failures in tutor-created terminals with shell integration. |
 | [docs/PILOT.md](../docs/PILOT.md) | Guide real-learner testing and release verification. |
 | [package.json](../package.json) | Declare extension entry point, Run and Submit toolbar actions, commands, menus, shortcuts, sidebar and npm scripts. |
 | [src/guide-panel.js](../src/guide-panel.js) | Open the beginner guide beside the editor. |
@@ -85,7 +85,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [scripts/check-links.js](../scripts/check-links.js) | Check local builds against published links and reader routes. |
 | [src/app/topic-loop.js](../src/app/topic-loop.js) | Handle the prediction, optional check, saved debrief and Next. |
 | [src/commands/journal.js](../src/commands/journal.js) | Save, revisit and delete local learner notes. |
-| [src/lessons/topic-panel.js](../src/lessons/topic-panel.js) | Render instructor questions and feedback with native controls. |
+| [src/lessons/views/topic-panel.js](../src/lessons/views/topic-panel.js) | Render instructor questions and feedback with native controls. |
 | [src/content/topics.js](../src/content/topics.js) | Read nested topic sources and validate their lesson IDs and required parts. |
 | [tests/journal.test.js](../tests/journal.test.js) | Verify opt-in storage, profile separation and deletion. |
 | [src/content/topics/strings/topic.json](../src/content/topics/strings/topic.json) | Match lesson IDs and set optional quick check choices. |
@@ -97,6 +97,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/content/topics/strings/reference.md](../src/content/topics/strings/reference.md) | Teach strings and supply the cheatsheet, debugger walkthrough and reading links. |
 | [src/content/topics/strings/interview.md](../src/content/topics/strings/interview.md) | Supply the string interview questions and tested answers. |
 | [tests/topics.test.js](../tests/topics.test.js) | Run topic examples, input changes, reference rows and deliberate failures. Check recap access and preview recovery. |
+| [docs/improvements.md](improvements.md) | What is done and what is next. |
 | [src/extension.js](../src/extension.js) | Activate the extension and connect editor, course and assessment services. |
 | [src/app/state.js](../src/app/state.js) | Initialize shared state and workspace storage per activation. Check active sessions and pass validity. |
 | [src/app/editor.js](../src/app/editor.js) | Render feedback, manage hints and register mentor commands. |
@@ -118,36 +119,36 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 | File | Responsibility |
 | --- | --- |
-| [src/lessons/foundations.js](../src/lessons/foundations.js) | Build runnable examples, syntax explanations and deliberate changes for the first 18 lessons. |
-| [src/lessons/guide.js](../src/lessons/guide.js) | Connect prerequisite skills, walkthroughs, documentation and cursor explanations. |
-| [src/lessons/experiment.js](../src/lessons/experiment.js) | Run confirmed scratch copies independently of graded lesson files. |
-| [src/lessons/alternatives.js](../src/lessons/alternatives.js) | Compare second implementations and their trade-offs after repeated failures. |
-| [src/lessons/exam.js](../src/lessons/exam.js) | Define recall, edge cases and self-review criteria for 75 skills. |
-| [src/lessons/mastery.js](../src/lessons/mastery.js) | Run placement, schedule retrieval practice, score the skill map and administer the mixed final. |
-| [src/lessons/explain.js](../src/lessons/explain.js) | Classify pasted terminal errors and grader diagnostics, extract source locations and prepare progressive explanations. |
-| [src/lessons/lab.js](../src/lessons/lab.js) | Build exercises with embedded repairs and optional deliberate failures. |
-| [src/lessons/language.js](../src/lessons/language.js) | Teach assertions, reflection, generics, test doubles, bounds and refactoring. |
-| [src/lessons/practice.js](../src/lessons/practice.js) | Generate optional SQLite, trace, memory, benchmark, profiling and fuzz files. |
-| [src/lessons/review.js](../src/lessons/review.js) | Pick a local post-pass review prompt from Go source patterns. |
-| [src/lessons/runtime.js](../src/lessons/runtime.js) | Exercise cancellation boundaries, scheduling, memory ownership and allocation. |
-| [src/lessons/systems.js](../src/lessons/systems.js) | Practice SQL, idempotency, quorum overlap, probes, retries, trees and dynamic programming. |
-| [src/lessons/traces.js](../src/lessons/traces.js) | Step through illustrative channel and memory states. |
-| [src/lessons/drill.js](../src/lessons/drill.js) | Construct lesson metadata from signatures, goals, clues, imports and Go test bodies. |
-| [src/lessons/refresher.js](../src/lessons/refresher.js) | Combine fundamentals in five practical exercises. |
-| [src/lessons/basics.js](../src/lessons/basics.js) | Retain introductory printing, arithmetic and control flow practice. |
-| [src/lessons/collections.js](../src/lessons/collections.js) | Practice slices, filtering, Unicode, maps and lookup. |
-| [src/lessons/types.js](../src/lessons/types.js) | Teach pointers, methods, interfaces, typed nils and wrapping errors. |
-| [src/lessons/backend.js](../src/lessons/backend.js) | Exercise CLI arguments, table tests, writers, health checks and JSON. |
-| [src/lessons/concurrency.js](../src/lessons/concurrency.js) | Exercise channels, goroutines, cancellation and shared state. |
-| [src/lessons/production.js](../src/lessons/production.js) | Define workers, retries, generics, resource handling, flags, HTTP clients, cache and server lessons. |
-| [src/lessons/engineering.js](../src/lessons/engineering.js) | Define configuration, transactions, backpressure, observability, graph and rainwater problems. |
-| [src/lessons/algorithms.js](../src/lessons/algorithms.js) | Define binary search and timed two sum. |
-| [src/lessons/debugging.js](../src/lessons/debugging.js) | Pair incident logs and choices with broken Go programs, repairs and regression tests. |
-| [src/lessons/diagnosis.js](../src/lessons/diagnosis.js) | Present a log before source, handle cancellation and explain the selected cause. |
-| [src/lessons/dialogue.js](../src/lessons/dialogue.js) | Ask paired questions in the first 18 guided lessons and offer self-assessment afterward. Track retries in memory. |
-| [src/lessons/adaptive.js](../src/lessons/adaptive.js) | Classify failures, escalate clues, ask predictions and schedule independent review variants. |
-| [src/lessons/coaching.js](../src/lessons/coaching.js) | Select worked answers, interpret errors and debounce or cancel eligible auto checks. |
-| [src/lessons/answers.js](../src/lessons/answers.js) | Store reference Go programs for regular lessons and alternate reviews. Debugging keeps repairs beside starters. |
+| [src/lessons/catalog/foundations.js](../src/lessons/catalog/foundations.js) | Build runnable examples, syntax explanations and deliberate changes for the first 18 lessons. |
+| [src/lessons/help/guide.js](../src/lessons/help/guide.js) | Connect prerequisite skills, walkthroughs, documentation and cursor explanations. |
+| [src/lessons/views/experiment.js](../src/lessons/views/experiment.js) | Run confirmed scratch copies independently of graded lesson files. |
+| [src/lessons/catalog/alternatives.js](../src/lessons/catalog/alternatives.js) | Compare second implementations and their trade-offs after repeated failures. |
+| [src/lessons/catalog/exam.js](../src/lessons/catalog/exam.js) | Define recall, edge cases and self-review criteria for 75 skills. |
+| [src/lessons/learning/mastery.js](../src/lessons/learning/mastery.js) | Run placement, schedule retrieval practice, score the skill map and administer the mixed final. |
+| [src/lessons/help/explain.js](../src/lessons/help/explain.js) | Classify pasted terminal errors and grader diagnostics, extract source locations and prepare progressive explanations. |
+| [src/lessons/catalog/lab.js](../src/lessons/catalog/lab.js) | Build exercises with embedded repairs and optional deliberate failures. |
+| [src/lessons/catalog/language.js](../src/lessons/catalog/language.js) | Teach assertions, reflection, generics, test doubles, bounds and refactoring. |
+| [src/lessons/help/practice.js](../src/lessons/help/practice.js) | Generate optional SQLite, trace, memory, benchmark, profiling and fuzz files. |
+| [src/lessons/learning/review.js](../src/lessons/learning/review.js) | Pick a local post-pass review prompt from Go source patterns. |
+| [src/lessons/catalog/runtime.js](../src/lessons/catalog/runtime.js) | Exercise cancellation boundaries, scheduling, memory ownership and allocation. |
+| [src/lessons/catalog/systems.js](../src/lessons/catalog/systems.js) | Practice SQL, idempotency, quorum overlap, probes, retries, trees and dynamic programming. |
+| [src/lessons/catalog/traces.js](../src/lessons/catalog/traces.js) | Step through illustrative channel and memory states. |
+| [src/lessons/help/drill.js](../src/lessons/help/drill.js) | Construct lesson metadata from signatures, goals, clues, imports and Go test bodies. |
+| [src/lessons/catalog/refresher.js](../src/lessons/catalog/refresher.js) | Combine fundamentals in five practical exercises. |
+| [src/lessons/catalog/basics.js](../src/lessons/catalog/basics.js) | Retain introductory printing, arithmetic and control flow practice. |
+| [src/lessons/catalog/collections.js](../src/lessons/catalog/collections.js) | Practice slices, filtering, Unicode, maps and lookup. |
+| [src/lessons/catalog/types.js](../src/lessons/catalog/types.js) | Teach pointers, methods, interfaces, typed nils and wrapping errors. |
+| [src/lessons/catalog/backend.js](../src/lessons/catalog/backend.js) | Exercise CLI arguments, table tests, writers, health checks and JSON. |
+| [src/lessons/catalog/concurrency.js](../src/lessons/catalog/concurrency.js) | Exercise channels, goroutines, cancellation and shared state. |
+| [src/lessons/catalog/production.js](../src/lessons/catalog/production.js) | Define workers, retries, generics, resource handling, flags, HTTP clients, cache and server lessons. |
+| [src/lessons/catalog/engineering.js](../src/lessons/catalog/engineering.js) | Define configuration, transactions, backpressure, observability, graph and rainwater problems. |
+| [src/lessons/catalog/algorithms.js](../src/lessons/catalog/algorithms.js) | Define binary search and timed two sum. |
+| [src/lessons/catalog/debugging.js](../src/lessons/catalog/debugging.js) | Pair incident logs and choices with broken Go programs, repairs and regression tests. |
+| [src/lessons/help/diagnosis.js](../src/lessons/help/diagnosis.js) | Present a log before source, handle cancellation and explain the selected cause. |
+| [src/lessons/help/dialogue.js](../src/lessons/help/dialogue.js) | Ask paired questions in the first 18 guided lessons and offer self-assessment afterward. Track retries in memory. |
+| [src/lessons/learning/adaptive.js](../src/lessons/learning/adaptive.js) | Classify failures, escalate clues, ask predictions and schedule independent review variants. |
+| [src/lessons/help/coaching.js](../src/lessons/help/coaching.js) | Select worked answers, interpret errors and debounce or cancel eligible auto checks. |
+| [src/lessons/catalog/answers.js](../src/lessons/catalog/answers.js) | Store reference Go programs for regular lessons and alternate reviews. Debugging keeps repairs beside starters. |
 
 ### Independent projects
 

@@ -1,5 +1,11 @@
 # Decision log
 
+## Group lesson modules by responsibility
+
+- Move `src/lessons/` files into `catalog/`, `learning/`, `help/` and `views/`; update paths, packaging and the workbook.
+- Verify lint, `npm run check`, VSIX and the offline build.
+- **Next:** try the tutor in VS Code and Docker.
+
 ## Pilot strings in the instructor before adding more topics
 
 - **Start** — Read [the strings trial](PILOT.md) and [topic handoff](TOPICS.md). Use Browse Course → Unicode. The previous focus fix passed Checks and Pages at 9f89b4c.
@@ -75,7 +81,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Show a recommended solution on a passing Run in 1.2.0
 
 - **Start** — Run a lesson successfully. Read **Recommended solution** under the checkmark or select **Compare code**. Submit to move forward and expand **Previous solution** on the next regular lesson.
-- **Show** — Use the existing version check in `src/extension.js` and the task-specific answer from `src/lessons/coaching.js`. Display a short explanation and a read-only comparison in `src/instructor.js`. Keep independent assessments separate. Use portable examples in `src/lessons/workbench.js` for the browser interpreter.
+- **Show** — Use the existing version check in `src/extension.js` and the task-specific answer from `src/lessons/help/coaching.js`. Display a short explanation and a read-only comparison in `src/instructor.js`. Keep independent assessments separate. Use portable examples in `src/lessons/views/workbench.js` for the browser interpreter.
 - **Verify** — Pass all 378 tests including version changes, comparison access and starter output. Verify 47 browser programs, 18 starter pairs, both archives, the isolated VS Code host and a headless rendering of Maps through pass, edit and advancement. Run the installed Docker examples for lessons 10–13 and confirm unchanged progress and lesson file checksums.
 - **Stop** — Install the tested extension in the existing Docker VS Code attachment. Leave the learner window open and the separate browser image alone. Keep this update local.
 - **Next** — Save any edits and reload the Docker VS Code window to activate 1.2.0. The active learner window has not been reloaded or inspected.
@@ -83,7 +89,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Teach Go from zero in 1.1.0
 
 - **Start** — Open `Go-Guide.html` or choose **Read first · Beginner guide** in Guided lessons and practice projects. Use **Start at page one** to learn file structure, variables and function names.
-- **Teach** — Connect 24 chapters to 75 lessons and 36 project, Ledger and ticket pages in `src/lessons/handbook.js`. Share `src/lessons/book-view.js` across the VS Code panel, offline reader and workbook. Give specific feedback for unfinished map code through `src/inspect.go` and `src/engine.js`.
+- **Teach** — Connect 24 chapters to 75 lessons and 36 project, Ledger and ticket pages in `src/lessons/views/handbook.js`. Share `src/lessons/views/book-view.js` across the VS Code panel, offline reader and workbook. Give specific feedback for unfinished map code through `src/inspect.go` and `src/engine.js`.
 - **Verify** — Pass 376 automated checks including every chapter program. Verify the VSIX in an isolated VS Code host, both archives, 47 offline examples, 18 starter pairs and a Chrome draft-preservation check. Verify the installed Docker extension, map hint and unchanged checksums of the saved Go file and progress.
 - **Stop** — Install 1.1.0 only in the approved Docker VS Code attachment. Leave the browser editor image and open learner window unchanged. Keep local checkpoints and generated archives out of Git.
 - **Next** — Save any edits and run Developer: Reload Window in the attached window. Open lesson 13 and select Read first. Live activation in this window remains unverified.
@@ -91,7 +97,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Finish Go Tutor 1.0.0
 
 - **Start** — Open `Go-Tutor.html` for offline practice, use `npm run build:workbook` for independent exercises or build the extension with `npm run build:vsix`.
-- **Deliver** — Keep Run, Submit and Hint visible. Add self-help and scratch starters in `src/lessons/workbench.js`, prediction practice, the mistake notebook, six timed interviews and local feedback. Validate portable progress without copying learner source. Generate 75 independent folders with `scripts/workbook.js`.
+- **Deliver** — Keep Run, Submit and Hint visible. Add self-help and scratch starters in `src/lessons/views/workbench.js`, prediction practice, the mistake notebook, six timed interviews and local feedback. Validate portable progress without copying learner source. Generate 75 independent folders with `scripts/workbook.js`.
 - **Verify** — Pass all 75 answers through the unpacked workbook checker, all 47 browser examples and 18 starter pairs through the offline interpreter. Install the VSIX into a disposable macOS profile and verify the instructor, practice, return and navigation assertions. Check the file map and staged whitespace.
 - **Stop** — Freeze features here. Leave the live installation and learner data unchanged. Keep generated ZIP and VSIX files under `dist/`.
 - **Next** — Use the completed course. No further features scheduled. Windows, Linux, external model providers and an independent learner pilot remain unverified for this build.
@@ -107,7 +113,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Separate checking from advancement in 0.19.0
 
 - **Start** — Use the local `dist/go-coach.vsix` in an isolated VS Code profile. Open Guided lesson 4 and compare the two division orders under Visualize execution.
-- **Change** — Keep the task and Run, Submit and Hint visible in `src/instructor.js`. Group optional tools and highlight changed states in `src/lessons/panel.js`. Match all 75 lessons to illustrations in `src/lessons/visuals.js` and refresh `Go-Tutor.html`. Shorten new starter comments in `src/course.js` and move detailed setup and learning instructions from `README.md` to `docs/GUIDE.md`.
+- **Change** — Keep the task and Run, Submit and Hint visible in `src/instructor.js`. Group optional tools and highlight changed states in `src/lessons/views/panel.js`. Match all 75 lessons to illustrations in `src/lessons/help/visuals.js` and refresh `Go-Tutor.html`. Shorten new starter comments in `src/course.js` and move detailed setup and learning instructions from `README.md` to `docs/GUIDE.md`.
 - **Require** — Check the current session, document and version in `src/extension.js` before submitting a pass. Keep automatic runs on the same lesson. Retain one-attempt assessment failures. Offer local follow-up hints and previewed prompt copying when no chat provider is installed.
 - **Verify** — Pass 301 checks with `npm run check`, then pass 23 focused checks including the new `tests/submission.test.js` with real Go and a simulated editor. Verify stale edits, failed mean, single advancement on double submit and provider-free copying. Pass the isolated VS Code host, VSIX build and archive check, 47 offline examples and Git whitespace checks.
 - **Stop** — Leave the installed tutor, learner work and untracked `problems.txt` unchanged. Keep changes local. Test no external model. No outstanding build blocker.
@@ -116,7 +122,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Resume from the installed 0.18.0 tutor
 
 - **Start** — Open the existing Docker VS Code attachment with `./go-tutor start`. Resume lesson 4, Number conversions, in Guided mode. Use Developer: Reload Window if an old window is still active.
-- **Record** — Push arithmetic grading in 4400146, paths and review in 7463106, examples and mentoring in 5855baf, Ledger and tickets in 34592e8, profiles in ae06934 and offline practice in 49af3d5. Finish path routing and stage prompts in `src/extension.js`, terminal support in `src/lessons/terminal.js` and two more projects in `src/projects/milestones.js`.
+- **Record** — Push arithmetic grading in 4400146, paths and review in 7463106, examples and mentoring in 5855baf, Ledger and tickets in 34592e8, profiles in ae06934 and offline practice in 49af3d5. Finish path routing and stage prompts in `src/extension.js`, terminal support in `src/lessons/help/terminal.js` and two more projects in `src/projects/milestones.js`.
 - **Verify** — Pass all 300 checks, isolated VS Code host, VSIX build, 47 offline programs and a Chrome smoke test of three instructor sections at 360px. Build the separate tutor-dev Docker image and verify 75 lessons, 15 projects and parser schema 2. Start the existing stopped container and install 0.18.0 in its VS Code server with approval. Confirm registration, run a mean reference solution and verify unchanged SHA-256 checksums for the learner file and checkpoint.
 - **Stop** — Leave the learner container running. Preserve all attempts. Do not publish a Marketplace release, deploy a service or send learner data. The existing container's separate browser editor was not rebuilt.
 - **Next** — Run the real-learner and accessibility pilot in `docs/PILOT.md`. Verify optional provider behavior with consent. Read `docs/ROADMAP.md` for remaining limits, including manual progress transfer and the browser interpreter subset.
@@ -132,7 +138,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Preserve learners when restarting or transferring progress
 
 - **Start** — Use Review → Learner profiles. Export to a new JSON file, start fresh or switch learners.
-- **Change** — Validate portable learning evidence and separate local resumes in `src/lessons/profiles.js`. Group checkpoint writes in `src/checkpoint.js`. Stop automatic checking on learner changes in `src/extension.js`.
+- **Change** — Validate portable learning evidence and separate local resumes in `src/lessons/learning/profiles.js`. Group checkpoint writes in `src/checkpoint.js`. Stop automatic checking on learner changes in `src/extension.js`.
 - **Verify** — Pass 22 profile, checkpoint, mastery and sidebar tests. Package 0.17.0.
 - **Stop** — Share practice folders across local profiles. Never import executable source, sessions or paths. Use user-selected snapshots for transfers.
 - **Next** — Add the offline browser pack and verify all delivery paths.
@@ -148,7 +154,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Extend runnable teaching across the course
 
 - **Start** — Open Experiment on any skill. Predict the result before running it. Use Hint and Ask AI for optional mentoring.
-- **Change** — Add experiments and alternate outcomes in `src/lessons/examples.js`. Version introductory review contracts in `src/lessons/transfer.js` and `src/engine.js`. Preserve pre-upgrade reviews.
+- **Change** — Add experiments and alternate outcomes in `src/lessons/catalog/examples.js`. Version introductory review contracts in `src/lessons/catalog/transfer.js` and `src/engine.js`. Preserve pre-upgrade reviews.
 - **Verify** — Pass 184 checks including running 75 examples, 57 changed programs and independent solutions. Pass two additional mentor privacy and compatibility checks. Build the VSIX.
 - **Stop** — Keep mentor responses optional and ungraded. No live provider request was made.
 - **Next** — Build the evolving finance project and workplace tickets.
@@ -156,7 +162,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Organize guided learning and schedule delayed reviews
 
 - **Start** — Open Choose path, Learn, Practice and Review in the sidebar. Select Stage checks to launch a fresh coding check.
-- **Change** — Wire the dashboard, saved path, primer, glossary and 12 illustrations through `src/instructor.js`, `src/extension.js` and `package.json`. Space delayed recall in `src/lessons/mastery.js`. Keep course numbering stable.
+- **Change** — Wire the dashboard, saved path, primer, glossary and 12 illustrations through `src/instructor.js`, `src/extension.js` and `package.json`. Space delayed recall in `src/lessons/learning/mastery.js`. Keep course numbering stable.
 - **Verify** — Pass 51 focused tests, VSIX build and isolated VS Code host tests. Simulate the mixed final and a missed 30-day review in `tests/journey.test.js` and `tests/mastery.test.js`.
 - **Stop** — Distinguish illustrations from live traces. Do not replace the live editor.
 - **Next** — Expand runnable examples, independent practice and mentoring.
@@ -164,7 +170,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Correct arithmetic grading and introduce types in order
 
 - **Start** — Test a single zero with a nonzero input in lesson 4.
-- **Change** — Strengthen cases and report exact mismatches in `src/lessons/basics.js`. Teach calls before mixed arithmetic in `src/lessons/foundations.js` and `src/lessons/guide.js`. Distinguish terminal failures in `src/lessons/explain.js`.
+- **Change** — Strengthen cases and report exact mismatches in `src/lessons/catalog/basics.js`. Teach calls before mixed arithmetic in `src/lessons/catalog/foundations.js` and `src/lessons/help/guide.js`. Distinguish terminal failures in `src/lessons/help/explain.js`.
 - **Verify** — Reproduce the false pass with `tests/journey.test.js` before the fix. Pass 64 focused tests after the fix, including all 40,401 in-range input pairs for mean.
 - **Stop** — Preserve existing lesson folders and saved work. Existing visible tests remain as authored.
 - **Next** — Add the beginner path, review dashboard and visual explanations.
@@ -172,8 +178,8 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Teach the syntax and connect lessons to projects
 
 - **Start** — Save open edits and run Developer: Reload Window in the attached VS Code window. Resume Guided lesson 4 with Continue Course. Open Experiment to compare conversion before and after division.
-- **Teach** — Add walkthroughs and prerequisite review in `src/lessons/guide.js`, runnable examples in `src/lessons/foundations.js` and isolated scratch runs in `src/lessons/experiment.js`. Keep submission controls above the walkthrough in `src/instructor.js`. Explain commands and project progression in `README.md`.
-- **Assess** — Parse signatures and selected constructs in `src/inspect.go` and check them alongside real Go tests in `src/engine.js`. Extend recall and self-review in `src/lessons/mastery.js` and `src/lessons/exam.js`. Add ten projects in `src/projects/milestones.js`. Keep practice open and require level 4 in related skills for blank attempts in `src/projects/commands.js`.
+- **Teach** — Add walkthroughs and prerequisite review in `src/lessons/help/guide.js`, runnable examples in `src/lessons/catalog/foundations.js` and isolated scratch runs in `src/lessons/views/experiment.js`. Keep submission controls above the walkthrough in `src/instructor.js`. Explain commands and project progression in `README.md`.
+- **Assess** — Parse signatures and selected constructs in `src/inspect.go` and check them alongside real Go tests in `src/engine.js`. Extend recall and self-review in `src/lessons/learning/mastery.js` and `src/lessons/catalog/exam.js`. Add ten projects in `src/projects/milestones.js`. Keep practice open and require level 4 in related skills for blank attempts in `src/projects/commands.js`.
 - **Verify** — Pass 226 checks via `npm run check`, resolve 75 go doc commands in a temporary module, pass `npm run test:host` with scratch and sidebar controls, build the VSIX and verify installed version 0.13.0 and grouped parameter parsing in the attached container. Compare checksums of the learner checkpoint and lesson file before and after installation. Both stayed unchanged.
 - **Stop** — Leave the active window open for unsaved work. Keep the browser image unchanged. Publish the tested source on main as requested. Live activation awaits reload. Syntax checks establish the presence of a construct. Teach-back remains self-reviewed.
 - **Next** — Confirm the walkthrough and Run and Check in the reloaded learner window. Try Personal introduction from Start Project.
@@ -212,7 +218,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Teach and assess all 75 skills
 
 - **Start** — Open Start placement on Lesson 3. Preserve the saved file and coding history.
-- **Assess** — Define 75 recall and edge-case pairs in `src/lessons/exam.js`. Run five placement questions, spaced retrieval, independent exercises, self-reviewed explanations, 75 mixed questions and the server practical in `src/lessons/mastery.js`.
+- **Assess** — Define 75 recall and edge-case pairs in `src/lessons/catalog/exam.js`. Run five placement questions, spaced retrieval, independent exercises, self-reviewed explanations, 75 mixed questions and the server practical in `src/lessons/learning/mastery.js`.
 - **Integrate** — Register Mastery in `package.json`, `src/extension.js` and `src/instructor.js`. Persist outcomes and validate the return lesson in `src/checkpoint.js`. Explain the scale in `README.md` and map files in `docs/MASTER.md`.
 - **Verify** — Passed 188 checks after restoring Go cache access, then 20 focused checks including two new tests in `tests/mastery.test.js`. Passed VS Code host, VSIX, Compose and diff checks. Rebuilt Docker, verified identical lesson path, modification time and history, placement at 0/5 and HTTP 302.
 - **Stop** — Leave the local tutor running. Do not assign mastery from old passes. Interactive learner answers and browser clicks remain unverified.
@@ -221,7 +227,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 ## Teach through predictions in Guided mode
 
 - **Start** — Open the instructor sidebar on Lesson 3. Keep the learner's current file.
-- **Teach** — Add paired questions and narrower prompts for lessons 1–18 in `src/lessons/dialogue.js`. Offer later self-assessment in `src/instructor.js`. Explain first-program steps in `src/engine.js`. Document the interaction in `README.md`.
+- **Teach** — Add paired questions and narrower prompts for lessons 1–18 in `src/lessons/help/dialogue.js`. Offer later self-assessment in `src/instructor.js`. Explain first-program steps in `src/engine.js`. Document the interaction in `README.md`.
 - **Verify** — Passed 180 tests before adding later reflection and message tests, then 20 focused tests including `tests/instructor.test.js`. Passed host and VSIX checks. Rebuilt Docker and confirmed the Lesson 3 prompt, file path and modification time.
 - **Stop** — Keep discussion optional and in memory. Leave grading unchanged. Live browser clicks remain unverified.
 - **Next** — Evaluate whether learners can apply constants to a new case before expanding graded questions beyond Lesson 18.
@@ -238,7 +244,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 
 - **Start** — Resume Hello, Go! in the local tutor. Keep prior files and history.
 - **Order** — Promote 18 drills in `src/lesson.js`. Keep Start Refresher at 19 in `src/extension.js`.
-- **Explain** — Add pasted diagnostics in `src/instructor.js`, `package.json` and `src/lessons/explain.js`. Guide first runs in `src/course.js`. Stop creating an empty root file in `scripts/start.sh`.
+- **Explain** — Add pasted diagnostics in `src/instructor.js`, `package.json` and `src/lessons/help/explain.js`. Guide first runs in `src/course.js`. Stop creating an empty root file in `scripts/start.sh`.
 - **Verify** — Passed 171 tests before interruption and the remaining seven separately. Passed VSIX build and host check. Verified Docker HTTP 302, Hello checkpoint, Functions next and 75 lessons.
 - **Stop** — Leave the local build running. Browser sign-in and interactive dialog remain unverified.
 - **Next** — Save the first program and run it from the lesson terminal.
@@ -305,7 +311,7 @@ Read newest first. Resume at **Start**. Respect **Stop**.
 
 ## 2026-12-30 · Queue debugging drills
 
-- **Start** — Read [planner §4](ROADMAP.md#4-curriculum-and-independent-projects--in-progress). Inspect `src/lesson.js`, `src/course.js`, `src/lessons/coaching.js`.
+- **Start** — Read [planner §4](ROADMAP.md#4-curriculum-and-independent-projects--in-progress). Inspect `src/lesson.js`, `src/course.js`, `src/lessons/help/coaching.js`.
 - **Build** — Diagnose slice aliasing, typed nils, data races and goroutine leaks from logs. Repair broken starters.
 - **Verify** — Reject each starter. Accept each repair. Run `npm run check`.
 - **Stop** — Pass all four drills. Defer multi-file projects.

@@ -42,7 +42,7 @@ function lesson(item, check) {
     )
   if (!['hello', 'table'].includes(item.id))
     check(text(item.test), 'Missing Go checks')
-  const answer = item.repair || require('./lessons/answers')[item.id]
+  const answer = item.repair || require('./lessons/catalog/answers')[item.id]
   check(
     text(answer) && answer.startsWith('package main') && answer !== item.broken,
     'Missing or invalid worked answer',

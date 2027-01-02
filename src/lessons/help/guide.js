@@ -1,6 +1,6 @@
-const { examples, program } = require('./foundations')
-const bank = require('./exam')
-const lessons = require('../lesson')
+const { examples, program } = require('../catalog/foundations')
+const bank = require('../catalog/exam')
+const lessons = require('../../lesson')
 const needs = {
   add: 'hello',
   bill: 'add',
@@ -172,7 +172,7 @@ const walk = {
 function guide(l, history) {
   const e = examples[l.id]
   const gaps = prerequisites(l.id).filter((p) => !history[p.id]?.passes)
-  const frames = [...(require('./journey').intro[l.id] || [])]
+  const frames = [...(require('../learning/journey').intro[l.id] || [])]
   if (gaps.length)
     frames.push([
       'Useful background · Review basics',
@@ -196,7 +196,7 @@ function guide(l, history) {
     frames.push(['Compare the output', e[4]], ['Break it and repair it', e[5]])
   if (e?.[8]) frames.push(['Check the change', e[8].changed + '\n' + e[1]])
   frames.push(
-    ...(require('./traces').trace(l.id) || []),
+    ...(require('../catalog/traces').trace(l.id) || []),
     ['Reason through a boundary', bank[l.id].edge],
     ['Check your reasoning', bank[l.id].result + ' · ' + bank[l.id].rubric],
   )

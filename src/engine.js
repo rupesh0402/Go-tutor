@@ -274,7 +274,9 @@ async function formattedTest(l) {
 }
 async function check(id, src, review = false, signal, reviewVersion = 2) {
   const transfer =
-    review && reviewVersion === 2 && require('./lessons/transfer').contract(id)
+    review &&
+    reviewVersion === 2 &&
+    require('./lessons/catalog/transfer').contract(id)
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'go-drill-'))
   try {
     await fs.writeFile(
@@ -290,9 +292,10 @@ async function check(id, src, review = false, signal, reviewVersion = 2) {
     await fs.writeFile(path.join(dir, 'main.go'), src)
     if (id !== 'hello') {
       const base =
-        lessons.lookup(id) || require('./lessons/interviews').lookup(id)
+        lessons.lookup(id) ||
+        require('./lessons/learning/interviews').lookup(id)
       const lesson = review
-        ? require('./lessons/adaptive').review(base, reviewVersion)
+        ? require('./lessons/learning/adaptive').review(base, reviewVersion)
         : base
       if (!lesson?.test) throw Error('Unknown lesson')
       const suite = testSource(lesson)

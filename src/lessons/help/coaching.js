@@ -1,10 +1,10 @@
-const answers = require('./answers')
-const lessons = require('../lesson')
+const answers = require('../catalog/answers')
+const lessons = require('../../lesson')
 function answer(session) {
   return (
     (session.review &&
       session.reviewVersion !== 1 &&
-      require('./transfer').contract(session.id)?.solution) ||
+      require('../catalog/transfer').contract(session.id)?.solution) ||
     (session.review && answers['review' + session.id]) ||
     lessons.lookup(session.id)?.repair ||
     answers[session.id]
@@ -47,7 +47,7 @@ function reference(session) {
   const code = answer({ ...session, reviewVersion: session.reviewVersion || 1 })
   const review =
     session.review &&
-    require('./adaptive').review(lesson, session.reviewVersion || 1)
+    require('../learning/adaptive').review(lesson, session.reviewVersion || 1)
   const why =
     review && review.signature !== lesson.signature
       ? review.goal

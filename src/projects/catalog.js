@@ -17,7 +17,7 @@ const groups = [
 ]
 const catalog = groups.flatMap(([, items]) => items)
 const lessons = require('../lesson')
-const mastery = require('../lessons/mastery')
+const mastery = require('../lessons/learning/mastery')
 const requirements = {
   wordfreq: ['count', 'letters', 'parse', 'reader', 'stream', 'flags', 'table'],
   pipeline: ['square', 'send', 'merge'],
