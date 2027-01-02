@@ -1,5 +1,27 @@
 # Decision log
 
+## Recognize progress and check before pushing
+
+- **Start** — Correct a failed Guided exercise and submit. Look for the completed lesson and course count beside the next task.
+- **Change** — Use the submitted attempt in `src/app/navigation.js` and the existing pass count in `src/instructor.js`. Keep encouragement separate from scoring. Use focused tests during development and run the full suite before pushing.
+- **Verify** — Check retry feedback and single advancement in `tests/submission.test.js`. Verify the strings examples and editor preview with the release checks.
+- **Stop** — Preserve the installed tutor and learner data.
+- **Next** — Check whether learners can explain the correction before moving on.
+
+## Teach strings through a short prediction and scratch exercise
+
+- **Start** — Open Guided lesson 12, Unicode. Read `src/content/topics/strings.md` beside the editor. Predict the byte count, run the example in Experiment and return to the original file.
+- **Change** — Keep the byte diagram, prediction and practice visible. Fold the reference, repairs and performance examples. Offer the recap in `src/instructor.js` and open the preview once per learner in `src/commands/topic.js`. Opening a lesson never earns credit.
+- **Verify** — Run the Go examples, edited inputs, 13 operations and four breakage cases in `tests/topics.test.js`. Confirm the VSIX contains the Markdown file and the isolated VS Code host retains editor focus.
+- **Stop** — Keep the strings changes local and preserve the submission flow.
+- **Next** — Ask a beginner to explain the gap between byte positions 1 and 3. Use that feedback before extending the pattern to maps and slices.
+
+## Teach the topic inside VS Code
+
+- Open a strings lesson once, beside the first guided text problem, with `markdown.showPreviewToSide`.
+- Verify its programs in `tests/topics.test.js`.
+- **Next:** try it with a learner, then add maps and slices and the after-submit debrief.
+
 ## Split extension state, surface practice and gate Pages
 
 - **Start** — Run `npm run practice` or choose **Practice this** in the VS Code guide. Mark a question for review, reload the guide and reopen it from **Review later**.

@@ -6,6 +6,13 @@ const adaptive = require('../lessons/adaptive')
 const path = require('node:path')
 const { lessons } = require('../engine')
 
+function achievement(run) {
+  const title = lessons.lookup(run.id).title
+  if (run.review) return 'You passed the review for ' + title
+  if (run.failures) return 'You fixed ' + title + ' after a failed check'
+  return 'You passed ' + title
+}
+
 module.exports = function registerNavigation({
   vscode,
   context,
@@ -30,6 +37,7 @@ module.exports = function registerNavigation({
   draw,
   showInstructor,
   projects,
+  showTopic,
 }) {
   async function openSaved(fresh = false) {
     const target = state.session
@@ -95,11 +103,18 @@ module.exports = function registerNavigation({
       !assessment &&
       !l.review &&
       previous.id !== l.id
-        ? { run: state.session, example: coaching.reference(previous) }
+        ? {
+            run: state.session,
+            example: {
+              ...coaching.reference(previous),
+              achievement: achievement(previous),
+            },
+          }
         : undefined
     state.verified = undefined
     await save()
     await openSaved(true)
+    if (mode === 'Guided' && !assessment) await showTopic(l.id)
   }
   async function advance(run) {
     const all = history()
@@ -143,7 +158,10 @@ module.exports = function registerNavigation({
         run,
       )
       if (state.session !== run)
-        ui.setStatusBarMessage('Passed ' + run.id + ' · ' + l.name, 5000)
+        ui.setStatusBarMessage(
+          achievement(run) + ' · Up next: ' + l.title,
+          5000,
+        )
     } catch (e) {
       ui.showErrorMessage(
         'Your pass is recorded. Retry with Continue Course. ' + e.message,

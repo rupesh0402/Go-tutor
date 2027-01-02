@@ -42,6 +42,16 @@ exports.run = async () => {
     assert.equal(api.active(), false)
     await vscode.commands.executeCommand('goDrill.return')
     await expectButtons('Run', 'Submit', 'Hint')
+    await vscode.commands.executeCommand('goDrill.browse', 'letters')
+    const preview = () =>
+      vscode.window.tabGroups.all
+        .flatMap((group) => group.tabs)
+        .find((tab) => tab.label.includes('strings.md'))
+    for (let i = 0; i < 50 && !preview(); i++)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    assert.ok(preview(), 'Missing strings topic preview')
+    assert.ok(api.active(), 'Topic preview took focus from the exercise')
+    await vscode.window.tabGroups.close(preview(), true)
     await vscode.commands.executeCommand('workbench.action.closeSidebar')
     await vscode.commands.executeCommand('goDrill.continue')
     await expectButtons('Run', 'Submit', 'Hint')

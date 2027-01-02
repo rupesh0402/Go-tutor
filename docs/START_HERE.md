@@ -12,7 +12,6 @@ cd Go-tutor
 git status -sb
 node --version
 go version
-npm run check
 ```
 
 Already in a checkout? Skip cloning. Inspect `git diff` and `git diff --cached` before editing. Preserve existing work. If contributing through a fork, clone your fork instead and use a branch such as `git switch -c feature/lesson-feedback`.
@@ -60,7 +59,9 @@ docker compose -p tutor-dev run --rm --name tutor-dev-editor -p 127.0.0.1:18787:
 
 In a second private terminal, retrieve the temporary login with `docker exec tutor-dev-editor sed -n 's/^password: //p' /home/coder/.config/go-tutor/config.yaml`. Visit http://127.0.0.1:18787. Repeat the desktop exercise, save a draft and reload. Stop with Ctrl+C. Rebuilding picks up code changes. Named development volumes retain practice files. Keep the password out of logs and chat.
 
-## 5. Verify and hand off
+## 5. Verify before pushing
+
+Run focused tests while editing. Run the full suite once for the final code before pushing. Reuse a passing run when the code has not changed. Investigate failed checks, fix the cause and verify the fix before considering the push complete.
 
 ```sh
 npm run check

@@ -162,6 +162,8 @@ test('only Submit advances a passing, unchanged buffer', async (t) => {
   assert.equal(state.session.id, 'even')
   assert.equal(shown.reference, undefined)
   assert.match(shown.lastReference.code, /func mean/)
+  assert.match(shown.lastReference.achievement, /You fixed Number conversions/)
+  assert.equal(shown.count, 1)
 
   // Practice must not advance a lesson or count as an independent pass.
   const priorHistory = structuredClone(state.history)

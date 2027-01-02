@@ -133,6 +133,14 @@ Select **Choose path** to start as a new programmer, a returning developer or a 
 
 After teach-back, Mastery schedules recall at intervals of 1, 3, 7, 14 and 30 days. A miss restarts the sequence and requires another independent coding pass. The dashboard labels a skill retained only after a successful delayed check.
 
+## Read a topic beside your code
+
+The first guided text exercise opens **Strings, bytes and runes** beside your work. On later visits, use **Strings · quick recap → Open full lesson** or **F1 → Go Drill Coach: Open Topic Lesson**. Opening a page gives no course credit. Use **Learn → Experiment** for scratch programs and **Return to lesson** to continue.
+
+### Optional Go tools
+
+The Go extension (`golang.go`) provides hover documentation, completion and debugging. Set a breakpoint and press F5 to step through a runnable program. Error Lens (`usernamehw.errorlens`) displays diagnostics beside the affected line. In a terminal, try `go doc strings.Builder` for documentation or `go vet ./...` to check the current module.
+
 ## Practice between lessons
 
 In the beginner guide, open **Interview practice** or **Spot the bug**. Choose **Practice this** to open a standalone exercise, or press **F1** and choose **Go Drill Coach: Practice This** to pick one. Save `main.go` and run `go test` in the new terminal. Reopening the same exercise preserves your draft. Mark **Solved** or **Review later** in the guide to update your browser’s list. These marks are separate from course grades.

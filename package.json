@@ -176,6 +176,10 @@
       {
         "command": "goDrill.profiles",
         "title": "Go Drill Coach: Learner Profiles and Backups"
+      },
+      {
+        "command": "goDrill.topic",
+        "title": "Go Drill Coach: Open Topic Lesson"
       }
     ],
     "keybindings": [

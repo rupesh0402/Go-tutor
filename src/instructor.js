@@ -139,6 +139,10 @@ function model(
         ? require('./lessons/alternatives')[l.id]
         : undefined,
     book: guided && !session.assessment ? l.id : undefined,
+    topic:
+      guided && !session.assessment
+        ? require('./commands/topic').topicFor(l.id)
+        : undefined,
     workbench: guided ? bench.guide(l) : undefined,
     trace: guided ? require('./lessons/guide').guide(l, history) : undefined,
     solution:
@@ -296,6 +300,8 @@ function markup() {
  <button id="cheatsheet" hidden>Cheatsheet · types, syntax, how-tos →</button>
  <div id="dock"></div><div id="success" role="status"></div>
  </div>
+ <details id="topicRecap" hidden><summary id="topicTitle"></summary>
+ <p id="topicText"></p><button id="openTopic">Open full lesson</button></details>
  <section id="reference" hidden>
  <h2>Recommended solution</h2>
  <code id="referenceCode"></code><p id="referenceWhy"></p>
@@ -303,6 +309,7 @@ function markup() {
  </section>
  <aside id="intro" hidden><p><b>Run</b> checks your code here. After a ✓, <b>Submit</b> saves it and continues the course.</p><p>Open <b>Get unstuck</b> for a first step or <b>Learn</b> for a walkthrough.</p><button id="dismiss">Got it</button></aside>
  <section id="stepbox" role="status" hidden><h2 id="label"></h2><p id="step"></p></section>
+ <p id="achievement" role="status" hidden></p>
  <details id="lastReference" hidden><summary id="lastTitle"></summary><code id="lastCode"></code><p id="lastWhy"></p></details>
  <details id="reflection" hidden><summary>Review your solution</summary><p id="reviewNote"></p></details>
  <details id="explain" hidden><summary id="errorTitle"></summary>
@@ -361,6 +368,7 @@ function markup() {
    el('back').disabled=index===0
    el('forward').disabled=index===frames.length-1
  }
+ el('openTopic').onclick=()=>api.postMessage('topic')
  el('book').onclick=()=>api.postMessage('handbook')
  el('cheatsheet').onclick=()=>api.postMessage('cheatsheet')
  el('back').onclick=()=>{if(index>0)index--;renderTrace()}
@@ -410,10 +418,14 @@ function markup() {
  }
 
  window.addEventListener('message',({data:m})=>{
+  el('topicRecap').hidden=!m.topic
+  el('topicTitle').textContent=m.topic?m.topic.title+' · quick recap':''
+  el('topicText').textContent=m.topic?.recap||''
   if(lessonKey!==m.lessonKey){
     lessonKey=m.lessonKey
     el('askText').value=''
     for(const section of document.querySelectorAll('details'))section.open=false
+    el('topicRecap').open=!!m.topic
     el('prompt').scrollTop=0
     window.scrollTo(0,0)
     index=0
@@ -469,6 +481,8 @@ function markup() {
   el('referenceCode').textContent=example?.code||''
   el('referenceWhy').textContent=example?.why||''
   const last=m.lastReference
+  el('achievement').hidden=!last?.achievement||!!done||!!m.diagnosis
+  el('achievement').textContent=last?.achievement?last.achievement+' · '+m.count+' of '+m.total+' lessons passed':''
   el('lastReference').hidden=!last||!!done
   el('lastTitle').textContent=last?'Previous solution · '+last.title:''
   el('lastCode').textContent=last?.code||''
@@ -543,6 +557,8 @@ function register(vscode, context, onRender = () => {}) {
           if (view !== v) return
           if (Array.isArray(action?.rendered)) onRender(action.rendered)
           else if (action === 'ready') send()
+          else if (action === 'topic' && state?.topic)
+            vscode.commands.executeCommand('goDrill.topic')
           else if (action === 'handbook' && state?.book)
             vscode.commands.executeCommand('goDrill.handbook')
           else if (action === 'cheatsheet' && state?.book)

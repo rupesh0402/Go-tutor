@@ -53,7 +53,8 @@ exports.activate = async (context) => {
     getSession: () => state.session,
   })
 
-  const tools = { ...app, experiments, projects, saveSkills }
+  const showTopic = require('./commands/topic')(app)
+  const tools = { ...app, experiments, projects, saveSkills, showTopic }
   const editor = registerEditor(tools)
   const { refresh } = editor
   const navigation = registerNavigation({ ...tools, ...editor })

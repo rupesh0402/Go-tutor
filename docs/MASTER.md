@@ -81,6 +81,9 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/commands/mentor.js](../src/commands/mentor.js) | Prepare or ask mentor prompts. |
 | [scripts/practice.js](../scripts/practice.js) | Create a folder to solve and test a question. |
 | [tests/practice.test.js](../tests/practice.test.js) | Check every starter fails and every solution passes. |
+| [src/commands/topic.js](../src/commands/topic.js) | Match guided exercises to a topic recap and open the full Markdown lesson once per learner. |
+| [src/content/topics/strings.md](../src/content/topics/strings.md) | Teach string storage, rune counts, prediction, scratch experiments and repairs. |
+| [tests/topics.test.js](../tests/topics.test.js) | Run topic examples, input changes, reference rows and deliberate failures. Check recap access and preview recovery. |
 | [src/extension.js](../src/extension.js) | Activate the extension and connect editor, course and assessment services. |
 | [src/app/state.js](../src/app/state.js) | Initialize shared state and workspace storage per activation. Check active sessions and pass validity. |
 | [src/app/editor.js](../src/app/editor.js) | Render feedback, manage hints and register mentor commands. |
@@ -222,5 +225,5 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 
 - Add a lesson in its topic module. Register its ID in `src/lesson.js`. Supply a worked answer and a failing case.
 - Add new top-level runtime files to `Dockerfile`, `.dockerignore` and `scripts/build.sh`. Existing packaging includes `src/lessons/*.js`.
-- Run `npm run check`. Run `npm run test:host` for editor changes. Run `npm run build:vsix` for the ignored `dist/go-coach.vsix` artifact.
+- Run focused tests while editing and `npm run check` once before pushing. Run `npm run test:host` for editor changes. Run `npm run build:vsix` for the ignored `dist/go-coach.vsix` artifact.
 - Update this map when adding, moving or removing files. Record what passed and what remains in `docs/DECISIONS.md`.
