@@ -1,0 +1,49 @@
+{
+  "lesson": "cli",
+  "parameters": "args []string",
+  "inputs": [
+    "[]string{\"Sam\"}",
+    "nil",
+    "[]string{\"\",\"x\"}",
+    "[]string{\"Jo\",\"Li\"}",
+    "[]string{\"\"}"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "length",
+      "goal": "Count supplied arguments.",
+      "imports": [],
+      "solution": "func solve(args []string) int { return len(args) }",
+      "expected": ["1", "0", "2", "2", "1"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the first argument or none for an empty list.",
+      "imports": [],
+      "solution": "func solve(args []string) string {\n\tif len(args) == 0 {\n\t\treturn \"none\"\n\t}\n\treturn args[0]\n}",
+      "expected": ["Sam", "none", "", "Jo", ""]
+    },
+    {
+      "id": "valid",
+      "goal": "Require exactly one argument that is not empty.",
+      "imports": [],
+      "solution": "func solve(args []string) bool { return len(args) == 1 && args[0] != \"\" }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "join",
+      "goal": "Join arguments with a slash, preserving empty fields.",
+      "imports": ["strings"],
+      "solution": "func solve(args []string) string { return strings.Join(args, \"/\") }",
+      "expected": ["Sam", "", "/x", "Jo/Li", ""]
+    },
+    {
+      "id": "greet",
+      "goal": "Greet the single nonempty name with Hi and a space. Otherwise return usage.",
+      "imports": [],
+      "solution": "func solve(args []string) string {\n\tif len(args) != 1 || args[0] == \"\" {\n\t\treturn \"usage\"\n\t}\n\treturn \"Hi \" + args[0]\n}",
+      "expected": ["Hi Sam", "usage", "usage", "usage", "usage"]
+    }
+  ]
+}

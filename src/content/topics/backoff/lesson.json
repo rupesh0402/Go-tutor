@@ -1,0 +1,43 @@
+{
+  "id": "incident",
+  "exercise": {
+    "id": "incident",
+    "title": "Incident response · retry storm",
+    "signature": "func retryDelay(status, attempt int) time.Duration",
+    "goal": "Incident log: upstream 429, request volume doubles every second. Retry only 429 and 503. For attempts 0..3 return 100, 200, 400 and 800 ms. Return zero to stop otherwise.",
+    "concept": "Bound retries to avoid amplifying an outage. Real clients also need jitter, a deadline and a policy for unsafe operations.",
+    "example": "time.Millisecond * 100",
+    "hints": [
+      "What happens after four attempts?",
+      "Check status and bounds before shifting 100 milliseconds by attempt."
+    ],
+    "test": "for _, c := range []struct{ s, a, ms int }{{429, 0, 100}, {503, 3, 800}, {429, 2, 400}, {503, 4, 0}, {429, -1, 0}, {400, 1, 0}, {200, 0, 0}} {\n\tif d := retryDelay(c.s, c.a); d != time.Duration(c.ms)*time.Millisecond {\n\t\tt.Fatalf(\"status %d attempt %d: got %v want %d ms\", c.s, c.a, d, c.ms)\n\t}\n}",
+    "imports": ["time"],
+    "support": "",
+    "repair": "package main\n\nimport \"time\"\n\nfunc retryDelay(status, attempt int) time.Duration {\n\tif (status != 429 && status != 503) || attempt < 0 || attempt > 3 {\n\t\treturn 0\n\t}\n\treturn (100 * time.Millisecond) << attempt\n}\n"
+  },
+  "example": {
+    "purpose": "Estimate retry amplification",
+    "syntax": "Unbounded retries can amplify load. Limit attempts and respect the upstream delay.",
+    "detail": "Trace the effect of changing range 3. Which later expressions depend on it?",
+    "body": "calls := 1\nfor range 3 { calls *= 2 }\nfmt.Println(calls)",
+    "output": "8",
+    "change": "Replace range 3 with range 4. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "range 3",
+      "after": "range 4",
+      "changed": "16"
+    }
+  },
+  "quiz": {
+    "recall": "Which HTTP status code means too many requests?",
+    "answer": "429",
+    "edge": "If two layers each try three times in total, how many downstream attempts are possible per request?",
+    "result": "9/nine",
+    "rubric": "Explain multiplied load, retry budgets and when to stop."
+  },
+  "targets": [
+    ["retryDelay(429,2)", "400ms", "Start at 100 ms and double twice."]
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "phantom",
+  "exercise": {
+    "id": "phantom",
+    "title": "Debug a phantom failure",
+    "signature": "func validate(ok bool) error",
+    "goal": "Return nil on success and a non-nil *Fault on failure. Preserve the error message.",
+    "concept": "An error holding a nil *Fault still has a dynamic type. A nil interface has neither a type nor a value.",
+    "example": "FAIL TestValid — ok=true, err != nil, err=(*main.Fault)(nil)",
+    "hints": [
+      "What dynamic type does err have on success?",
+      "Return nil directly before converting any *Fault to error."
+    ],
+    "test": "if err:=validate(true);err!=nil {t.Fatalf(\"Success returned %#v, want nil\",err)}\nf,ok:=validate(false).(*Fault)\nif !ok||f==nil||f.Error()!=\"invalid\" {t.Fatal(\"Return a non-nil *Fault with message invalid\")}",
+    "imports": [],
+    "support": "",
+    "incident": {
+      "log": "FAIL TestValid — ok=true, err != nil, err=(*main.Fault)(nil)",
+      "cause": "Typed nil inside error",
+      "choices": [
+        "Missing return",
+        "Typed nil inside error",
+        "Unexpected panic"
+      ]
+    },
+    "broken": "package main\n\ntype Fault struct{}\n\nfunc (*Fault) Error() string { return \"invalid\" }\n\nfunc validate(ok bool) error {\n\tvar err *Fault\n\tif !ok {\n\t\terr = &Fault{}\n\t}\n\treturn err\n}\n",
+    "repair": "package main\n\ntype Fault struct{}\n\nfunc (*Fault) Error() string { return \"invalid\" }\n\nfunc validate(ok bool) error {\n\tif ok {\n\t\treturn nil\n\t}\n\treturn &Fault{}\n}\n"
+  },
+  "example": {
+    "purpose": "Inspect a nil inside an interface",
+    "syntax": "A nonempty dynamic type makes the interface non-nil even when the contained pointer is nil.",
+    "detail": "Trace the effect of changing any = p. Which later expressions depend on it?",
+    "body": "var p *int\n_ = p\nvar x any = p\nfmt.Println(x==nil)",
+    "output": "false",
+    "change": "Replace any = p with any = nil. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "any = p",
+      "after": "any = nil",
+      "changed": "true"
+    }
+  },
+  "quiz": {
+    "recall": "What should an error-returning function normally return on success?",
+    "answer": "nil",
+    "edge": "Does a nil *Fault become a nil interface when assigned to error?",
+    "result": "no/false",
+    "rubric": "Explain why a present dynamic type can make a successful call appear to fail."
+  },
+  "targets": [
+    ["validate(true)==nil", "true", "Success must return a nil interface."]
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "lesson": "merge",
+  "parameters": "a,b int",
+  "inputs": ["2,3", "0,0", "-2,4", "5,1", "9,-1"],
+  "support": "func source(n int) <-chan int { ch := make(chan int, 1); ch <- n; close(ch); return ch }",
+  "tasks": [
+    {
+      "id": "sum",
+      "goal": "Receive one value from each source and add them.",
+      "imports": [],
+      "solution": "func solve(a, b int) int { return <-source(a) + <-source(b) }",
+      "expected": ["5", "0", "2", "6", "8"]
+    },
+    {
+      "id": "count",
+      "goal": "Drain both sources. Count the received messages including zeros.",
+      "imports": [],
+      "solution": "func solve(a, b int) int {\n\tn := 0\n\tfor _, ch := range []<-chan int{source(a), source(b)} {\n\t\tfor range ch {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["2", "2", "2", "2", "2"]
+    },
+    {
+      "id": "select",
+      "goal": "Select between a nil channel and source(b). Return the first available value.",
+      "imports": [],
+      "solution": "func solve(a, b int) int {\n\tvar silent <-chan int\n\tselect {\n\tcase v := <-silent:\n\t\treturn v\n\tcase v := <-source(b):\n\t\treturn v\n\t}\n}",
+      "expected": ["3", "0", "4", "1", "-1"]
+    },
+    {
+      "id": "forward",
+      "goal": "Forward both values through a shared output from two goroutines. Sort the received values.",
+      "imports": ["slices"],
+      "solution": "func solve(a, b int) []int {\n\tout := make(chan int)\n\tfor _, ch := range []<-chan int{source(a), source(b)} {\n\t\tgo func() { out <- <-ch }()\n\t}\n\tr := []int{<-out, <-out}\n\tslices.Sort(r)\n\treturn r\n}",
+      "expected": ["[2 3]", "[0 0]", "[-2 4]", "[1 5]", "[-1 9]"]
+    },
+    {
+      "id": "close",
+      "goal": "Use a WaitGroup to close the merged output after forwarding both inputs. Return the product of all forwarded values.",
+      "imports": ["sync"],
+      "solution": "func solve(a, b int) int {\n\tout := make(chan int)\n\tvar wg sync.WaitGroup\n\tfor _, c := range []<-chan int{source(a), source(b)} {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor x := range c {\n\t\t\t\tout <- x\n\t\t\t}\n\t\t}()\n\t}\n\tgo func() { wg.Wait(); close(out) }()\n\tp := 1\n\tfor x := range out {\n\t\tp *= x\n\t}\n\treturn p\n}",
+      "expected": ["6", "0", "-8", "5", "-9"]
+    }
+  ]
+}

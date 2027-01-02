@@ -1,0 +1,57 @@
+{
+  "id": "lostwrites",
+  "exercise": {
+    "id": "lostwrites",
+    "title": "Debug lost updates",
+    "signature": "func count(n int) int",
+    "goal": "Keep one goroutine per increment. Synchronize the entire update, wait for all workers and return the total. Assume n >= 0.",
+    "concept": "The barrier lets every worker read the same old value. Waiting for completion does not protect concurrent updates.",
+    "example": "WARNING: DATA RACE — Write at 0x1000 by goroutine 8 main.count.func1 — Previous write at 0x1000 by goroutine 7 main.count.func1 — got 1, want 8",
+    "hints": [
+      "Which steps must happen together?",
+      "Use a mutex around total++ or use atomic.Int64.Add. Remove the snapshot and barrier."
+    ],
+    "test": "for _,n:=range []int{0,1,8,128}{if got:=count(n);got!=n{t.Fatalf(\"count(%d) = %d, want %d. Protect the entire increment\",n,got,n)}}",
+    "imports": [],
+    "support": "",
+    "incident": {
+      "log": "WARNING: DATA RACE — Write at 0x1000 by goroutine 8 main.count.func1 — Previous write at 0x1000 by goroutine 7 main.count.func1 — got 1, want 8",
+      "cause": "Concurrent unsynchronized writes",
+      "choices": [
+        "Closed channel",
+        "Goroutine leak",
+        "Concurrent unsynchronized writes"
+      ]
+    },
+    "broken": "package main\n\nimport \"sync\"\n\nfunc count(n int) int {\n\tvar ready, done sync.WaitGroup\n\tready.Add(n)\n\tdone.Add(n)\n\ttotal := 0\n\tfor range n {\n\t\tgo func() {\n\t\t\tdefer done.Done()\n\t\t\told := total\n\t\t\tready.Done()\n\t\t\tready.Wait()\n\t\t\ttotal = old + 1\n\t\t}()\n\t}\n\tdone.Wait()\n\treturn total\n}\n",
+    "repair": "package main\n\nimport (\n\t\"sync\"\n\t\"sync/atomic\"\n)\n\nfunc count(n int) int {\n\tvar done sync.WaitGroup\n\tvar total atomic.Int64\n\tdone.Add(n)\n\tfor range n {\n\t\tgo func() {\n\t\t\tdefer done.Done()\n\t\t\ttotal.Add(1)\n\t\t}()\n\t}\n\tdone.Wait()\n\treturn int(total.Load())\n}\n"
+  },
+  "example": {
+    "purpose": "Model two workers using a stale read",
+    "syntax": "This sequential example models one possible interleaving. A real shared update needs synchronization.",
+    "detail": "Trace the effect of changing n = old+1. Which later expressions depend on it?",
+    "body": "n := 0\nold := n\nn++\nn = old+1\nfmt.Println(n)",
+    "output": "1",
+    "change": "Replace n = old+1 with n += old+1. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "n = old+1",
+      "after": "n += old+1",
+      "changed": "2"
+    }
+  },
+  "quiz": {
+    "recall": "Which go test flag detects data races at runtime?",
+    "answer": "-race",
+    "edge": "Does one clean race-detector run prove every possible execution safe?",
+    "result": "no/false",
+    "rubric": "Explain interleaving, synchronization and the limits of exercised paths."
+  },
+  "targets": [
+    [
+      "count(8)",
+      "8",
+      "Synchronize the full update to keep all eight increments."
+    ]
+  ]
+}

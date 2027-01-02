@@ -1,0 +1,47 @@
+{
+  "id": "quorum",
+  "exercise": {
+    "id": "quorum",
+    "title": "Reason about replica overlap",
+    "signature": "func overlap(n, reads, writes int) bool",
+    "goal": "For n replicas return whether every read set intersects every write set. Reject counts outside 1..n. Avoid overflow.",
+    "concept": "Disjoint sets can exist when the replica pool can accommodate both sets. Overlap alone does not guarantee fresh reads without a version protocol.",
+    "example": "Three replicas can fit a read of one and a write of two without overlap.",
+    "hints": [
+      "How many replicas are outside a write set?",
+      "Compare reads against n-writes after validating counts."
+    ],
+    "test": "for _, c := range []struct {\n\tn, r, w int\n\tok      bool\n}{{3, 1, 2, false}, {3, 2, 2, true}, {1, 1, 1, true}, {2, 3, 1, false}, {0, 0, 0, false}, {math.MaxInt, math.MaxInt, 1, true}} {\n\tif overlap(c.n, c.r, c.w) != c.ok {\n\t\tt.Fatal(\"Check replica counts and strict overlap\", c)\n\t}\n}",
+    "imports": ["math"],
+    "support": "",
+    "repair": "package main\n\nfunc overlap(n, reads, writes int) bool {\n\treturn reads > 0 && reads <= n && writes > 0 && writes <= n && reads > n-writes\n}\n"
+  },
+  "example": {
+    "purpose": "Count the smallest possible overlap",
+    "syntax": "Two sets can be disjoint when their sizes add up to at most the population.",
+    "detail": "Trace the effect of changing 5,3,3. Which later expressions depend on it?",
+    "body": "n,r,w := 5,3,3\nfmt.Println(max(0,r+w-n))",
+    "output": "1",
+    "change": "Replace 5,3,3 with 5,2,3. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "5,3,3",
+      "after": "5,2,3",
+      "changed": "0"
+    }
+  },
+  "quiz": {
+    "recall": "What is a strict majority of five replicas at minimum?",
+    "answer": "3/three",
+    "edge": "With five replicas, must any two sets of size two and three intersect?",
+    "result": "no/false",
+    "rubric": "Use the sum of set sizes versus replica count. Overlap alone does not guarantee freshness."
+  },
+  "targets": [
+    [
+      "overlap(5,3,3)",
+      "true",
+      "Two groups of three cannot fit into five nodes without sharing one."
+    ]
+  ]
+}

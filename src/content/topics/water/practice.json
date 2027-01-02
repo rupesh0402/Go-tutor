@@ -1,0 +1,49 @@
+{
+  "lesson": "rain",
+  "parameters": "xs []int",
+  "inputs": [
+    "[]int{4,1,3}",
+    "nil",
+    "[]int{2,0,2,0,2}",
+    "[]int{3,0,1,4}",
+    "[]int{1,2}"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "peak",
+      "goal": "Find the highest bar or zero for empty input.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tv := 0\n\tfor _, x := range xs {\n\t\tv = max(v, x)\n\t}\n\treturn v\n}",
+      "expected": ["4", "0", "2", "4", "2"]
+    },
+    {
+      "id": "left",
+      "goal": "Collect the running maximum from the left.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tv := 0\n\tfor _, x := range xs {\n\t\tv = max(v, x)\n\t\tr = append(r, v)\n\t}\n\treturn r\n}",
+      "expected": ["[4 4 4]", "[]", "[2 2 2 2 2]", "[3 3 3 4]", "[1 2]"]
+    },
+    {
+      "id": "right",
+      "goal": "Return suffix maxima in original order.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) []int {\n\tr := slices.Clone(xs)\n\tfor i := len(r) - 2; i >= 0; i-- {\n\t\tr[i] = max(r[i], r[i+1])\n\t}\n\treturn r\n}",
+      "expected": ["[4 3 3]", "[]", "[2 2 2 2 2]", "[4 4 4 4]", "[2 2]"]
+    },
+    {
+      "id": "middle",
+      "goal": "Return water above index 1 using the smaller of the left and right walls. Return zero for fewer than three bars.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) int {\n\tif len(xs) < 3 {\n\t\treturn 0\n\t}\n\treturn max(0, min(xs[0], slices.Max(xs[2:]))-xs[1])\n}",
+      "expected": ["2", "0", "2", "3", "0"]
+    },
+    {
+      "id": "water",
+      "goal": "Sum the water above all positions from prefix and suffix maxima. Empty input holds zero.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) int {\n\tv := 0\n\tfor i, x := range xs {\n\t\tv += min(slices.Max(xs[:i+1]), slices.Max(xs[i:])) - x\n\t}\n\treturn v\n}",
+      "expected": ["2", "0", "4", "5", "0"]
+    }
+  ]
+}

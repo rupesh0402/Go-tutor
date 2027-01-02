@@ -1,0 +1,36 @@
+{
+  "id": "sum",
+  "exercise": {
+    "id": "sum",
+    "title": "Loops",
+    "signature": "func sum(n int) int",
+    "goal": "Use a loop to sum 1 through n. Return zero for n below 1.",
+    "concept": "A for loop can set a counter, test it before each pass, and update it afterward. var total int starts at zero.",
+    "example": "for i := 0; i < 3; i++ { total += i }",
+    "hints": [
+      "Should the loop include n?",
+      "Start at 1 and continue while i <= n. Return the accumulated total after the loop."
+    ],
+    "test": "want:=0;for n:=-5;n<=100;n++ {if n>0{want+=n};if got:=sum(n);got!=want{t.Fatalf(\"sum(%d) got %d, want %d\",n,got,want)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc sum(n int) int {\n\ttotal := 0\n\tfor i := 1; i <= n; i++ {\n\t\ttotal += i\n\t}\n\treturn total\n}\n",
+  "example": {
+    "purpose": "Replace repeated lines with a loop",
+    "syntax": "In for i := 1; i <= 3; i++ the first part runs once, the middle decides whether to enter, and the last runs after each pass. These semicolons separate the header parts on one line.",
+    "detail": "total += i means total = total + i. i++ adds one. A loop can run zero times. break exits the loop and continue skips to its next iteration.",
+    "body": "var total int\nfor i := 1; i <= 3; i++ {\n    total += i\n    fmt.Println(i, total)\n}",
+    "output": "1 1\n2 3\n3 6",
+    "change": "Change <= to <. Predict the final total, then start at 4.",
+    "link": "fmt.Println"
+  },
+  "quiz": {
+    "recall": "Which Go keyword starts a loop?",
+    "answer": "for",
+    "edge": "How many iterations for i := 2; i < 2; i++ ?",
+    "result": "0/zero",
+    "rubric": "Trace initialization, condition, body and update. Test the empty range."
+  },
+  "targets": [["sum(4)", "10", "Add 1 + 2 + 3 + 4."]]
+}

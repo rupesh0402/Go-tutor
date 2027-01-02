@@ -1,0 +1,47 @@
+{
+  "id": "allocations",
+  "exercise": {
+    "id": "allocations",
+    "title": "Benchmark a hot path",
+    "signature": "func appendID(dst []byte, id int64) []byte",
+    "goal": "Append the decimal ID to dst. Reuse spare capacity.",
+    "concept": "Measure allocations and CPU before optimizing. A benchmark comparison needs equivalent output and repeated samples.",
+    "example": "strconv.AppendInt(buf, n, 10)",
+    "hints": [
+      "Can the formatted digits go directly into the destination?",
+      "Use strconv.AppendInt with base 10."
+    ],
+    "test": "b := make([]byte, 1, 32)\nb[0] = 35\ngot := appendID(b, -42)\nif string(got) != \"#-42\" || &got[0] != &b[0] || string(appendID(nil, 0)) != \"0\" {\n\tt.Fatal(\"Append signed decimal digits and reuse available capacity\")\n}",
+    "imports": [],
+    "support": "",
+    "repair": "package main\n\nimport \"strconv\"\n\nfunc appendID(dst []byte, id int64) []byte { return strconv.AppendInt(dst, id, 10) }\n"
+  },
+  "example": {
+    "purpose": "Reuse spare capacity",
+    "syntax": "AppendInt adds digits to the given slice. Always use its result because storage may move.",
+    "detail": "Trace the effect of changing 17,10. Which later expressions depend on it?",
+    "body": "b := make([]byte,0,4)\nb = strconv.AppendInt(b,17,10)\nfmt.Println(string(b),len(b),cap(b))",
+    "output": "17 2 4",
+    "change": "Replace 17,10 with 123,10. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"strconv\"\n)\n",
+    "edit": {
+      "before": "17,10",
+      "after": "123,10",
+      "changed": "123 3 4"
+    }
+  },
+  "quiz": {
+    "recall": "Which go test flag reports allocation statistics for benchmarks?",
+    "answer": "-benchmem",
+    "edge": "Does appending a byte to a full nonempty byte slice require a new backing array?",
+    "result": "yes/true",
+    "rubric": "Explain capacity reuse and how to measure allocations per operation."
+  },
+  "targets": [
+    [
+      "string(appendID([]byte(\"#\"),42))",
+      "#42",
+      "Preserve the prefix and append decimal digits."
+    ]
+  ]
+}

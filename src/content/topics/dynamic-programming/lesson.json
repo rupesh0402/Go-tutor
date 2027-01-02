@@ -1,0 +1,47 @@
+{
+  "id": "coins",
+  "exercise": {
+    "id": "coins",
+    "title": "Interview · dynamic programming",
+    "signature": "func coins(values []int, target int) int",
+    "goal": "Return the minimum number of positive coins needed for target. Reuse coins. Return -1 if impossible or negative. Inputs are small.",
+    "concept": "Greedy choice fails for denominations 1, 3, 4 and target 6. Reuse optimal counts for smaller amounts.",
+    "example": "best[0] = 0",
+    "hints": [
+      "Which smaller amount remains after using one coin?",
+      "Initialize each amount to target+1 and minimize best[i-coin]+1."
+    ],
+    "test": "if coins([]int{1, 3, 4}, 6) != 2 || coins([]int{2}, 3) != -1 || coins(nil, 0) != 0 || coins([]int{2}, -2) != -1 || coins([]int{2}, 8) != 4 {\n\tt.Fatal(\"Check non-greedy, impossible, zero and repeated coins\")\n}",
+    "imports": [],
+    "support": "",
+    "repair": "package main\n\nfunc coins(values []int, target int) int {\n\tif target < 0 {\n\t\treturn -1\n\t}\n\tdp := make([]int, target+1)\n\tfor i := 1; i <= target; i++ {\n\t\tdp[i] = target + 1\n\t\tfor _, v := range values {\n\t\t\tif v > 0 && v <= i {\n\t\t\t\tdp[i] = min(dp[i], dp[i-v]+1)\n\t\t\t}\n\t\t}\n\t}\n\tif dp[target] > target {\n\t\treturn -1\n\t}\n\treturn dp[target]\n}\n"
+  },
+  "example": {
+    "purpose": "Build a solution from smaller totals",
+    "syntax": "For a target of four and coins of one and two, remove one coin and reuse the cheapest smaller answer.",
+    "detail": "Trace the effect of changing cost[2]. Which later expressions depend on it?",
+    "body": "cost := []int{0,1,1,2}\nfmt.Println(1+min(cost[3],cost[2]))",
+    "output": "2",
+    "change": "Replace cost[2] with cost[3]. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "cost[2]",
+      "after": "cost[3]",
+      "changed": "3"
+    }
+  },
+  "quiz": {
+    "recall": "What technique stores solutions to overlapping subproblems? Use initials.",
+    "answer": "DP/dynamic programming",
+    "edge": "How many coins are needed to form amount zero?",
+    "result": "0/zero",
+    "rubric": "Explain the zero base case, unreachable amounts and taking the minimum over choices."
+  },
+  "targets": [
+    [
+      "coins([]int{1,3,4},6)",
+      "2",
+      "Two threes use fewer coins than four plus two ones."
+    ]
+  ]
+}

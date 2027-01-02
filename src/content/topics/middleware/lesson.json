@@ -1,0 +1,48 @@
+{
+  "id": "middleware",
+  "exercise": {
+    "id": "middleware",
+    "title": "HTTP middleware and context",
+    "signature": "func trace(next http.Handler) http.Handler",
+    "goal": "Reject missing X-Request-ID with 400. Otherwise echo the header, attach its value using a private context key and delegate. Provide requestID(ctx context.Context) string.",
+    "concept": "Middleware wraps handlers. Request.WithContext makes a request copy, and a private key type avoids context collisions.",
+    "example": "type key struct{}; ctx := context.WithValue(r.Context(),key{},value)",
+    "hints": [
+      "Which request does the wrapped handler receive?",
+      "Check the header before calling next.ServeHTTP. Use the same key type when reading."
+    ],
+    "test": "calls:=0;h:=trace(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){calls++;if requestID(r.Context())!=\"r1\"{t.Error(\"Missing context value\")};w.WriteHeader(204)}));r:=httptest.NewRequest(\"GET\",\"/\",nil);w:=httptest.NewRecorder();h.ServeHTTP(w,r);if w.Code!=400||calls!=0{t.Fatal(\"Reject before delegation\")};r.Header.Set(\"X-Request-ID\",\"r1\");w=httptest.NewRecorder();h.ServeHTTP(w,r);if w.Code!=204||calls!=1||w.Header().Get(\"X-Request-ID\")!=\"r1\"{t.Fatal(\"Echo request ID and delegate once\")}",
+    "imports": ["net/http", "net/http/httptest"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"context\"\n\t\"net/http\"\n)\n\ntype idKey struct{}\n\nfunc requestID(ctx context.Context) string { v, _ := ctx.Value(idKey{}).(string); return v }\nfunc trace(next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tid := r.Header.Get(\"X-Request-ID\")\n\t\tif id == \"\" {\n\t\t\thttp.Error(w, \"missing request ID\", 400)\n\t\t\treturn\n\t\t}\n\t\tw.Header().Set(\"X-Request-ID\", id)\n\t\tctx := context.WithValue(r.Context(), idKey{}, id)\n\t\tnext.ServeHTTP(w, r.WithContext(ctx))\n\t})\n}\n",
+  "example": {
+    "purpose": "Read a request header",
+    "syntax": "Header names are case insensitive. Empty values can be rejected before calling the next handler.",
+    "detail": "Trace the effect of changing \"42\". Which later expressions depend on it?",
+    "body": "r := httptest.NewRequest(\"GET\",\"/\",nil)\nr.Header.Set(\"X-ID\",\"42\")\nfmt.Println(r.Header.Get(\"x-id\")!=\"\")",
+    "output": "true",
+    "change": "Replace \"42\" with \"\". Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"net/http/httptest\"\n)\n",
+    "edit": {
+      "before": "\"42\"",
+      "after": "\"\"",
+      "changed": "false"
+    }
+  },
+  "quiz": {
+    "recall": "Which request method retrieves the current Go context?",
+    "answer": "Context/r.Context/r.Context()",
+    "edge": "Does r.WithContext modify the original request in place?",
+    "result": "no/false",
+    "rubric": "Explain forwarding the returned request and preserving cancellation."
+  },
+  "targets": [
+    [
+      "w:=httptest.NewRecorder();trace(http.NotFoundHandler()).ServeHTTP(w,httptest.NewRequest(\"GET\",\"/\",nil));fmt.Print(w.Code)",
+      "400",
+      "A missing request ID must be rejected before delegation.",
+      true
+    ]
+  ]
+}

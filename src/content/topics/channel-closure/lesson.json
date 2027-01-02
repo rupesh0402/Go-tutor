@@ -1,0 +1,52 @@
+{
+  "id": "closedlab",
+  "exercise": {
+    "id": "closedlab",
+    "title": "Predict a closed channel panic",
+    "signature": "func publish(v int) <-chan int",
+    "goal": "Explore what happens when a send follows a close. Return a channel containing v exactly once, followed by closure.",
+    "concept": "Follow the send, close and receive operations in order. Predict which operation stops the program.",
+    "example": "func publish(v int) <-chan int { ch := make(chan int, 1); close(ch); ch <- v; return ch }",
+    "hints": [
+      "When does the producer finish writing?",
+      "Use a capacity of one. Send before close."
+    ],
+    "test": "ch := publish(8)\nselect {\ncase v, ok := <-ch:\n\tif !ok || v != 8 {\n\t\tt.Fatal(\"Deliver 8 first\")\n\t}\ncase <-time.After(time.Second):\n\tt.Fatal(\"No value\")\n}\nselect {\ncase _, ok := <-ch:\n\tif ok {\n\t\tt.Fatal(\"Only one value\")\n\t}\ncase <-time.After(time.Second):\n\tt.Fatal(\"Close after sending\")\n}",
+    "imports": ["time"],
+    "support": "",
+    "repair": "package main\n\nfunc publish(v int) <-chan int {\n\tch := make(chan int, 1)\n\tch <- v\n\tclose(ch)\n\treturn ch\n}\n",
+    "experiment": {
+      "pattern": {},
+      "repair": "Closing announces there are no more sends. Buffer the value before closing and let the reader drain it."
+    }
+  },
+  "example": {
+    "purpose": "Distinguish zero from a drained channel",
+    "syntax": "A buffered zero is a valid message. After draining, another receive returns the zero value and false.",
+    "detail": "Trace the effect of changing ch <- 0. Which later expressions depend on it?",
+    "body": "ch := make(chan int,1)\nch <- 0\nclose(ch)\nn,ok := <-ch\nfmt.Println(n,ok)",
+    "output": "0 true",
+    "change": "Replace ch <- 0 with _ = ch. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "ch <- 0",
+      "after": "_ = ch",
+      "changed": "0 false"
+    }
+  },
+  "quiz": {
+    "recall": "Which built-in signals no more sends on a channel?",
+    "answer": "close",
+    "edge": "Does closing an already closed channel panic?",
+    "result": "yes/true",
+    "rubric": "Identify who owns closure and why all sends must finish first."
+  },
+  "targets": [
+    [
+      "ch:=publish(7);v:=<-ch;_,ok:=<-ch;fmt.Println(v,ok)",
+      "7 false",
+      "Receive the single value before observing closure.",
+      true
+    ]
+  ]
+}

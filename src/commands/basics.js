@@ -1,29 +1,34 @@
 const { sets, practice, test } = require('../content/basics')
-const byKey = new Map([...practice, ...test].map((c) => [c.key, c]))
-const empty = () => ({ solved: [], review: [], results: [] })
-const add = (list, key) => {
-  if (!list.includes(key)) list.push(key)
+const course = require('../lessons/learning/curriculum')
+const questions = [...practice, ...course.practice]
+const scoreKeys = new Set(questions.map((c) => c.key))
+const byKey = new Map(
+  [...questions, ...test, ...course.final].map((c) => [c.key, c]),
+)
+const empty = () => ({ solved: [], review: [], results: [], final: [] })
+function mark(progress, c, correct) {
+  if (correct) {
+    if (scoreKeys.has(c.key) && !progress.solved.includes(c.key))
+      progress.solved.push(c.key)
+    progress.review = progress.review.filter((key) => key !== c.key)
+  } else if (!progress.review.includes(c.key)) progress.review.push(c.key)
 }
-
-function record(progress, card, value, exam) {
-  const correct = value.trim() === card.answer.trim()
-  if (exam) {
-    if (test[progress.results.length] !== card)
-      throw Error('Stale test question')
-    progress.results.push(correct)
-    if (progress.results.length === test.length) {
-      test.forEach((c, i) => {
-        if (!progress.results[i]) add(progress.review, c.key)
-      })
-    }
-  } else if (correct) {
-    if (practice.includes(card)) add(progress.solved, card.key)
-    progress.review = progress.review.filter((k) => k !== card.key)
-  } else add(progress.review, card.key)
+function record(progress, c, value, exam) {
+  const correct = course.correct(c, value)
+  if (!exam) mark(progress, c, correct)
+  else {
+    const bank = course.final.includes(c) ? course.final : test
+    const results = bank === test ? progress.results : progress.final
+    if (bank[results.length] !== c) throw Error('Stale test question')
+    results.push(correct)
+    if (results.length === bank.length)
+      bank.forEach((item, i) => mark(progress, item, results[i]))
+  }
   return correct
 }
 
 function session(progress, start) {
+  progress.final ||= []
   let round,
     feedback,
     index = 0,
@@ -34,17 +39,32 @@ function session(progress, start) {
     heading = title
     index = offset
     feedback = undefined
-    exam = cards === test
+    exam = cards === test || cards === course.final
   }
   function menu() {
     const complete = progress.results.length === test.length
+    const solved = new Set(progress.solved)
+    const finished = progress.final.length === course.final.length
     return {
       start,
       complete,
       score: progress.results.filter(Boolean).length,
       answered: progress.results.length,
       review: progress.review.length,
-      solved: progress.solved.length,
+      solved: practice.filter((c) => solved.has(c.key)).length,
+      courseCount: questions.filter((c) => solved.has(c.key)).length,
+      courseTotal: questions.length,
+      finalCount: progress.final.length,
+      finalTotal: course.final.length,
+      finalScore: finished ? progress.final.filter(Boolean).length : undefined,
+      groups: course.groups.map((g, i) => ({
+        id: g.id,
+        title: g.title,
+        track: g.track,
+        solved: g.cards.filter((c) => solved.has(c.key)).length,
+        total: g.cards.length,
+        result: finished ? progress.final[i] : undefined,
+      })),
       sets: sets.map((s, i) => ({
         ...s,
         solved: practice.filter(
@@ -67,8 +87,12 @@ function session(progress, start) {
       total: round.length,
       exam,
       feedback,
-      title: exam ? 'Mixed test' : set.title,
-      rule: exam ? undefined : set.rule,
+      title: exam ? heading : c.title || set.title,
+      kind: c.kind,
+      sample: c.sample,
+      signature: c.signature,
+      revealed: feedback?.revealed,
+      rule: exam ? undefined : c.rule || set.rule,
       tip: exam ? undefined : c.tip,
       helper: c.helper,
       question: c.question,
@@ -92,6 +116,20 @@ function session(progress, start) {
         const all = practice.filter((x) => x.set === value)
         const left = all.filter((x) => !progress.solved.includes(x.key))
         open(left.length ? left : all, 'Practice')
+      }
+      if (action === 'concept') {
+        const group = course.groups.find((g) => g.id === value)
+        if (group) {
+          const pending = group.cards.filter(
+            (c) => !progress.solved.includes(c.key),
+          )
+          open(pending.length ? pending : group.cards, 'Lesson practice')
+        }
+      }
+      if (action === 'final') {
+        if (progress.final.length === course.final.length) progress.final = []
+        open(course.final, 'Course test', progress.final.length)
+        return true
       }
       if (action === 'review')
         open(
@@ -118,6 +156,11 @@ function session(progress, start) {
       feedback = undefined
       return
     }
+    if (c.task) {
+      if (action === 'reveal' && !feedback)
+        feedback = { revealed: true, code: c.task.solution, why: c.task.goal }
+      return
+    }
     if (
       action !== 'answer' ||
       feedback ||
@@ -141,7 +184,26 @@ function session(progress, start) {
   }
   const editorTask = () => {
     const c = round?.[index]
-    if (c && !exam)
+    if (c?.task && !exam) {
+      const currentRound = round
+      return require('../lessons/learning/writing').draft(c, (correct) => {
+        if (
+          currentRound !== round ||
+          round?.[index] !== c ||
+          (feedback && !feedback.revealed)
+        )
+          return false
+        mark(progress, c, correct)
+        if (correct)
+          feedback = {
+            correct: true,
+            code: c.task.solution,
+            why: 'All three cases passed. Compare your approach, then trace a new input.',
+          }
+        return true
+      })
+    }
+    if (c && !exam && !c.kind)
       return require('../content/basics-scratch').scratch(c, !!feedback)
   }
   return { view, handle, editorTask }
@@ -214,6 +276,27 @@ function register({
                 !state.session.review &&
                 run.view().sets &&
                 require('../content/basics-scratch').starter(origin.signature)
+          if (task?.report) {
+            const accept = task.report
+            task.report = async (correct) => {
+              if (
+                panel?.view !== current ||
+                state.session?.assessment ||
+                key !== 'basics.v1:' + store.get('learner', 'Default') ||
+                !accept(correct)
+              )
+                return false
+              try {
+                await store.update(key, progress)
+              } catch {
+                ui.showWarningMessage(
+                  'Could not save the exercise result. Keep this tab open.',
+                )
+              }
+              if (panel?.view === current) draw()
+              return true
+            }
+          }
           if (task) await experiments.openPractice(task, origin)
           return
         }

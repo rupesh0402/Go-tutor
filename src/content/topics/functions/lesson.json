@@ -1,0 +1,38 @@
+{
+  "id": "add",
+  "exercise": {
+    "id": "add",
+    "title": "Functions",
+    "signature": "func add(a, b int) int",
+    "goal": "Return the sum.",
+    "concept": "A function names a calculation. Both arguments are integers. The final int describes the result.",
+    "example": "func twice(n int) int { return n * 2 }",
+    "hints": [
+      "Which operator combines two numbers?",
+      "Use return with the expression a + b."
+    ],
+    "test": "for a:=-15;a<=15;a++ {for b:=-15;b<=15;b++ {\n if got,want:=add(a,b),a+b;got!=want {t.Fatalf(\"add(%d, %d) got %d, want %d\",a,b,got,want)}\n}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc add(a, b int) int {\n\treturn a + b\n}\n",
+  "reviewAnswer": "package main\n\nfunc difference(a, b int) int { return a - b }\n",
+  "example": {
+    "purpose": "Give a calculation a name so other code can reuse it",
+    "syntax": "Read func add(a, b int) int from left to right. func declares a function. add is its name. Inside (), a and b are parameter names. The comma separates them. Both have type int, a whole number. Writing a int, b int means the same thing. The last int is the result type. Braces contain the instructions.",
+    "detail": "In add(10, 20), the arguments 10 and 20 initialize local copies a and b in order. return ends this call and sends a value back. The caller can store, print or pass that value to another function. With different types, write each group separately. For example, greet(name string, age int) takes text followed by a whole number.",
+    "body": "fmt.Println(double(4))",
+    "output": "8",
+    "change": "Try double(0). Then call double(\"four\"). Why does the compiler reject this argument?",
+    "link": "fmt.Println",
+    "declarations": "func double(n int) int {\n    return n + n\n}"
+  },
+  "quiz": {
+    "recall": "Which keyword sends a result back to the caller?",
+    "answer": "return",
+    "edge": "What does double(-3) return if it returns n+n?",
+    "result": "-6",
+    "rubric": "Trace arguments into grouped parameters and give a mixed-type example. Explain how return differs from printing."
+  },
+  "targets": [["add(7, -2)", "5", "The second number can be negative."]]
+}

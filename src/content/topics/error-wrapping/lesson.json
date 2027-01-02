@@ -1,0 +1,47 @@
+{
+  "id": "parse",
+  "exercise": {
+    "id": "parse",
+    "title": "Error wrapping",
+    "signature": "func parse(s string) (int,error)",
+    "goal": "Use strconv.Atoi. On failure add context and preserve the cause using fmt.Errorf.",
+    "concept": "Go reports ordinary failures as values. Wrapping with %w lets callers inspect the underlying error using errors.Is or errors.As.",
+    "example": "if err != nil { return 0, fmt.Errorf(\"read: %w\",err) }",
+    "hints": [
+      "Which result from Atoi indicates failure?",
+      "Import strconv and fmt. On success return the parsed value and nil."
+    ],
+    "test": "if n,e:=parse(\"-7\");n!=-7||e!=nil{t.Fatal(\"Parse signed integers\")};_,e:=parse(\"bad\");var cause *strconv.NumError;if !errors.As(e,&cause)||!errors.Is(e,strconv.ErrSyntax)||e.Error()==cause.Error(){t.Fatal(\"Wrap the conversion error with context\")}",
+    "imports": ["errors", "strconv"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc parse(s string) (int, error) {\n\tn, e := strconv.Atoi(s)\n\tif e != nil {\n\t\treturn 0, fmt.Errorf(\"parse: %w\", e)\n\t}\n\treturn n, nil\n}\n",
+  "example": {
+    "purpose": "Keep a cause when adding context",
+    "syntax": "The wrapping verb preserves an error link for errors.Is. Ordinary formatting preserves text only.",
+    "detail": "Trace the effect of changing %w. Which later expressions depend on it?",
+    "body": "cause := errors.New(\"bad\")\ne := fmt.Errorf(\"parse: %w\",cause)\nfmt.Println(errors.Is(e,cause))",
+    "output": "true",
+    "change": "Replace %w with %v. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"errors\"\n)\n",
+    "edit": {
+      "before": "%w",
+      "after": "%v",
+      "changed": "false"
+    }
+  },
+  "quiz": {
+    "recall": "Which formatting verb wraps an error for later inspection?",
+    "answer": "%w",
+    "edge": "Does errors.Is find a sentinel wrapped only using %v, with no other link?",
+    "result": "no/false",
+    "rubric": "Explain the difference between displaying a cause and preserving its chain."
+  },
+  "targets": [
+    [
+      "parse(\"42\")",
+      "42 <nil>",
+      "The number parses successfully, so the error is nil."
+    ]
+  ]
+}

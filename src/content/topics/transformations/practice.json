@@ -1,0 +1,43 @@
+{
+  "lesson": "transform",
+  "parameters": "xs []int",
+  "inputs": ["[]int{1,-2}", "nil", "[]int{0,4,8}", "[]int{7}", "[]int{-12}"],
+  "support": "func apply[A, B any](xs []A, f func(A) B) []B {\n\tvar out []B\n\tfor _, x := range xs {\n\t\tout = append(out, f(x))\n\t}\n\treturn out\n}",
+  "tasks": [
+    {
+      "id": "negate",
+      "goal": "Call apply with a function negating each element.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int { return apply(xs, func(n int) int { return -n }) }",
+      "expected": ["[-1 2]", "[]", "[0 -4 -8]", "[-7]", "[12]"]
+    },
+    {
+      "id": "absolute",
+      "goal": "Map every integer to its absolute value.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int { return apply(xs, func(n int) int { return max(n, -n) }) }",
+      "expected": ["[1 2]", "[]", "[0 4 8]", "[7]", "[12]"]
+    },
+    {
+      "id": "format",
+      "goal": "Use strconv.Itoa with apply to get decimal strings.",
+      "imports": ["strconv"],
+      "solution": "func solve(xs []int) []string { return apply(xs, strconv.Itoa) }",
+      "expected": ["[1 -2]", "[]", "[0 4 8]", "[7]", "[-12]"]
+    },
+    {
+      "id": "classify",
+      "goal": "Map negatives to low and other numbers to high.",
+      "imports": [],
+      "solution": "func solve(xs []int) []string {\n\treturn apply(xs, func(n int) string {\n\t\tif n < 0 {\n\t\t\treturn \"low\"\n\t\t}\n\t\treturn \"high\"\n\t})\n}",
+      "expected": ["[high low]", "[]", "[high high high]", "[high]", "[low]"]
+    },
+    {
+      "id": "lengths",
+      "goal": "Compose two calls to apply to find decimal text lengths including minus signs.",
+      "imports": ["strconv"],
+      "solution": "func solve(xs []int) []int {\n\treturn apply(apply(xs, strconv.Itoa), func(s string) int { return len(s) })\n}",
+      "expected": ["[1 2]", "[]", "[1 1 1]", "[1]", "[3]"]
+    }
+  ]
+}

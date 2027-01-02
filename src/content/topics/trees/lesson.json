@@ -1,0 +1,47 @@
+{
+  "id": "tree",
+  "exercise": {
+    "id": "tree",
+    "title": "Interview · tree depth",
+    "signature": "func depth(root *Node) int",
+    "goal": "Define Node with Left and Right *Node fields. Count nodes on the longest root-to-leaf path. An empty tree has depth zero.",
+    "concept": "A subtree has the same problem shape as the full tree. Compare recursion depth on balanced and skewed inputs.",
+    "example": "max(left, right)",
+    "hints": [
+      "Which input terminates recursion?",
+      "Return one plus the larger child depth for a non-nil node."
+    ],
+    "test": "if depth(nil) != 0 || depth(&Node{}) != 1 || depth(&Node{Left: &Node{}, Right: &Node{Left: &Node{}}}) != 3 {\n\tt.Fatal(\"Check the empty tree and unequal branches\")\n}",
+    "imports": [],
+    "support": "",
+    "repair": "package main\n\ntype Node struct{ Left, Right *Node }\n\nfunc depth(root *Node) int {\n\tif root == nil {\n\t\treturn 0\n\t}\n\treturn 1 + max(depth(root.Left), depth(root.Right))\n}\n"
+  },
+  "example": {
+    "purpose": "Trace a recursive call",
+    "syntax": "Each call reduces n. The base case stops recursion before the stack grows indefinitely.",
+    "detail": "Trace the effect of changing levels(3). Which later expressions depend on it?",
+    "body": "fmt.Println(levels(3))",
+    "output": "3",
+    "change": "Replace levels(3) with levels(0). Predict the output, then run it and restore the original.",
+    "declarations": "func levels(n int) int { if n<=0 { return 0 }; return 1+levels(n-1) }",
+    "edit": {
+      "before": "levels(3)",
+      "after": "levels(0)",
+      "changed": "0"
+    }
+  },
+  "quiz": {
+    "recall": "What depth does an empty binary tree have when counting nodes?",
+    "answer": "0/zero",
+    "edge": "What is the node depth of a tree consisting only of its root, measured as height in nodes?",
+    "result": "1/one",
+    "rubric": "Explain the empty base case and why height uses the larger subtree."
+  },
+  "targets": [
+    [
+      "depth(&Node{Left:&Node{}})",
+      "2",
+      "The root and its left child form a path of two nodes."
+    ]
+  ]
+}

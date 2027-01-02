@@ -1,0 +1,49 @@
+{
+  "lesson": "client",
+  "parameters": "raw string",
+  "inputs": [
+    "\"https://go.dev/a?q=1\"",
+    "\"/local\"",
+    "\"http://example.org:80/api\"",
+    "\"https://host/?q=Go\"",
+    "\"bad%zz\""
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "valid",
+      "goal": "Use url.Parse to check if parsing succeeds. Allow relative paths.",
+      "imports": ["net/url"],
+      "solution": "func solve(raw string) bool { _, e := url.Parse(raw); return e == nil }",
+      "expected": ["true", "true", "true", "true", "false"]
+    },
+    {
+      "id": "host",
+      "goal": "Return the parsed host without the port. Use empty text on error.",
+      "imports": ["net/url"],
+      "solution": "func solve(raw string) string {\n\tu, e := url.Parse(raw)\n\tif e != nil {\n\t\treturn \"\"\n\t}\n\treturn u.Hostname()\n}",
+      "expected": ["go.dev", "", "example.org", "host", ""]
+    },
+    {
+      "id": "query",
+      "goal": "Read the first query value named q. Return empty if missing or invalid.",
+      "imports": ["net/url"],
+      "solution": "func solve(raw string) string {\n\tu, e := url.Parse(raw)\n\tif e != nil {\n\t\treturn \"\"\n\t}\n\treturn u.Query().Get(\"q\")\n}",
+      "expected": ["1", "", "", "Go", ""]
+    },
+    {
+      "id": "secure",
+      "goal": "Accept only an absolute HTTPS URL with a nonempty host.",
+      "imports": ["net/url"],
+      "solution": "func solve(raw string) bool {\n\tu, e := url.Parse(raw)\n\treturn e == nil && u.Scheme == \"https\" && u.Host != \"\"\n}",
+      "expected": ["true", "false", "false", "true", "false"]
+    },
+    {
+      "id": "request",
+      "goal": "Build a GET request with context.Background without sending it. Return its path or invalid on error.",
+      "imports": ["context", "net/http"],
+      "solution": "func solve(raw string) string {\n\tr, e := http.NewRequestWithContext(context.Background(), \"GET\", raw, nil)\n\tif e != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn r.URL.Path\n}",
+      "expected": ["/a", "/local", "/api", "/", "invalid"]
+    }
+  ]
+}

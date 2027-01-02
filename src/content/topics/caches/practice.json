@@ -1,0 +1,43 @@
+{
+  "lesson": "cache",
+  "parameters": "now,expires int64",
+  "inputs": ["5,6", "6,6", "8,3", "0,20", "-1,0"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "fresh",
+      "goal": "An entry is fresh strictly before expiry. Compare Unix seconds.",
+      "imports": [],
+      "solution": "func solve(now, expires int64) bool { return now < expires }",
+      "expected": ["true", "false", "false", "true", "true"]
+    },
+    {
+      "id": "ttl",
+      "goal": "Return whole seconds left, never negative.",
+      "imports": [],
+      "solution": "func solve(now, expires int64) int64 { return max(0, expires-now) }",
+      "expected": ["1", "0", "0", "20", "1"]
+    },
+    {
+      "id": "time",
+      "goal": "Construct time.Time values with time.Unix and check whether now is at or past expiry.",
+      "imports": ["time"],
+      "solution": "func solve(now, expires int64) bool { return !time.Unix(now, 0).Before(time.Unix(expires, 0)) }",
+      "expected": ["false", "true", "true", "false", "false"]
+    },
+    {
+      "id": "read",
+      "goal": "Return cached while fresh or miss otherwise.",
+      "imports": [],
+      "solution": "func solve(now, expires int64) string {\n\tif now < expires {\n\t\treturn \"cached\"\n\t}\n\treturn \"miss\"\n}",
+      "expected": ["cached", "miss", "miss", "cached", "cached"]
+    },
+    {
+      "id": "evict",
+      "goal": "Create two entries expiring at expires and expires+1. Delete expired entries and report the remaining count.",
+      "imports": [],
+      "solution": "func solve(now, expires int64) int {\n\tm := map[string]int64{\"a\": expires, \"b\": expires + 1}\n\tfor k, v := range m {\n\t\tif v <= now {\n\t\t\tdelete(m, k)\n\t\t}\n\t}\n\treturn len(m)\n}",
+      "expected": ["2", "1", "0", "2", "2"]
+    }
+  ]
+}

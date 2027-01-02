@@ -1,0 +1,43 @@
+{
+  "lesson": "square",
+  "parameters": "n int",
+  "inputs": ["3", "-2", "0", "8", "1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "power",
+      "goal": "Compute the square before introducing a goroutine.",
+      "imports": [],
+      "solution": "func solve(n int) int { return n * n }",
+      "expected": ["9", "4", "0", "64", "1"]
+    },
+    {
+      "id": "buffered",
+      "goal": "Send n into a buffered channel with one slot and receive it back.",
+      "imports": [],
+      "solution": "func solve(n int) int { ch := make(chan int, 1); ch <- n; return <-ch }",
+      "expected": ["3", "-2", "0", "8", "1"]
+    },
+    {
+      "id": "launch",
+      "goal": "Send the square from a goroutine and receive it in the caller.",
+      "imports": [],
+      "solution": "func solve(n int) int { ch := make(chan int); go func() { ch <- n * n }(); return <-ch }",
+      "expected": ["9", "4", "0", "64", "1"]
+    },
+    {
+      "id": "order",
+      "goal": "Launch one sender to emit n then its square and close. Drain in order.",
+      "imports": [],
+      "solution": "func solve(n int) []int {\n\tch := make(chan int)\n\tgo func() { defer close(ch); ch <- n; ch <- n * n }()\n\tvar r []int\n\tfor v := range ch {\n\t\tr = append(r, v)\n\t}\n\treturn r\n}",
+      "expected": ["[3 9]", "[-2 4]", "[0 0]", "[8 64]", "[1 1]"]
+    },
+    {
+      "id": "join",
+      "goal": "Launch two senders for n and n squared. Sum exactly two receives.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tch := make(chan int)\n\tgo func() { ch <- n }()\n\tgo func() { ch <- n * n }()\n\treturn <-ch + <-ch\n}",
+      "expected": ["12", "2", "0", "72", "2"]
+    }
+  ]
+}

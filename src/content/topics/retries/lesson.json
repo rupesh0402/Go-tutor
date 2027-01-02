@@ -1,0 +1,48 @@
+{
+  "id": "retry",
+  "exercise": {
+    "id": "retry",
+    "title": "Deadlines and retry policy",
+    "signature": "func retry(ctx context.Context, attempts int, delay time.Duration, call func() error) error",
+    "goal": "Try up to attempts times. Stop on first success. Wait delay between failures, observe cancellation before attempts and during waits. Reject zero attempts and preserve the last cause.",
+    "concept": "Bounded retries control load. Timers and cancellation keep failure paths responsive.",
+    "example": "select { case <-ctx.Done(): return ctx.Err(); case <-time.After(delay): }",
+    "hints": [
+      "Should the last error cause another wait?",
+      "Call once before waiting. Return the last error when the budget runs out."
+    ],
+    "test": "ctx,cancel:=context.WithCancel(context.Background());defer cancel();n:=0;bad:=errors.New(\"offline\");f:=func()error{n++;if n==3{return nil};return bad};if !errors.Is(retry(ctx,2,0,f),bad)||n!=2{t.Fatal(\"Keep the cause after exactly two failures\")};if retry(ctx,3,0,f)!=nil||n!=3{t.Fatal(\"Stop after success\")};if retry(ctx,0,0,f)==nil{t.Fatal(\"Reject empty budget\")};e:=retry(ctx,2,time.Hour,func()error{cancel();return bad});if e!=context.Canceled{t.Fatal(\"Cancel a pending delay\")}",
+    "imports": ["context", "errors", "time"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"time\"\n)\n\nfunc retry(ctx context.Context, attempts int, delay time.Duration, call func() error) error {\n\tif attempts < 1 {\n\t\treturn errors.New(\"no attempts\")\n\t}\n\tfor i := 1; ; i++ {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\terr := call()\n\t\tif err == nil || i == attempts {\n\t\t\treturn err\n\t\t}\n\t\ttimer := time.NewTimer(delay)\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\ttimer.Stop()\n\t\t\treturn ctx.Err()\n\t\tcase <-timer.C:\n\t\t}\n\t}\n}\n",
+  "example": {
+    "purpose": "Increase delay after each failed attempt",
+    "syntax": "Doubling 10 gives 20 then 40. A retry policy also needs an upper bound and a stop condition.",
+    "detail": "Trace the effect of changing range 2. Which later expressions depend on it?",
+    "body": "delay := 10\nfor range 2 { delay *= 2 }\nfmt.Println(delay)",
+    "output": "40",
+    "change": "Replace range 2 with range 3. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "range 2",
+      "after": "range 3",
+      "changed": "80"
+    }
+  },
+  "quiz": {
+    "recall": "What duration in ms follows 50 and 100 in doubling backoff?",
+    "answer": "200/200ms",
+    "edge": "Should an already cancelled operation start a new retry?",
+    "result": "no/false",
+    "rubric": "Distinguish transient failure from cancellation. Bound attempts and wait time."
+  },
+  "targets": [
+    [
+      "n:=0;err:=retry(context.Background(),3,0,func()error{n++;if n==1{return errors.New(\"busy\")};return nil});fmt.Println(n,err)",
+      "2 <nil>",
+      "One failure and one success require two calls.",
+      true
+    ]
+  ]
+}

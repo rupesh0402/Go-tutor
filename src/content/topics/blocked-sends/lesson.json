@@ -1,0 +1,58 @@
+{
+  "id": "blocked",
+  "exercise": {
+    "id": "blocked",
+    "title": "Debug a stuck worker",
+    "signature": "func forward(ctx context.Context, out chan<- int, value int)",
+    "goal": "Send one value when a receiver is ready. Return on cancellation even if the send is already blocked. Leave the caller’s channel open.",
+    "concept": "A worker waiting on a send cannot observe cancellation unless the send and cancellation compete in the same select.",
+    "example": "FAIL TestCancel — deadline exceeded after cancellation — goroutine 21 [chan send]: main.forward",
+    "hints": [
+      "Can ctx.Err() change after a send starts?",
+      "Select between out <- value and <-ctx.Done()."
+    ],
+    "test": "ctx,cancel:=context.WithCancel(context.Background()); defer cancel()\nout:=make(chan int)\ndone:=make(chan struct{})\ngo func(){forward(ctx,out,17);close(done)}()\nselect{case v:=<-out:if v!=17{t.Fatal(\"Forward the original value\")};case <-time.After(time.Second):t.Fatal(\"Receiver never got the value\")}\nselect{case <-done:case <-time.After(time.Second):t.Fatal(\"Return after sending\")}\nstopped:=make(chan struct{})\ngo func(){forward(ctx,out,23);close(stopped)}()\nselect{case <-stopped:t.Fatal(\"Wait for a receiver or cancellation\");case <-time.After(25*time.Millisecond):}\ncancel()\nselect{case <-stopped:case <-time.After(time.Second):t.Fatal(\"Worker still blocked after cancellation\")}\nselect{case <-out:t.Fatal(\"Leave the output channel open\");default:}",
+    "imports": ["context", "time"],
+    "support": "",
+    "incident": {
+      "log": "FAIL TestCancel — deadline exceeded after cancellation — goroutine 21 [chan send]: main.forward",
+      "cause": "Blocked send without cancellation",
+      "choices": [
+        "Nil interface",
+        "Blocked send without cancellation",
+        "Concurrent map writes"
+      ]
+    },
+    "broken": "package main\n\nimport \"context\"\n\nfunc forward(ctx context.Context, out chan<- int, value int) {\n\tout <- value\n}\n",
+    "repair": "package main\n\nimport \"context\"\n\nfunc forward(ctx context.Context, out chan<- int, value int) {\n\tselect {\n\tcase out <- value:\n\tcase <-ctx.Done():\n\t}\n}\n"
+  },
+  "example": {
+    "purpose": "Avoid waiting forever for a receiver",
+    "syntax": "The default branch runs when a send cannot proceed immediately. Use context cancellation when the operation should wait.",
+    "detail": "Trace the effect of changing chan int). Which later expressions depend on it?",
+    "body": "ch := make(chan int)\nselect { case ch <- 4: fmt.Println(\"sent\")\ndefault: fmt.Println(\"busy\") }",
+    "output": "busy",
+    "change": "Replace chan int) with chan int,1). Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "chan int)",
+      "after": "chan int,1)",
+      "changed": "sent"
+    }
+  },
+  "quiz": {
+    "recall": "Which context method returns the channel closed upon cancellation?",
+    "answer": "Done/Done()/ctx.Done()",
+    "edge": "Can a worker stuck on an ordinary channel send observe cancellation without another mechanism?",
+    "result": "no/false",
+    "rubric": "Explain selecting between send and cancellation and who waits for shutdown."
+  },
+  "targets": [
+    [
+      "out:=make(chan int,1);forward(context.Background(),out,8);fmt.Print(<-out)",
+      "8",
+      "Send to a ready receiver without closing the caller’s channel.",
+      true
+    ]
+  ]
+}

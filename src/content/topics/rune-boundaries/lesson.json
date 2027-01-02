@@ -1,0 +1,47 @@
+{
+  "id": "window",
+  "exercise": {
+    "id": "window",
+    "title": "Unicode and boundaries",
+    "signature": "func window(s string, n int) (string, bool)",
+    "goal": "Return the first n Unicode code points and true. For negative n or a short input, return the empty string and false. Assume valid UTF-8.",
+    "concept": "Strings contain bytes. A range index denotes a byte offset, while []rune indexes code points.",
+    "example": "len([]rune(\"é\")) == 1",
+    "hints": [
+      "Can a byte slice end in the middle of a character?",
+      "Check both bounds before slicing a rune sequence."
+    ],
+    "test": "for _,c:=range []struct{s string;n int;out string;ok bool}{{\"é🐹a\",2,\"é🐹\",true},{\"x\",2,\"\",false},{\"\",-1,\"\",false},{\"\",0,\"\",true},{\"abc\",3,\"abc\",true}}{v,ok:=window(c.s,c.n);if v!=c.out||ok!=c.ok{t.Fatalf(\"window(%q,%d): got %q,%t; want %q,%t\",c.s,c.n,v,ok,c.out,c.ok)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc window(s string, n int) (string, bool) {\n\tr := []rune(s)\n\tif n < 0 || n > len(r) {\n\t\treturn \"\", false\n\t}\n\treturn string(r[:n]), true\n}\n",
+  "example": {
+    "purpose": "Select the first complete rune",
+    "syntax": "Converting to runes makes these indexes count Unicode code points.",
+    "detail": "Trace the effect of changing [:1]. Which later expressions depend on it?",
+    "body": "s := []rune(\"界a\")\nfmt.Println(string(s[:1]))",
+    "output": "界",
+    "change": "Replace [:1] with [:2]. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "[:1]",
+      "after": "[:2]",
+      "changed": "界a"
+    }
+  },
+  "quiz": {
+    "recall": "Which type aliases int32 for a Unicode code point?",
+    "answer": "rune",
+    "edge": "Can a byte slice of valid UTF-8 end halfway through a character?",
+    "result": "yes/true",
+    "rubric": "Explain how to select rune boundaries and handle a short input."
+  },
+  "targets": [
+    [
+      "window(\"Go界\", 2)",
+      "Go true",
+      "There are enough code points for a two-rune prefix."
+    ]
+  ]
+}

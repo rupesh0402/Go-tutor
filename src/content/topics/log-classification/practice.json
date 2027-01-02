@@ -1,0 +1,60 @@
+{
+  "lesson": "audit",
+  "parameters": "s string",
+  "inputs": [
+    "\" info hello\"",
+    "\"   \"",
+    "\"wArn disk\"",
+    "\"trace debug\"",
+    "\"ERROR info\""
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "columns",
+      "goal": "Count whitespace-separated fields.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int { return len(strings.Fields(s)) }",
+      "expected": ["2", "0", "2", "2", "2"],
+      "hint": "strings.Fields returns a slice. len counts its elements, even if the slice is empty."
+    },
+    {
+      "id": "first",
+      "goal": "Return the first word unchanged or blank for no words.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) string {\n\tf := strings.Fields(s)\n\tif len(f) == 0 {\n\t\treturn \"blank\"\n\t}\n\treturn f[0]\n}",
+      "expected": ["info", "blank", "wArn", "trace", "ERROR"],
+      "hint": "Guard index zero with a length check. The fallback here is the literal word \"blank\"."
+    },
+    {
+      "id": "upper",
+      "goal": "Uppercase just the first word. Use NONE if missing.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) string {\n\tf := strings.Fields(s)\n\tif len(f) == 0 {\n\t\treturn \"NONE\"\n\t}\n\treturn strings.ToUpper(f[0])\n}",
+      "expected": ["INFO", "NONE", "WARN", "TRACE", "ERROR"],
+      "hint": "Check for an empty slice before calling strings.ToUpper on one element."
+    },
+    {
+      "id": "accept",
+      "goal": "Accept INFO, WARN or ERROR as the first word, ignoring case.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) bool {\n\tf := strings.Fields(s)\n\tif len(f) == 0 {\n\t\treturn false\n\t}\n\tswitch strings.ToUpper(f[0]) {\n\tcase \"INFO\", \"WARN\", \"ERROR\":\n\t\treturn true\n\t}\n\treturn false\n}",
+      "expected": ["true", "false", "true", "false", "true"],
+      "hint": "Use one switch case with comma-separated alternatives. What happens if there is no first word?"
+    },
+    {
+      "id": "tally",
+      "goal": "Return a one-entry map for an accepted uppercase level or an empty map for rejection. Normalize case first.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) map[string]int {\n\tm := map[string]int{}\n\tif f := strings.Fields(s); len(f) > 0 {\n\t\tk := strings.ToUpper(f[0])\n\t\tif k == \"INFO\" || k == \"WARN\" || k == \"ERROR\" {\n\t\t\tm[k]++\n\t\t}\n\t}\n\treturn m\n}",
+      "expected": [
+        "map[INFO:1]",
+        "map[]",
+        "map[WARN:1]",
+        "map[]",
+        "map[ERROR:1]"
+      ],
+      "hint": "Start with an empty map. Increment the normalized key only when it matches an accepted level."
+    }
+  ]
+}

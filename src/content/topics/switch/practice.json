@@ -1,0 +1,43 @@
+{
+  "lesson": "label",
+  "parameters": "code int",
+  "inputs": ["200", "404", "201", "503", "302"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "ok",
+      "goal": "Label only 200 as ok. Use other otherwise.",
+      "imports": [],
+      "solution": "func solve(code int) string {\n\tif code == 200 {\n\t\treturn \"ok\"\n\t}\n\treturn \"other\"\n}",
+      "expected": ["ok", "other", "other", "other", "other"]
+    },
+    {
+      "id": "group",
+      "goal": "Extract the hundreds digit.",
+      "imports": [],
+      "solution": "func solve(code int) int { return code / 100 }",
+      "expected": ["2", "4", "2", "5", "3"]
+    },
+    {
+      "id": "success",
+      "goal": "Accept every 2xx code.",
+      "imports": [],
+      "solution": "func solve(code int) bool { return code/100 == 2 }",
+      "expected": ["true", "false", "true", "false", "false"]
+    },
+    {
+      "id": "category",
+      "goal": "Return client for 4xx, server for 5xx and normal otherwise.",
+      "imports": [],
+      "solution": "func solve(code int) string {\n\tswitch code / 100 {\n\tcase 4:\n\t\treturn \"client\"\n\tcase 5:\n\t\treturn \"server\"\n\t}\n\treturn \"normal\"\n}",
+      "expected": ["normal", "client", "normal", "server", "normal"]
+    },
+    {
+      "id": "message",
+      "goal": "Group 200 and 201 as saved, 404 as absent and everything else as unknown.",
+      "imports": [],
+      "solution": "func solve(code int) string {\n\tswitch code {\n\tcase 200, 201:\n\t\treturn \"saved\"\n\tcase 404:\n\t\treturn \"absent\"\n\t}\n\treturn \"unknown\"\n}",
+      "expected": ["saved", "absent", "saved", "unknown", "unknown"]
+    }
+  ]
+}

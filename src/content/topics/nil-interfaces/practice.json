@@ -1,0 +1,43 @@
+{
+  "lesson": "typed",
+  "parameters": "n int",
+  "inputs": ["0", "1", "2", "-1", "4"],
+  "support": "type Fault struct{ Code int }\n\nfunc (f *Fault) Error() string { return fmt.Sprint(f.Code) }\nfunc fault(n int) *Fault {\n\tif n == 0 {\n\t\treturn nil\n\t}\n\treturn &Fault{n}\n}",
+  "tasks": [
+    {
+      "id": "pointer",
+      "goal": "Does fault return a nil pointer?",
+      "imports": ["fmt"],
+      "solution": "func solve(n int) bool { return fault(n) == nil }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "boxed",
+      "goal": "Convert fault to error and test the interface itself for nil.",
+      "imports": ["fmt"],
+      "solution": "func solve(n int) bool { var e error = fault(n); return e == nil }",
+      "expected": ["false", "false", "false", "false", "false"]
+    },
+    {
+      "id": "check",
+      "goal": "Recover the concrete pointer from the error and check it for nil.",
+      "imports": ["fmt"],
+      "solution": "func solve(n int) bool { var e error = fault(n); f, ok := e.(*Fault); return ok && f == nil }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "text",
+      "goal": "Return ok for a nil pointer. Otherwise call Error.",
+      "imports": ["fmt"],
+      "solution": "func solve(n int) string {\n\tf := fault(n)\n\tif f == nil {\n\t\treturn \"ok\"\n\t}\n\treturn f.Error()\n}",
+      "expected": ["ok", "1", "2", "-1", "4"]
+    },
+    {
+      "id": "explicit",
+      "goal": "Start with a nil error, assign only non-nil faults and report success.",
+      "imports": ["fmt"],
+      "solution": "func solve(n int) bool {\n\tvar err error\n\tif f := fault(n); f != nil {\n\t\terr = f\n\t}\n\treturn err == nil\n}",
+      "expected": ["true", "false", "false", "false", "false"]
+    }
+  ]
+}

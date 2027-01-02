@@ -1,0 +1,47 @@
+{
+  "id": "assertion",
+  "exercise": {
+    "id": "assertion",
+    "title": "Safely narrow an interface",
+    "signature": "func text(v any) (string, bool)",
+    "goal": "Accept strings and non-nil fmt.Stringer values. Reject nil, nil *strings.Builder and unsupported types with \"\", false.",
+    "concept": "Type switches inspect the dynamic type. A typed nil still matches its pointer type.",
+    "example": "if n, ok := v.(int); ok { return n }",
+    "hints": [
+      "What happens if the dynamic type is *strings.Builder but its value is nil?",
+      "Check the specific nil pointer before the broader fmt.Stringer branch."
+    ],
+    "test": "for _, c := range []struct {\n\tv  any\n\ts  string\n\tok bool\n}{{nil, \"\", false}, {42, \"\", false}, {\"\", \"\", true}, {\"go\", \"go\", true}, {time.Second, \"1s\", true}, {(*strings.Builder)(nil), \"\", false}} {\n\tif s, ok := text(c.v); s != c.s || ok != c.ok {\n\t\tt.Fatalf(\"%T: got %q,%t\", c.v, s, ok)\n\t}\n}",
+    "imports": ["strings", "time"],
+    "support": "",
+    "repair": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc text(v any) (string, bool) {\n\tif b, ok := v.(*strings.Builder); ok && b == nil {\n\t\treturn \"\", false\n\t}\n\tswitch x := v.(type) {\n\tcase string:\n\t\treturn x, true\n\tcase fmt.Stringer:\n\t\treturn x.String(), true\n\t}\n\treturn \"\", false\n}\n"
+  },
+  "example": {
+    "purpose": "Check a dynamic type safely",
+    "syntax": "The second assertion result reports success. A single-result assertion would panic on mismatch.",
+    "detail": "Trace the effect of changing \"go\". Which later expressions depend on it?",
+    "body": "var x any = \"go\"\n_,ok := x.(string)\nfmt.Println(ok)",
+    "output": "true",
+    "change": "Replace \"go\" with 12. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "\"go\"",
+      "after": "12",
+      "changed": "false"
+    }
+  },
+  "quiz": {
+    "recall": "What is the type of ok in v, ok := x.(int)?",
+    "answer": "bool/boolean",
+    "edge": "For x holding a string, does v, ok := x.(int) panic?",
+    "result": "no/false",
+    "rubric": "Compare one-result assertions and comma-ok with a mismatched dynamic type."
+  },
+  "targets": [
+    [
+      "text(\"Go\")",
+      "Go true",
+      "A string matches the assertion and the second result confirms success."
+    ]
+  ]
+}

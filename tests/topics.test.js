@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process')
 
 const folder = path.join(__dirname, '..', 'src', 'content', 'topics')
 
-for (const file of fs.readdirSync(folder))
+for (const { name: file } of require('../src/content/topics').topics)
   test('topic lesson programs print what they claim · ' + file, () => {
     const text = fs.readFileSync(
       path.join(folder, file, 'reference.md'),

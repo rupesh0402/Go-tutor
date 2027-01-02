@@ -1,0 +1,43 @@
+{
+  "lesson": "snapshot",
+  "parameters": "xs []int",
+  "inputs": ["[]int{4,1}", "nil", "[]int{9}", "[]int{0,3,6}", "[]int{-2,7}"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "share",
+      "goal": "Assign a second slice header, zero its first element if present and return the original.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tother := xs\n\tif len(other) > 0 {\n\t\tother[0] = 0\n\t}\n\treturn xs\n}",
+      "expected": ["[0 1]", "[]", "[0]", "[0 3 6]", "[0 7]"]
+    },
+    {
+      "id": "freeze",
+      "goal": "Clone xs then clear the source. Return the clone.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) []int { r := slices.Clone(xs); clear(xs); return r }",
+      "expected": ["[4 1]", "[]", "[9]", "[0 3 6]", "[-2 7]"]
+    },
+    {
+      "id": "sorted",
+      "goal": "Sort a copy in ascending order and return it.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) []int { r := slices.Clone(xs); slices.Sort(r); return r }",
+      "expected": ["[1 4]", "[]", "[9]", "[0 3 6]", "[-2 7]"]
+    },
+    {
+      "id": "descending",
+      "goal": "Use slices.SortFunc and cmp.Compare to sort a copy in descending order.",
+      "imports": ["slices", "cmp"],
+      "solution": "func solve(xs []int) []int {\n\tr := slices.Clone(xs)\n\tslices.SortFunc(r, func(a, b int) int { return cmp.Compare(b, a) })\n\treturn r\n}",
+      "expected": ["[4 1]", "[]", "[9]", "[6 3 0]", "[7 -2]"]
+    },
+    {
+      "id": "check",
+      "goal": "Copy the slice, change the first copied value when possible and report if both slices still compare equal.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) bool {\n\tr := slices.Clone(xs)\n\tif len(r) > 0 {\n\t\tr[0]++\n\t}\n\treturn slices.Equal(xs, r)\n}",
+      "expected": ["false", "true", "false", "false", "false"]
+    }
+  ]
+}

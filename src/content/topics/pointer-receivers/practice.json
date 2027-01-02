@@ -1,0 +1,43 @@
+{
+  "lesson": "wallet",
+  "parameters": "balance,delta int",
+  "inputs": ["5,-3", "0,-1", "9,2", "7,-7", "2,-5"],
+  "support": "type Account struct{ Balance int }\n\nfunc (a *Account) Apply(d int) bool {\n\tif a.Balance+d < 0 {\n\t\treturn false\n\t}\n\ta.Balance += d\n\treturn true\n}",
+  "tasks": [
+    {
+      "id": "raw",
+      "goal": "Compute the proposed balance before validation.",
+      "imports": [],
+      "solution": "func solve(balance, delta int) int { return balance + delta }",
+      "expected": ["2", "-1", "11", "0", "-3"]
+    },
+    {
+      "id": "allow",
+      "goal": "Report whether the transaction avoids an overdraft.",
+      "imports": [],
+      "solution": "func solve(balance, delta int) bool { return balance+delta >= 0 }",
+      "expected": ["true", "false", "true", "true", "false"]
+    },
+    {
+      "id": "apply",
+      "goal": "Call Apply once and read the new balance.",
+      "imports": [],
+      "solution": "func solve(balance, delta int) int { a := Account{balance}; a.Apply(delta); return a.Balance }",
+      "expected": ["2", "0", "11", "0", "2"]
+    },
+    {
+      "id": "twice",
+      "goal": "Try the same transaction twice. Count successful updates.",
+      "imports": [],
+      "solution": "func solve(balance, delta int) int {\n\ta := Account{balance}\n\tn := 0\n\tfor i := 0; i < 2; i++ {\n\t\tif a.Apply(delta) {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["1", "0", "2", "1", "0"]
+    },
+    {
+      "id": "alias",
+      "goal": "Use a pointer to update the original and return the difference from a saved value copy.",
+      "imports": [],
+      "solution": "func solve(balance, delta int) int {\n\ta := Account{balance}\n\told := a\n\tp := &a\n\tp.Apply(delta)\n\treturn a.Balance - old.Balance\n}",
+      "expected": ["-3", "0", "2", "-7", "0"]
+    }
+  ]
+}

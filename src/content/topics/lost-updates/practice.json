@@ -1,0 +1,43 @@
+{
+  "lesson": "lostwrites",
+  "parameters": "n int",
+  "inputs": ["3", "0", "2", "8", "1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "expected",
+      "goal": "Compute the intended count when each of n workers adds one to 10.",
+      "imports": [],
+      "solution": "func solve(n int) int { return 10 + n }",
+      "expected": ["13", "10", "12", "18", "11"]
+    },
+    {
+      "id": "stale",
+      "goal": "Model n writes that all use the same saved value of 10 and add one. Return the final count.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tv := 10\n\told := v\n\tfor range n {\n\t\tv = old + 1\n\t}\n\treturn v\n}",
+      "expected": ["11", "10", "11", "11", "11"]
+    },
+    {
+      "id": "lost",
+      "goal": "How many increments disappear if all workers read the same original value?",
+      "imports": [],
+      "solution": "func solve(n int) int { return max(0, n-1) }",
+      "expected": ["2", "0", "1", "7", "0"]
+    },
+    {
+      "id": "lock",
+      "goal": "Use a mutex to guard increments of a counter starting at 10 across n goroutines.",
+      "imports": ["sync"],
+      "solution": "func solve(n int) int {\n\tvar m sync.Mutex\n\tvar g sync.WaitGroup\n\tv := 10\n\tfor range n {\n\t\tg.Add(1)\n\t\tgo func() { defer g.Done(); m.Lock(); v++; m.Unlock() }()\n\t}\n\tg.Wait()\n\treturn v\n}",
+      "expected": ["13", "10", "12", "18", "11"]
+    },
+    {
+      "id": "owner",
+      "goal": "Have n workers send 1 to a single owner. Sum their messages starting from 10.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tch := make(chan int)\n\tfor range n {\n\t\tgo func() { ch <- 1 }()\n\t}\n\tv := 10\n\tfor range n {\n\t\tv += <-ch\n\t}\n\treturn v\n}",
+      "expected": ["13", "10", "12", "18", "11"]
+    }
+  ]
+}

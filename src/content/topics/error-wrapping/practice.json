@@ -1,0 +1,49 @@
+{
+  "lesson": "parse",
+  "parameters": "s string",
+  "inputs": ["\"42\"", "\" x \"", "\"-5\"", "\" 3 \"", "\"0\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "valid",
+      "goal": "Check whether strconv.Atoi accepts the original string.",
+      "imports": ["strconv"],
+      "solution": "func solve(s string) bool { _, err := strconv.Atoi(s); return err == nil }",
+      "expected": ["true", "false", "true", "false", "true"]
+    },
+    {
+      "id": "default",
+      "goal": "Parse a signed decimal integer or return -1 on error.",
+      "imports": ["strconv"],
+      "solution": "func solve(s string) int {\n\tn, e := strconv.Atoi(s)\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn n\n}",
+      "expected": ["42", "-1", "-5", "-1", "0"]
+    },
+    {
+      "id": "trimmed",
+      "goal": "Trim spaces before parsing and return zero on error.",
+      "imports": ["strings", "strconv"],
+      "solution": "func solve(s string) int {\n\tn, e := strconv.Atoi(strings.TrimSpace(s))\n\tif e != nil {\n\t\treturn 0\n\t}\n\treturn n\n}",
+      "expected": ["42", "0", "-5", "3", "0"]
+    },
+    {
+      "id": "contextual",
+      "goal": "On failure wrap the conversion error with port and a colon. Return its message or ok.",
+      "imports": ["fmt", "strconv"],
+      "solution": "func solve(s string) string {\n\t_, err := strconv.Atoi(s)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"port: %w\", err).Error()\n\t}\n\treturn \"ok\"\n}",
+      "expected": [
+        "ok",
+        "port: strconv.Atoi: parsing \" x \": invalid syntax",
+        "ok",
+        "port: strconv.Atoi: parsing \" 3 \": invalid syntax",
+        "ok"
+      ]
+    },
+    {
+      "id": "cause",
+      "goal": "Wrap a failed conversion and use errors.Is to detect strconv.ErrSyntax.",
+      "imports": ["fmt", "strconv", "errors"],
+      "solution": "func solve(s string) bool {\n\t_, e := strconv.Atoi(s)\n\treturn e != nil && errors.Is(fmt.Errorf(\"number: %w\", e), strconv.ErrSyntax)\n}",
+      "expected": ["false", "true", "false", "true", "false"]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "count",
+  "exercise": {
+    "id": "count",
+    "title": "Maps",
+    "signature": "func counts(words []string) map[string]int",
+    "goal": "Count each distinct word.",
+    "concept": "A map associates keys with values. Missing keys yield the value type’s zero value. Allocate a map before writing.",
+    "example": "scores := make(map[string]int); scores[\"Ada\"]++",
+    "hints": [
+      "What value does a missing int key yield?",
+      "Range over words and increment the matching entry for each word."
+    ],
+    "test": "m:=counts([]string{\"a\",\"b\",\"a\"}); if len(m)!=2 || m[\"a\"]!=2 || m[\"b\"]!=1 || len(counts(nil))!=0 {t.Fatal(\"Expected a twice and b once, got\",m)}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc counts(words []string) map[string]int {\n\tfreq := make(map[string]int)\n\tfor _, word := range words {\n\t\tfreq[word]++\n\t}\n\treturn freq\n}\n",
+  "reviewAnswer": "package main\n\nfunc repeats(s []string) int {\n\tm := map[string]int{}\n\tn := 0\n\tfor _, w := range s {\n\t\tm[w]++\n\t\tif m[w] == 2 {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}\n",
+  "example": {
+    "purpose": "Group repeated values by name",
+    "syntax": "map[string]int maps string keys to integer counts. make initializes a writable map. A missing key reads as zero. A write to a nil map panics.",
+    "detail": "Map iteration order is unspecified. For a repeatable report collect keys in a slice, sort the keys, then look up each count.",
+    "body": "m := make(map[string]int)\nm[\"tea\"]++\nfmt.Println(m[\"tea\"], m[\"milk\"])",
+    "output": "1 0",
+    "change": "Replace make with var m map[string]int. Which operation fails?",
+    "link": "sort.Strings"
+  },
+  "quiz": {
+    "recall": "What is the zero value for an int map element?",
+    "answer": "0/zero",
+    "edge": "Does assignment into a nil map panic?",
+    "result": "yes/true",
+    "rubric": "Compare a missing read with a write. Initialize the map before updating counts."
+  },
+  "targets": [
+    [
+      "counts([]string{\"tea\", \"lime\", \"tea\"})",
+      "map[lime:1 tea:2]",
+      "Each word is a key. Its value is the number of occurrences."
+    ]
+  ]
+}

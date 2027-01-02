@@ -1,0 +1,20 @@
+{
+  "id": "letters",
+  "example": {
+    "purpose": "Measure text correctly across languages",
+    "syntax": "A string stores bytes. UTF-8 uses several bytes for some code points. A rune represents one code point. A displayed character can contain more than one code point.",
+    "detail": "len on a string counts bytes. range decodes runes and reports the starting byte position.",
+    "body": "s := \"A界\"\nfmt.Println(len(s), len([]rune(s)))",
+    "output": "4 2",
+    "change": "Try an ASCII word and then an emoji. What does s[0] give you?",
+    "link": "unicode/utf8.RuneCountInString"
+  },
+  "quiz": {
+    "recall": "What unit does len measure for strings?",
+    "answer": "bytes/byte",
+    "edge": "How many runes are in the string \"Go界\"?",
+    "result": "3/three",
+    "rubric": "Contrast UTF-8 bytes, code points and user-perceived characters."
+  },
+  "targets": [["letters(\"Go界\")", "3", "G, o and 界 each count once."]]
+}

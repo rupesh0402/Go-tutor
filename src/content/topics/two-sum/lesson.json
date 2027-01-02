@@ -1,0 +1,47 @@
+{
+  "id": "pair",
+  "exercise": {
+    "id": "pair",
+    "title": "Two sum",
+    "signature": "func pair(nums []int,target int) (int,int)",
+    "goal": "Return increasing distinct indices or (-1,-1). Aim for O(n).",
+    "concept": "Use a map of previously seen numbers to answer complement queries. Explain expected runtime and extra memory after submission.",
+    "example": "idx, seen := positions[needed]",
+    "hints": [
+      "Which complement do you need?",
+      "Look up target minus the current value before recording its index."
+    ],
+    "test": "for _,c:=range []struct{n []int;target,a,b int}{{[]int{3,3},6,0,1},{[]int{4,-1,7},6,1,2},{[]int{2},4,-1,-1},{nil,0,-1,-1}} {a,b:=pair(c.n,c.target);if a!=c.a || b!=c.b{t.Fatal(c,a,b)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc pair(nums []int, target int) (int, int) {\n\tseen := make(map[int]int)\n\tfor j, n := range nums {\n\t\tif i, ok := seen[target-n]; ok {\n\t\t\treturn i, j\n\t\t}\n\t\tseen[n] = j\n\t}\n\treturn -1, -1\n}\n",
+  "example": {
+    "purpose": "Look for a complement",
+    "syntax": "A valid match at index zero looks like a missing key if the presence flag is discarded.",
+    "detail": "Trace the effect of changing n := 5. Which later expressions depend on it?",
+    "body": "seen := map[int]int{2:0}\nn := 5\ni,ok := seen[7-n]\nfmt.Println(i,ok)",
+    "output": "0 true",
+    "change": "Replace n := 5 with n := 6. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "n := 5",
+      "after": "n := 6",
+      "changed": "0 false"
+    }
+  },
+  "quiz": {
+    "recall": "Which Go collection supports lookup of previously seen complements by key?",
+    "answer": "map",
+    "edge": "Can a single element 5 alone supply a distinct pair summing to 10?",
+    "result": "no/false",
+    "rubric": "Explain checking the complement before inserting the current index and handling duplicates."
+  },
+  "targets": [
+    [
+      "pair([]int{2,7,11},9)",
+      "0 1",
+      "The first two values add to nine. Return their indexes."
+    ]
+  ]
+}

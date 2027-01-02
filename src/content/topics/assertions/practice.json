@@ -1,0 +1,43 @@
+{
+  "lesson": "assertion",
+  "parameters": "v any",
+  "inputs": ["\"Go\"", "nil", "42", "true", "\"\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "string",
+      "goal": "Use the comma-ok form to check for string type.",
+      "imports": [],
+      "solution": "func solve(v any) bool { _, ok := v.(string); return ok }",
+      "expected": ["true", "false", "false", "false", "true"]
+    },
+    {
+      "id": "value",
+      "goal": "Return a string value as is or the word unsupported.",
+      "imports": [],
+      "solution": "func solve(v any) string {\n\tif s, ok := v.(string); ok {\n\t\treturn s\n\t}\n\treturn \"unsupported\"\n}",
+      "expected": ["Go", "unsupported", "unsupported", "unsupported", ""]
+    },
+    {
+      "id": "type",
+      "goal": "Use %T to describe the dynamic type.",
+      "imports": ["fmt"],
+      "solution": "func solve(v any) string { return fmt.Sprintf(\"%T\", v) }",
+      "expected": ["string", "<nil>", "int", "bool", "string"]
+    },
+    {
+      "id": "length",
+      "goal": "Return the byte length of a string or -1 for all other values.",
+      "imports": [],
+      "solution": "func solve(v any) int {\n\ts, ok := v.(string)\n\tif !ok {\n\t\treturn -1\n\t}\n\treturn len(s)\n}",
+      "expected": ["2", "-1", "-1", "-1", "0"]
+    },
+    {
+      "id": "branch",
+      "goal": "Use a type switch to return text for string, number for int, absent for nil or other.",
+      "imports": [],
+      "solution": "func solve(v any) string {\n\tswitch v.(type) {\n\tcase string:\n\t\treturn \"text\"\n\tcase int:\n\t\treturn \"number\"\n\tcase nil:\n\t\treturn \"absent\"\n\t}\n\treturn \"other\"\n}",
+      "expected": ["text", "absent", "number", "other", "text"]
+    }
+  ]
+}

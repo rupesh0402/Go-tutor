@@ -1,0 +1,43 @@
+{
+  "lesson": "reflecttags",
+  "parameters": "v any",
+  "inputs": ["User{}", "0", "Note{}", "struct{}{}", "nil"],
+  "support": "type User struct {\n\tName   string \"json:\\\"name,omitempty\\\"\"\n\thidden int\n\tID     int \"json:\\\"-\\\"\"\n}\ntype Note struct {\n\tText string\n\tTag  string \"json:\\\"label\\\"\"\n}",
+  "tasks": [
+    {
+      "id": "struct",
+      "goal": "Check for a non-nil value of kind reflect.Struct.",
+      "imports": ["reflect"],
+      "solution": "func solve(v any) bool { t := reflect.TypeOf(v); return t != nil && t.Kind() == reflect.Struct }",
+      "expected": ["true", "false", "true", "true", "false"]
+    },
+    {
+      "id": "count",
+      "goal": "Count all declared fields. Return zero for a non-struct.",
+      "imports": ["reflect"],
+      "solution": "func solve(v any) int {\n\tt := reflect.TypeOf(v)\n\tif t == nil || t.Kind() != reflect.Struct {\n\t\treturn 0\n\t}\n\treturn t.NumField()\n}",
+      "expected": ["3", "0", "2", "0", "0"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the first field name or none if unavailable.",
+      "imports": ["reflect"],
+      "solution": "func solve(v any) string {\n\tt := reflect.TypeOf(v)\n\tif t == nil || t.Kind() != reflect.Struct || t.NumField() == 0 {\n\t\treturn \"none\"\n\t}\n\treturn t.Field(0).Name\n}",
+      "expected": ["Name", "none", "Text", "none", "none"]
+    },
+    {
+      "id": "exported",
+      "goal": "Collect names of exported struct fields only. Return nil for other inputs.",
+      "imports": ["reflect"],
+      "solution": "func solve(v any) []string {\n\tvar r []string\n\tt := reflect.TypeOf(v)\n\tif t != nil && t.Kind() == reflect.Struct {\n\t\tfor i := 0; i < t.NumField(); i++ {\n\t\t\tf := t.Field(i)\n\t\t\tif f.IsExported() {\n\t\t\t\tr = append(r, f.Name)\n\t\t\t}\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[Name ID]", "[]", "[Text Tag]", "[]", "[]"]
+    },
+    {
+      "id": "tags",
+      "goal": "List nonempty explicit json names before the comma, excluding - and unexported fields. Ignore non-structs.",
+      "imports": ["strings", "reflect"],
+      "solution": "func solve(v any) []string {\n\tvar r []string\n\tt := reflect.TypeOf(v)\n\tif t != nil && t.Kind() == reflect.Struct {\n\t\tfor i := 0; i < t.NumField(); i++ {\n\t\t\tf := t.Field(i)\n\t\t\tn, _, _ := strings.Cut(f.Tag.Get(\"json\"), \",\")\n\t\t\tif f.IsExported() && n != \"\" && n != \"-\" {\n\t\t\t\tr = append(r, n)\n\t\t\t}\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[name]", "[]", "[label]", "[]", "[]"]
+    }
+  ]
+}

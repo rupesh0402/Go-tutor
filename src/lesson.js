@@ -1,20 +1,10 @@
 const definitions = require('./definitions')
+const { entries } = require('./content/catalog')
 const catalog = definitions.catalog(
-  [
-    ['src/lessons/basics.js', require('./lessons/catalog/basics')],
-    ['src/lessons/collections.js', require('./lessons/catalog/collections')],
-    ['src/lessons/types.js', require('./lessons/catalog/types')],
-    ['src/lessons/backend.js', require('./lessons/catalog/backend')],
-    ['src/lessons/concurrency.js', require('./lessons/catalog/concurrency')],
-    ['src/lessons/algorithms.js', require('./lessons/catalog/algorithms')],
-    ['src/lessons/language.js', require('./lessons/catalog/language')],
-    ['src/lessons/runtime.js', require('./lessons/catalog/runtime')],
-    ['src/lessons/systems.js', require('./lessons/catalog/systems')],
-    ['src/lessons/debugging.js', require('./lessons/catalog/debugging')],
-    ['src/lessons/refresher.js', require('./lessons/catalog/refresher')],
-    ['src/lessons/production.js', require('./lessons/catalog/production')],
-    ['src/lessons/engineering.js', require('./lessons/catalog/engineering')],
-  ],
+  entries.map(({ folder, lesson }) => [
+    'src/content/topics/' + folder + '/lesson.json',
+    [lesson],
+  ]),
   definitions.lesson,
 )
 const all = [...catalog.values()]

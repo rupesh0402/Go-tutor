@@ -1,0 +1,49 @@
+{
+  "lesson": "health",
+  "parameters": "path string,ready bool",
+  "inputs": [
+    "\"/live\",false",
+    "\"/ready\",false",
+    "\"/ready\",true",
+    "\"/other\",true",
+    "\"/live\",true"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "route",
+      "goal": "Recognize exactly the two known paths /ready and /live.",
+      "imports": [],
+      "solution": "func solve(path string, ready bool) bool { return path == \"/ready\" || path == \"/live\" }",
+      "expected": ["true", "true", "true", "false", "true"]
+    },
+    {
+      "id": "status",
+      "goal": "Return 204 when ready and 503 otherwise irrespective of path.",
+      "imports": ["net/http"],
+      "solution": "func solve(path string, ready bool) int {\n\tif ready {\n\t\treturn http.StatusNoContent\n\t}\n\treturn http.StatusServiceUnavailable\n}",
+      "expected": ["503", "503", "204", "204", "204"]
+    },
+    {
+      "id": "check",
+      "goal": "Report if a readiness check is needed for this path.",
+      "imports": [],
+      "solution": "func solve(path string, ready bool) bool { return path == \"/ready\" }",
+      "expected": ["false", "true", "true", "false", "false"]
+    },
+    {
+      "id": "probe",
+      "goal": "Serve live with 204 and ready with 204 or 503. Unknown paths get 404.",
+      "imports": [],
+      "solution": "func solve(path string, ready bool) int {\n\tswitch path {\n\tcase \"/live\":\n\t\treturn 204\n\tcase \"/ready\":\n\t\tif ready {\n\t\t\treturn 204\n\t\t}\n\t\treturn 503\n\t}\n\treturn 404\n}",
+      "expected": ["204", "503", "204", "404", "204"]
+    },
+    {
+      "id": "recorder",
+      "goal": "Record a 204 for /live and a 404 for everything else with httptest. Return the recorded code.",
+      "imports": ["net/http/httptest"],
+      "solution": "func solve(path string, ready bool) int {\n\tr := httptest.NewRecorder()\n\tif path == \"/live\" {\n\t\tr.WriteHeader(204)\n\t} else {\n\t\tr.WriteHeader(404)\n\t}\n\treturn r.Code\n}",
+      "expected": ["204", "404", "404", "404", "204"]
+    }
+  ]
+}

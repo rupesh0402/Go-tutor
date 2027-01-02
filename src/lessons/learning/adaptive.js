@@ -75,7 +75,10 @@ function diagnose(message, l) {
     l?.fn === 'audit' &&
     /missing return|not enough return values/.test(message)
   )
-    return { kind: 'return', steps: require('../../content/audit-help').steps }
+    return {
+      kind: 'return',
+      steps: require('../../content/topics/log-classification/audit').steps,
+    }
   for (const [kind, pattern, ...steps] of topics)
     if (pattern.test(message)) return { kind, steps }
   if (/panic:/.test(message))

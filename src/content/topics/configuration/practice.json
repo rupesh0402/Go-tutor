@@ -1,0 +1,49 @@
+{
+  "lesson": "config",
+  "parameters": "raw string",
+  "inputs": [
+    "\"{\\\"port\\\":80}\"",
+    "\"{}\"",
+    "\"{\\\"port\\\":65536}\"",
+    "\"bad\"",
+    "\"{\\\"port\\\":1}\""
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "json",
+      "goal": "Report whether the input is syntactically valid JSON.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(raw string) bool { return json.Valid([]byte(raw)) }",
+      "expected": ["true", "true", "true", "false", "true"]
+    },
+    {
+      "id": "found",
+      "goal": "Decode a map and check whether port exists. Return false on invalid JSON.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(raw string) bool {\n\tvar m map[string]int\n\tif json.Unmarshal([]byte(raw), &m) != nil {\n\t\treturn false\n\t}\n\t_, ok := m[\"port\"]\n\treturn ok\n}",
+      "expected": ["true", "false", "true", "false", "true"]
+    },
+    {
+      "id": "port",
+      "goal": "Decode a Port field from JSON. Return -1 on malformed data.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(raw string) int {\n\tvar c struct{ Port int }\n\tif json.Unmarshal([]byte(raw), &c) != nil {\n\t\treturn -1\n\t}\n\treturn c.Port\n}",
+      "expected": ["80", "0", "65536", "-1", "1"]
+    },
+    {
+      "id": "valid",
+      "goal": "Require a decoded port from 1 through 65535.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(raw string) bool {\n\tvar c struct{ Port int }\n\treturn json.Unmarshal([]byte(raw), &c) == nil && c.Port >= 1 && c.Port <= 65535\n}",
+      "expected": ["true", "false", "false", "false", "true"]
+    },
+    {
+      "id": "file",
+      "goal": "Store the input as config.json in fstest.MapFS. Read with fs.ReadFile and return the byte count.",
+      "imports": ["io/fs", "testing/fstest"],
+      "solution": "func solve(raw string) int {\n\tf := fstest.MapFS{\"config.json\": &fstest.MapFile{Data: []byte(raw)}}\n\tb, _ := fs.ReadFile(f, \"config.json\")\n\treturn len(b)\n}",
+      "expected": ["11", "2", "14", "3", "10"]
+    }
+  ]
+}

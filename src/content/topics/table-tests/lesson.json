@@ -1,0 +1,46 @@
+{
+  "id": "table",
+  "exercise": {
+    "id": "table",
+    "title": "Table-driven tests",
+    "signature": "func TestAllowed(t *testing.T)",
+    "goal": "Import testing. Test the supplied allowed(age int) bool, true for age >= 18. Catch errors at 17, 18 and 19. Only write the test.",
+    "concept": "A table pairs each input with its expected result. Go runs Test functions in files ending in _test.go. The coach supplies the implementation during checks.",
+    "example": "cases := []struct{ n int; want bool }{{0,false},{1,true}}",
+    "hints": [
+      "Which ages are just below, at and above the threshold?",
+      "Range over cases. When allowed(c.n) differs from c.want, call t.Errorf with the input."
+    ],
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nimport \"testing\"\n\nfunc TestAllowed(t *testing.T) {\n\tfor _, c := range []struct {\n\t\tage  int\n\t\twant bool\n\t}{{17, false}, {18, true}, {19, true}} {\n\t\tif got := allowed(c.age); got != c.want {\n\t\t\tt.Errorf(\"age %d: got %v, want %v\", c.age, got, c.want)\n\t\t}\n\t}\n}\n",
+  "example": {
+    "purpose": "Find a boundary bug with a table",
+    "syntax": "Compare two rules on the same inputs. Only values where their answers differ expose the defect.",
+    "detail": "Trace the effect of changing age>18. Which later expressions depend on it?",
+    "body": "ages := []int{17,18,19}\nfor _,age := range ages { if (age>18)!=(age>=18) { fmt.Println(age) } }",
+    "output": "18",
+    "change": "Replace age>18 with age>19. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "age>18",
+      "after": "age>19",
+      "changed": "18\n19"
+    }
+  },
+  "quiz": {
+    "recall": "Which testing.T method starts a named subtest?",
+    "answer": "Run/t.Run",
+    "edge": "For age >= 18, is exactly 18 allowed?",
+    "result": "yes/true",
+    "rubric": "Explain why tests immediately below, at and above expose boundary mistakes."
+  },
+  "targets": [
+    [
+      "allowed(17), allowed(18), allowed(19)",
+      "false true true",
+      "Write tests for all three ages. Eighteen is included."
+    ]
+  ]
+}

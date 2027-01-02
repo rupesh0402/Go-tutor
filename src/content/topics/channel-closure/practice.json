@@ -1,0 +1,43 @@
+{
+  "lesson": "closedlab",
+  "parameters": "n int",
+  "inputs": ["4", "0", "-1", "7", "2"],
+  "support": "func once(n int) <-chan int { ch := make(chan int, 1); ch <- n; close(ch); return ch }",
+  "tasks": [
+    {
+      "id": "value",
+      "goal": "Receive the queued value after close.",
+      "imports": [],
+      "solution": "func solve(n int) int { return <-once(n) }",
+      "expected": ["4", "0", "-1", "7", "2"]
+    },
+    {
+      "id": "first",
+      "goal": "Report the success flag on the first receive.",
+      "imports": [],
+      "solution": "func solve(n int) bool { _, ok := <-once(n); return ok }",
+      "expected": ["true", "true", "true", "true", "true"]
+    },
+    {
+      "id": "second",
+      "goal": "Report the success flag on the second receive.",
+      "imports": [],
+      "solution": "func solve(n int) bool { c := once(n); <-c; _, ok := <-c; return ok }",
+      "expected": ["false", "false", "false", "false", "false"]
+    },
+    {
+      "id": "zero",
+      "goal": "Drain once and return the next value even though the channel is closed.",
+      "imports": [],
+      "solution": "func solve(n int) int { c := once(n); <-c; return <-c }",
+      "expected": ["0", "0", "0", "0", "0"]
+    },
+    {
+      "id": "relay",
+      "goal": "Drain once(n), double each value and collect it before range stops.",
+      "imports": [],
+      "solution": "func solve(n int) []int {\n\tvar r []int\n\tfor x := range once(n) {\n\t\tr = append(r, x*2)\n\t}\n\treturn r\n}",
+      "expected": ["[8]", "[0]", "[-2]", "[14]", "[4]"]
+    }
+  ]
+}

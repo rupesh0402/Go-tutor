@@ -1,0 +1,47 @@
+{
+  "id": "config",
+  "exercise": {
+    "id": "config",
+    "title": "Configuration and files",
+    "signature": "func config(fsys fs.FS, path string) (int,error)",
+    "goal": "Read JSON with a port field via io/fs. Accept ports 1 through 65535. Return contextual errors preserving the cause of read failures.",
+    "concept": "An injected filesystem supports real files, embedded assets and in-memory tests with identical code.",
+    "example": "data, err := fs.ReadFile(fsys, path)",
+    "hints": [
+      "How do you test a missing file without modifying the host?",
+      "Wrap the read error with %w. Unmarshal into a struct with exported Port int and check the range."
+    ],
+    "test": "files:=fstest.MapFS{\"ok\":{Data:[]byte(\"{\\\"port\\\":8080}\")},\"bad\":{Data:[]byte(\"{\\\"port\\\":65536}\")},\"empty\":{Data:[]byte(\"{}\")}};if p,e:=config(files,\"ok\");e!=nil||p!=8080{t.Fatalf(\"got %d,%v; want 8080,nil\",p,e)};for _,k:=range []string{\"bad\",\"empty\"}{if _,e:=config(files,k);e==nil{t.Fatal(\"Expected invalid port for\",k)}};if _,e:=config(files,\"missing\");!errors.Is(e,fs.ErrNotExist){t.Fatal(\"Preserve fs.ErrNotExist\")}",
+    "imports": ["io/fs", "testing/fstest", "errors"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"io/fs\"\n)\n\nfunc config(fsys fs.FS, path string) (int, error) {\n\tb, err := fs.ReadFile(fsys, path)\n\tif err != nil {\n\t\treturn 0, fmt.Errorf(\"read config: %w\", err)\n\t}\n\tvar c struct{ Port int }\n\tif err = json.Unmarshal(b, &c); err != nil {\n\t\treturn 0, fmt.Errorf(\"decode config: %w\", err)\n\t}\n\tif c.Port < 1 || c.Port > 65535 {\n\t\treturn 0, fmt.Errorf(\"invalid port %d\", c.Port)\n\t}\n\treturn c.Port, nil\n}\n",
+  "example": {
+    "purpose": "Decode a setting with validation",
+    "syntax": "Decode into a pointer to update the struct. Syntactically valid JSON can still contain an invalid port.",
+    "detail": "Trace the effect of changing 8080. Which later expressions depend on it?",
+    "body": "var c struct{ Port int }\nerr := json.Unmarshal([]byte(\"{\\\"Port\\\":8080}\"),&c)\nfmt.Println(err==nil,c.Port>0)",
+    "output": "true true",
+    "change": "Replace 8080 with 0. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"encoding/json\"\n)\n",
+    "edit": {
+      "before": "8080",
+      "after": "0",
+      "changed": "true false"
+    }
+  },
+  "quiz": {
+    "recall": "Which os function reads an entire file by name?",
+    "answer": "ReadFile/os.ReadFile",
+    "edge": "Does a missing file normally produce a non-nil read error?",
+    "result": "yes/true",
+    "rubric": "Separate read, decode and validation errors while preserving context."
+  },
+  "targets": [
+    [
+      "config(fstest.MapFS{\"app.json\":&fstest.MapFile{Data:[]byte(\"{\\\"port\\\":8080}\")}},\"app.json\")",
+      "8080 <nil>",
+      "Decode and validate the port from an in-memory file."
+    ]
+  ]
+}

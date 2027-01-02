@@ -1,0 +1,47 @@
+{
+  "id": "unique",
+  "exercise": {
+    "id": "unique",
+    "title": "Generics and constraints",
+    "signature": "func unique[T comparable](items []T) []T",
+    "goal": "Return the first occurrence of each distinct item in order. Support strings and integers without mutating the input.",
+    "concept": "Type parameters let a single implementation handle several types. Map keys must be comparable.",
+    "example": "seen := make(map[T]struct{})",
+    "hints": [
+      "Which constraint lets T serve as a key?",
+      "Check membership using the second lookup result, then append once."
+    ],
+    "test": "a:=[]int{3,1,3,2};if !slices.Equal(unique(a),[]int{3,1,2})||!slices.Equal(a,[]int{3,1,3,2})||!slices.Equal(unique([]string{\"b\",\"b\",\"a\"}),[]string{\"b\",\"a\"}){t.Fatal(\"Preserve first occurrences and original input\")}",
+    "imports": ["slices"],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc unique[T comparable](items []T) []T {\n\tseen := make(map[T]bool)\n\tvar out []T\n\tfor _, v := range items {\n\t\tif !seen[v] {\n\t\t\tseen[v] = true\n\t\t\tout = append(out, v)\n\t\t}\n\t}\n\treturn out\n}\n",
+  "example": {
+    "purpose": "Check equality through a constraint",
+    "syntax": "The comparable constraint permits ==. Go infers the concrete type from both arguments.",
+    "detail": "Trace the effect of changing \"Go\". Which later expressions depend on it?",
+    "body": "fmt.Println(same(\"go\",\"Go\"))",
+    "output": "false",
+    "change": "Replace \"Go\" with \"go\". Predict the output, then run it and restore the original.",
+    "declarations": "func same[T comparable](a,b T) bool { return a==b }",
+    "edit": {
+      "before": "\"Go\"",
+      "after": "\"go\"",
+      "changed": "true"
+    }
+  },
+  "quiz": {
+    "recall": "Which constraint permits equality tests on generic map keys?",
+    "answer": "comparable",
+    "edge": "Can []int be used as a map key?",
+    "result": "no/false",
+    "rubric": "Explain why equality is needed and how a separate slice preserves input order."
+  },
+  "targets": [
+    [
+      "unique([]string{\"b\",\"a\",\"b\"})",
+      "[b a]",
+      "Keep the first copy of each value in order."
+    ]
+  ]
+}

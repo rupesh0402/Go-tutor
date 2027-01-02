@@ -29,9 +29,77 @@ function render(api) {
           ? 'Test score · ' + m.score + ' / 50'
           : m.start === 'audit'
             ? 'Build up to log classification'
-            : 'Practise the basics',
+            : 'Go practice',
       )
       focus(title)
+      add(
+        'p',
+        m.courseCount + ' of ' + m.courseTotal + ' solved across the course',
+      )
+      const progress = add('progress')
+      progress.max = m.courseTotal
+      progress.value = m.courseCount
+      progress.setAttribute('aria-label', 'All practice problems')
+      function lessonButton(g, parent) {
+        const b = button(g.title, 'concept', g.id, parent)
+        add(
+          'small',
+          g.solved +
+            ' / ' +
+            g.total +
+            ' solved' +
+            (g.result === false
+              ? ' · Missed on test'
+              : g.result
+                ? ' · Test passed'
+                : ''),
+          b,
+        )
+      }
+      const current = m.groups.find((g) => g.id === m.start)
+      if (current) {
+        add('h2', 'Practise your lesson')
+        lessonButton(current)
+      }
+      if (m.review) button('Review missed questions · ' + m.review, 'review')
+      const library = add('details')
+      add('summary', 'Browse all ' + m.groups.length + ' lessons', library)
+      const search = add('input', undefined, library)
+      search.placeholder = 'Find a lesson by name or number'
+      search.setAttribute('aria-label', search.placeholder)
+      const catalog = add('section', undefined, library)
+      function listLessons() {
+        catalog.replaceChildren()
+        for (const g of m.groups)
+          if (
+            g.title
+              .toLowerCase()
+              .includes((search.value || '').toLowerCase().trim())
+          )
+            lessonButton(g, catalog)
+      }
+      listLessons()
+      search.oninput = listLessons
+      add('h2', 'Course test · ' + m.finalTotal + ' predictions')
+      add(
+        'p',
+        m.finalScore === undefined
+          ? 'One more input per lesson. Stop and resume at any time.'
+          : 'Score · ' +
+              m.finalScore +
+              ' / ' +
+              m.finalTotal +
+              '. Review misses above. Retaking replaces this score.',
+      )
+      button(
+        m.finalScore !== undefined
+          ? 'Retake course test'
+          : m.finalCount
+            ? 'Resume · ' + m.finalCount + ' / ' + m.finalTotal
+            : 'Start course test',
+        'final',
+      )
+      add('h2', 'Foundations · 10 steps')
       add('p', m.solved + ' of 100 solved · ' + m.review + ' to review')
       add(
         'p',
@@ -43,7 +111,7 @@ function render(api) {
           'For audit, start at step 5 if loops are familiar. Work up to returning a map and a rejected count, then close this tab to try your function.',
         )
       if (m.start === 'audit') button('Write audit with prompts', 'starter')
-      if (m.review) button('Review missed questions · ' + m.review, 'review')
+
       const list = add('section')
       for (const s of m.sets) {
         const b = button(s.number + ' · ' + s.title, 'set', s.id, list)
@@ -83,11 +151,45 @@ function render(api) {
     bar.value = m.index - 1 + Number(!!m.feedback)
     bar.setAttribute('aria-label', 'Questions completed in this round')
     if (m.helper) add('pre', m.helper)
+    if (m.kind === 'Write Go') {
+      add('h2', 'Write Go')
+      add('p', m.question)
+      add('pre', m.signature)
+      add('h2', 'Examples')
+      add('pre', m.sample)
+      if (m.feedback) {
+        const note = add(
+          'h2',
+          m.feedback.correct ? 'Passed' : 'Worked example · no points',
+        )
+        add('pre', m.feedback.code)
+        add('p', m.feedback.why)
+        focus(note)
+      } else {
+        add(
+          'p',
+          'Open a scratch file, replace the TODO and choose Run experiment in the instructor. Keep this question open while you work. Your lesson stays unchanged.',
+        )
+        focus(title)
+      }
+      if (!m.feedback?.correct) button('Write in Go editor', 'editor')
+      if (!m.feedback) button('Show a solution', 'reveal')
+      button(m.feedback?.correct ? 'Next' : 'Skip for now', 'next')
+      window.scrollTo(0, 0)
+      return
+    }
+    if (m.kind === 'Predict')
+      add('small', 'Type (empty) for no output. Quote whitespace-only results.')
+
     add(
       'h2',
-      m.choices ? 'Fill ___ to print ' + m.goal : 'What does this print?',
+      m.kind === 'Recall'
+        ? 'Recall'
+        : m.choices
+          ? 'Fill ___ to print ' + m.goal
+          : 'What does this print?',
     )
-    add('pre', m.feedback ? m.feedback.code : m.question)
+    add(m.kind === 'Recall' ? 'p' : 'pre', m.feedback?.code || m.question)
     if (m.feedback) {
       const f = m.feedback
       const note = add('h2', f.correct ? 'Correct' : 'Added to review')
@@ -104,7 +206,11 @@ function render(api) {
         const form = add('form')
         const label = add(
           'label',
-          'Type the output without quotes. Separate two results with a space.',
+          m.kind === 'Recall'
+            ? 'Type a short answer.'
+            : m.kind === 'Predict'
+              ? 'Type the output exactly as printed.'
+              : 'Type the output without quotes. Separate two results with a space.',
           form,
         )
         const field = add('input', undefined, label)
@@ -121,7 +227,7 @@ function render(api) {
       }
       if (!m.exam) button('Skip for now', 'next')
     }
-    if (!m.exam) button('Try in Go editor', 'editor')
+    if (!m.exam && !m.kind) button('Try in Go editor', 'editor')
     window.scrollTo(0, 0)
   })
   api.postMessage({ action: 'ready' })
@@ -138,6 +244,7 @@ module.exports = () => {
  small{display:block;font-size:.95em}
  progress{width:100%;accent-color:var(--vscode-progressBar-background)}
  pre{white-space:pre-wrap;font-family:var(--vscode-editor-font-family);background:var(--vscode-textCodeBlock-background);padding:1em}
+ summary{cursor:pointer;color:var(--vscode-textLink-foreground);padding:10px 0;font-weight:bold}
  section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.5rem;margin:1rem 0}
  input,button{font:inherit;padding:.6em .9em;border:1px solid var(--vscode-contrastBorder,transparent);max-width:100%;box-sizing:border-box}
  input{display:block;width:100%;background:var(--vscode-input-background);color:var(--vscode-input-foreground);margin-top:.5rem}

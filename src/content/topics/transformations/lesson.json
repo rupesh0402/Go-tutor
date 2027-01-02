@@ -1,0 +1,47 @@
+{
+  "id": "transform",
+  "exercise": {
+    "id": "transform",
+    "title": "Generic transformations",
+    "signature": "func transform[A, B any](src []A, f func(A) B) []B",
+    "goal": "Map each element once in order, preserve nil and allow a different output type.",
+    "concept": "Independent type parameters connect the callback input and output without interface assertions.",
+    "example": "func identity[T any](v T) T { return v }",
+    "hints": [
+      "Can you know the output length before the loop?",
+      "Allocate []B and assign f(v) at each index."
+    ],
+    "test": "calls := 0\ngot := transform([]int{2, 1}, func(n int) string { calls++; return strconv.Itoa(n) })\nif calls != 2 || !slices.Equal(got, []string{\"2\", \"1\"}) {\n\tt.Fatal(\"Visit each value once in order\")\n}\nif transform([]string(nil), func(s string) int { return len(s) }) != nil {\n\tt.Fatal(\"Preserve nil\")\n}",
+    "imports": ["slices", "strconv"],
+    "support": "",
+    "repair": "package main\n\nfunc transform[A, B any](src []A, f func(A) B) []B {\n\tif src == nil {\n\t\treturn nil\n\t}\n\tout := make([]B, len(src))\n\tfor i, v := range src {\n\t\tout[i] = f(v)\n\t}\n\treturn out\n}\n"
+  },
+  "example": {
+    "purpose": "Change the result type with a function",
+    "syntax": "A generic transformation can take a string and produce an int. The callback determines the output type.",
+    "detail": "Trace the effect of changing \"abc\". Which later expressions depend on it?",
+    "body": "fmt.Println(apply(\"abc\",func(s string)int{return len(s)}))",
+    "output": "3",
+    "change": "Replace \"abc\" with \"a\". Predict the output, then run it and restore the original.",
+    "declarations": "func apply[A,B any](x A, f func(A) B) B { return f(x) }",
+    "edit": {
+      "before": "\"abc\"",
+      "after": "\"a\"",
+      "changed": "1"
+    }
+  },
+  "quiz": {
+    "recall": "What constraint allows any type parameter without extra operations?",
+    "answer": "any/interface{}",
+    "edge": "Can an unconstrained type parameter always use the + operator?",
+    "result": "no/false",
+    "rubric": "Explain how a function argument can supply an operation the constraint lacks."
+  },
+  "targets": [
+    [
+      "transform([]int{3,4},func(x int)int{return x*x})",
+      "[9 16]",
+      "Apply the callback once to each item."
+    ]
+  ]
+}

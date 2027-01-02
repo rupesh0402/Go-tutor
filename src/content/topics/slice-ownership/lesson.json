@@ -1,0 +1,47 @@
+{
+  "id": "batch",
+  "exercise": {
+    "id": "batch",
+    "title": "Slices and ownership",
+    "signature": "func batch(src []int, limit int) []int",
+    "goal": "Collect the first limit positive values in order. Preserve the input and prevent writes through the output from changing it. Return no values when limit <= 0.",
+    "concept": "A slice is a view of an array. Build separate storage for results and stop before scanning more than needed.",
+    "example": "out := make([]int, 0, len(src))",
+    "hints": [
+      "Does src[:0] allocate a new array?",
+      "Append to an independent result. Stop after collecting limit matches."
+    ],
+    "test": "a:=[]int{2,-1,4,8};b:=batch(a,2);if !slices.Equal(b,[]int{2,4})||!slices.Equal(a,[]int{2,-1,4,8}){t.Fatalf(\"got output %v and input %v; want [2 4] and unchanged input\",b,a)};b[0]=9;if a[0]!=2{t.Fatal(\"The copy still shares storage\")};if len(batch(a,-1))!=0||len(batch(nil,4))!=0||len(batch(a,0))!=0||len(batch(a,10))!=3{t.Fatal(\"Check empty input and limits\")}",
+    "imports": ["slices"],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc batch(src []int, limit int) []int {\n\tvar out []int\n\tfor _, v := range src {\n\t\tif len(out) >= limit {\n\t\t\tbreak\n\t\t}\n\t\tif v > 0 {\n\t\t\tout = append(out, v)\n\t\t}\n\t}\n\treturn out\n}\n",
+  "example": {
+    "purpose": "Limit how much a caller can append in place",
+    "syntax": "The third slice index caps capacity. Appending beyond that capacity uses another array.",
+    "detail": "Trace the effect of changing [:1:1]. Which later expressions depend on it?",
+    "body": "a := []int{4,5,6}\nb := a[:1:1]\nb = append(b,9)\nfmt.Println(a)",
+    "output": "[4 5 6]",
+    "change": "Replace [:1:1] with [:1]. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "[:1:1]",
+      "after": "[:1]",
+      "changed": "[4 9 6]"
+    }
+  },
+  "quiz": {
+    "recall": "Which built-in reports the maximum slice length before reallocation is needed?",
+    "answer": "cap",
+    "edge": "Can appending to a subslice with spare capacity overwrite the original array?",
+    "result": "yes/true",
+    "rubric": "Explain the shared array and when to copy or restrict capacity."
+  },
+  "targets": [
+    [
+      "batch([]int{-1,4,0,8,7},2)",
+      "[4 8]",
+      "Skip nonpositive values and stop after two accepted items."
+    ]
+  ]
+}

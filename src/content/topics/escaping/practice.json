@@ -1,0 +1,43 @@
+{
+  "lesson": "escape",
+  "parameters": "xs []int",
+  "inputs": ["[]int{3,7}", "nil", "[]int{0}", "[]int{-1,2,4}", "[]int{3,3}"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "pointer",
+      "goal": "Read the first element through its address or return zero.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tif len(xs) == 0 {\n\t\treturn 0\n\t}\n\tp := &xs[0]\n\treturn *p\n}",
+      "expected": ["3", "0", "0", "-1", "3"]
+    },
+    {
+      "id": "mutate",
+      "goal": "Increment each element using its address and return the updated slice.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tfor i := range xs {\n\t\tp := &xs[i]\n\t\t(*p)++\n\t}\n\treturn xs\n}",
+      "expected": ["[4 8]", "[]", "[1]", "[0 3 5]", "[4 4]"]
+    },
+    {
+      "id": "isolated",
+      "goal": "Increment a separate local copy of each value via a pointer and return the original slice.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tfor _, x := range xs {\n\t\tp := &x\n\t\t(*p)++\n\t}\n\treturn xs\n}",
+      "expected": ["[3 7]", "[]", "[0]", "[-1 2 4]", "[3 3]"]
+    },
+    {
+      "id": "distinct",
+      "goal": "Count distinct addresses of copied elements using a map of pointers.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tm := map[*int]bool{}\n\tfor _, x := range xs {\n\t\tv := x\n\t\tm[&v] = true\n\t}\n\treturn len(m)\n}",
+      "expected": ["2", "0", "1", "3", "2"]
+    },
+    {
+      "id": "later",
+      "goal": "Store pointers to independent copies, clear the original slice and read the copies in order.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar ps []*int\n\tfor _, x := range xs {\n\t\tv := x\n\t\tps = append(ps, &v)\n\t}\n\tclear(xs)\n\tvar r []int\n\tfor _, p := range ps {\n\t\tr = append(r, *p)\n\t}\n\treturn r\n}",
+      "expected": ["[3 7]", "[]", "[0]", "[-1 2 4]", "[3 3]"]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "bill",
+  "exercise": {
+    "id": "bill",
+    "title": "Variables and constants",
+    "signature": "func bill(price, qty int) int",
+    "goal": "Inside bill, declare a variable for the subtotal and a constant for the fixed fee of 3. Return their sum.",
+    "concept": "Inside a function, := declares a variable and infers its type. A const holds a fixed value.",
+    "example": "const extra = 2\ntotal := n * 4\nreturn total + extra",
+    "hints": [
+      "What stays fixed across orders?",
+      "Store price * qty in a local variable. Add the fee once."
+    ],
+    "test": "for price:=0;price<=20;price++ {for qty:=0;qty<=12;qty++ { if got,want:=bill(price,qty),price*qty+3;got!=want {t.Fatalf(\"bill(%d, %d) got %d, want %d\",price,qty,got,want)} }}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc bill(price, qty int) int {\n\tconst fee = 3\n\tsubtotal := price * qty\n\treturn subtotal + fee\n}\n",
+  "example": {
+    "purpose": "Separate a fixed rule from changing data",
+    "syntax": "Inside a function, x := 3 creates an int. x = 4 changes its value. var x int declares an integer with initial value zero. const fee = 3 cannot be reassigned. An explicit type can change the default, as in var rate float64 = 3.",
+    "detail": "Go infers types from the right side. The defaults for 3, 3.5, \"Go\" and true are int, float64, string and bool. Inference happens at declaration. A later assignment must fit. A short declaration needs a new name in the same block. Inside a nested block it can create a new variable that hides an outer one.",
+    "body": "const fee = 3\nprice := 5\n{\n    price := 8\n    fmt.Println(price + fee)\n}\nfmt.Println(price)",
+    "output": "11\n5",
+    "change": "Replace the inner := with =. Predict both lines. Then try assigning \"five\" to price. Why does the compiler reject it?",
+    "link": "fmt.Printf"
+  },
+  "quiz": {
+    "recall": "Which keyword declares a fixed value?",
+    "answer": "const",
+    "edge": "Can a variable initialized with := be reassigned in the same scope using =?",
+    "result": "yes/true",
+    "rubric": "Separate a fixed fee from a changing quantity. Explain type inference, reassignment and why a constant cannot change."
+  },
+  "targets": [
+    ["bill(4, 3)", "15", "Three items cost 12. Add the fixed fee of 3 once."]
+  ]
+}

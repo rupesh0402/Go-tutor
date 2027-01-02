@@ -1,0 +1,48 @@
+{
+  "id": "limiter",
+  "exercise": {
+    "id": "limiter",
+    "title": "Service design · backpressure",
+    "signature": "func limiter(limit int) func(time.Time) bool",
+    "goal": "Return a concurrency-safe fixed-window limiter. Accept up to limit calls per Unix second. Reject excess and nonpositive limits. Assume timestamps never decrease. Explain how a boundary burst affects downstream capacity.",
+    "concept": "Use a closure to own state per service instance. A fixed window can admit twice the limit around a second boundary. Compare with a token bucket for smoother traffic.",
+    "example": "second := now.Unix()",
+    "hints": [
+      "Can every caller read and increment the same counter safely?",
+      "Guard the timestamp and counter under one lock. Reset on a new second."
+    ],
+    "test": "now:=time.Unix(9,0);allow:=limiter(2);if !allow(now)||!allow(now)||allow(now)||!allow(now.Add(time.Second))||limiter(0)(now){t.Fatal(\"Check two accepts, a rejection and the next second\")};allow=limiter(5);var wg sync.WaitGroup;var n atomic.Int32;for i:=0;i<50;i++{wg.Add(1);go func(){defer wg.Done();if allow(now){n.Add(1)}}()};wg.Wait();if n.Load()!=5{t.Fatalf(\"got %d accepted, want 5\",n.Load())}",
+    "imports": ["sync", "sync/atomic", "time"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"sync\"\n\t\"time\"\n)\n\nfunc limiter(limit int) func(time.Time) bool {\n\tvar mu sync.Mutex\n\tvar second int64\n\tcount := 0\n\treturn func(now time.Time) bool {\n\t\tmu.Lock()\n\t\tdefer mu.Unlock()\n\t\tif now.Unix() != second {\n\t\t\tsecond = now.Unix()\n\t\t\tcount = 0\n\t\t}\n\t\tif count >= limit {\n\t\t\treturn false\n\t\t}\n\t\tcount++\n\t\treturn true\n\t}\n}\n",
+  "example": {
+    "purpose": "Identify a window boundary",
+    "syntax": "Integer division groups nonnegative millisecond times into seconds.",
+    "detail": "Trace the effect of changing 1999. Which later expressions depend on it?",
+    "body": "first,second := 1000,1999\nfmt.Println(first/1000==second/1000)",
+    "output": "true",
+    "change": "Replace 1999 with 2000. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "1999",
+      "after": "2000",
+      "changed": "false"
+    }
+  },
+  "quiz": {
+    "recall": "What pattern slows or rejects producers when capacity is exhausted?",
+    "answer": "backpressure/back pressure",
+    "edge": "With a full semaphore, can a nonblocking acquire succeed before any release?",
+    "result": "no/false",
+    "rubric": "Explain bounded admission, immediate rejection and releasing on all return paths."
+  },
+  "targets": [
+    [
+      "allow:=limiter(1);t:=time.Unix(0,0);fmt.Println(allow(t),allow(t))",
+      "true false",
+      "Two calls share one slot in this second.",
+      true
+    ]
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "hello",
+  "exercise": {
+    "id": "hello",
+    "title": "Hello, Go!",
+    "signature": "",
+    "goal": "Print exactly Hello, Go! with fmt.Println.",
+    "concept": "An executable starts in package main. Import fmt for formatted output. Go calls main first after initialization.",
+    "example": "fmt.Println(\"Hi\") prints Hi and a newline.",
+    "hints": [
+      "Which package handles formatted printing?",
+      "Call fmt.Println with a quoted string inside main."
+    ],
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello, Go!\")\n}\n",
+  "example": {
+    "purpose": "See what actually produces output",
+    "syntax": "package main identifies an executable. import \"fmt\" makes a printing package available. func main() names the starting function. Its braces group the work. A line starting with // is a note for people.",
+    "detail": "Go inserts a semicolon at a line ending in an identifier, literal, return, ++, -- or a closing ), ] or }. Other triggers include break, continue and fallthrough. Blank lines do nothing. Keep { with the header and } else { together. Println adds a newline to output. Pressing Enter in source does not print one.",
+    "body": "fmt.Print(\"Go\")\nfmt.Println(\"!\")\nfmt.Println(\"Next\")",
+    "output": "Go!\nNext",
+    "change": "Swap Print for Println. Then move the opening brace of main to the next line. Which edit changes output and which prevents compilation?",
+    "link": "fmt.Println"
+  },
+  "quiz": {
+    "recall": "Which function runs after executable initialization? Name only.",
+    "answer": "main/main()",
+    "edge": "How many lines does an empty main function print by itself?",
+    "result": "0/zero",
+    "rubric": "Distinguish package declaration, entry point and output. Explain automatic semicolon insertion and how Println ends a line."
+  },
+  "targets": [
+    ["main()", "Hello, Go!", "Print this greeting once, followed by a newline."]
+  ]
+}

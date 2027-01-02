@@ -1,0 +1,49 @@
+{
+  "lesson": "project",
+  "parameters": "method string",
+  "inputs": ["\"GET\"", "\"POST\"", "\"HEAD\"", "\"DELETE\"", "\"get\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "get",
+      "goal": "Compare the exact method against http.MethodGet.",
+      "imports": ["net/http"],
+      "solution": "func solve(method string) bool { return method == http.MethodGet }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "code",
+      "goal": "Return 200 for GET and 405 otherwise.",
+      "imports": [],
+      "solution": "func solve(method string) int {\n\tif method == \"GET\" {\n\t\treturn 200\n\t}\n\treturn 405\n}",
+      "expected": ["200", "405", "405", "405", "405"]
+    },
+    {
+      "id": "body",
+      "goal": "Return ok for GET and empty text for all other methods.",
+      "imports": [],
+      "solution": "func solve(method string) string {\n\tif method == \"GET\" {\n\t\treturn \"ok\"\n\t}\n\treturn \"\"\n}",
+      "expected": ["ok", "", "", "", ""]
+    },
+    {
+      "id": "request",
+      "goal": "Create a test request to /health and return its method and path separated by a space.",
+      "imports": ["net/http/httptest"],
+      "solution": "func solve(method string) string {\n\tr := httptest.NewRequest(method, \"/health\", nil)\n\treturn r.Method + \" \" + r.URL.Path\n}",
+      "expected": [
+        "GET /health",
+        "POST /health",
+        "HEAD /health",
+        "DELETE /health",
+        "get /health"
+      ]
+    },
+    {
+      "id": "write",
+      "goal": "Record ok only on GET and return the body byte count.",
+      "imports": ["io", "net/http/httptest"],
+      "solution": "func solve(method string) int {\n\tw := httptest.NewRecorder()\n\tif method == \"GET\" {\n\t\tio.WriteString(w, \"ok\")\n\t}\n\treturn w.Body.Len()\n}",
+      "expected": ["2", "0", "0", "0", "0"]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "lesson": "incident",
+  "parameters": "status,attempt int",
+  "inputs": ["429,0", "503,3", "200,2", "429,4", "500,1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "retry",
+      "goal": "Only status 429 and 503 are retryable.",
+      "imports": [],
+      "solution": "func solve(status, attempt int) bool { return status == 429 || status == 503 }",
+      "expected": ["true", "true", "false", "true", "false"]
+    },
+    {
+      "id": "budget",
+      "goal": "Is the attempt in the range 0 through 3?",
+      "imports": [],
+      "solution": "func solve(status, attempt int) bool { return attempt >= 0 && attempt <= 3 }",
+      "expected": ["true", "true", "true", "false", "true"]
+    },
+    {
+      "id": "double",
+      "goal": "Compute 100 milliseconds doubled once per attempt. Assume attempts from 0 to 8.",
+      "imports": [],
+      "solution": "func solve(status, attempt int) int { return 100 << attempt }",
+      "expected": ["100", "800", "400", "1600", "200"]
+    },
+    {
+      "id": "cap",
+      "goal": "Cap exponential delay at 800 milliseconds for attempts 0 to 8.",
+      "imports": [],
+      "solution": "func solve(status, attempt int) int { return min(800, 100<<attempt) }",
+      "expected": ["100", "800", "400", "800", "200"]
+    },
+    {
+      "id": "delay",
+      "goal": "Return milliseconds using time.Duration. Retry only 429 or 503 for attempts 0 through 3, otherwise return zero.",
+      "imports": ["time"],
+      "solution": "func solve(status, attempt int) int64 {\n\tif attempt < 0 || attempt > 3 || status != 429 && status != 503 {\n\t\treturn 0\n\t}\n\treturn (time.Duration(100<<attempt) * time.Millisecond).Milliseconds()\n}",
+      "expected": ["100", "800", "0", "0", "0"]
+    }
+  ]
+}

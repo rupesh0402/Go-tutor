@@ -1,0 +1,43 @@
+{
+  "lesson": "refactor",
+  "parameters": "s string",
+  "inputs": ["\" A, B ,a\"", "\"\"", "\"Tea,, Milk\"", "\"A, ,b\"", "\",\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "split",
+      "goal": "Count comma-separated fields including empty ones.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int { return len(strings.Split(s, \",\")) }",
+      "expected": ["3", "1", "3", "3", "2"]
+    },
+    {
+      "id": "trim",
+      "goal": "Trim outer spaces only, retaining internal spaces.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) string { return strings.TrimSpace(s) }",
+      "expected": ["A, B ,a", "", "Tea,, Milk", "A, ,b", ","]
+    },
+    {
+      "id": "first",
+      "goal": "Trim and lowercase the first field.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) string {\n\tfirst, _, _ := strings.Cut(s, \",\")\n\treturn strings.ToLower(strings.TrimSpace(first))\n}",
+      "expected": ["a", "", "tea", "a", ""]
+    },
+    {
+      "id": "normalize",
+      "goal": "Normalize all nonempty labels by trimming and lowercasing.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) []string {\n\tvar r []string\n\tfor _, v := range strings.Split(s, \",\") {\n\t\tif t := strings.ToLower(strings.TrimSpace(v)); t != \"\" {\n\t\t\tr = append(r, t)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[a b a]", "[]", "[tea milk]", "[a b]", "[]"]
+    },
+    {
+      "id": "dedup",
+      "goal": "Trim, lowercase and remove blank and duplicate labels. Join first occurrences with commas.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) string {\n\tm := map[string]bool{}\n\tvar r []string\n\tfor _, v := range strings.Split(s, \",\") {\n\t\tt := strings.ToLower(strings.TrimSpace(v))\n\t\tif t != \"\" && !m[t] {\n\t\t\tm[t] = true\n\t\t\tr = append(r, t)\n\t\t}\n\t}\n\treturn strings.Join(r, \",\")\n}",
+      "expected": ["a,b", "", "tea,milk", "a,b", ""]
+    }
+  ]
+}

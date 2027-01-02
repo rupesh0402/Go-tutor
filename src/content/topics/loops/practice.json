@@ -1,0 +1,43 @@
+{
+  "lesson": "sum",
+  "parameters": "n int",
+  "inputs": ["4", "0", "5", "6", "1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "squares",
+      "goal": "Sum the squares from 1 through n.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tv := 0\n\tfor i := 1; i <= n; i++ {\n\t\tv += i * i\n\t}\n\treturn v\n}",
+      "expected": ["30", "0", "55", "91", "1"]
+    },
+    {
+      "id": "factorial",
+      "goal": "Multiply integers from 1 through n. Start at one.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tp := 1\n\tfor i := 2; i <= n; i++ {\n\t\tp *= i\n\t}\n\treturn p\n}",
+      "expected": ["24", "1", "120", "720", "1"]
+    },
+    {
+      "id": "skip",
+      "goal": "Sum only the odd numbers from 1 through n.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tv := 0\n\tfor i := 1; i <= n; i += 2 {\n\t\tv += i\n\t}\n\treturn v\n}",
+      "expected": ["4", "0", "9", "9", "1"]
+    },
+    {
+      "id": "countdown",
+      "goal": "Count how many times a positive value can be halved using integer division before reaching zero.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tk := 0\n\tfor n > 0 {\n\t\tn /= 2\n\t\tk++\n\t}\n\treturn k\n}",
+      "expected": ["3", "0", "3", "3", "1"]
+    },
+    {
+      "id": "row",
+      "goal": "Build a row of n stars using a loop.",
+      "imports": [],
+      "solution": "func solve(n int) string {\n\ts := \"\"\n\tfor i := 0; i < n; i++ {\n\t\ts += \"*\"\n\t}\n\treturn s\n}",
+      "expected": ["****", "", "*****", "******", "*"]
+    }
+  ]
+}

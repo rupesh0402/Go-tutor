@@ -1,0 +1,48 @@
+{
+  "id": "refactor",
+  "exercise": {
+    "id": "refactor",
+    "title": "Read and refactor a parser",
+    "signature": "func labels(line string) []string",
+    "goal": "Replace duplicated branches in the starter. Accept any number of comma-separated labels. Trim spaces, lowercase, skip blanks and preserve order.",
+    "concept": "Capture existing behavior in tests before generalizing repeated logic.",
+    "example": "for _, field := range strings.Split(line, \",\") { _ = field }",
+    "hints": [
+      "Can the two branches become a single loop?",
+      "Normalize before testing for an empty label."
+    ],
+    "test": "if !slices.Equal(labels(\" A, b \"), []string{\"a\", \"b\"}) || !slices.Equal(labels(\"X,,  ,y,Z\"), []string{\"x\", \"y\", \"z\"}) || len(labels(\"\")) != 0 {\n\tt.Fatal(\"Check blanks, normalization and more than two fields\")\n}",
+    "imports": ["slices"],
+    "support": "",
+    "broken": "package main\n\nimport \"strings\"\n\nfunc labels(line string) []string {\n\tparts := strings.Split(line, \",\")\n\tout := []string{strings.ToLower(strings.TrimSpace(parts[0]))}\n\tif len(parts) > 1 {\n\t\tout = append(out, strings.ToLower(strings.TrimSpace(parts[1])))\n\t}\n\treturn out\n}\n",
+    "repair": "package main\n\nimport \"strings\"\n\nfunc labels(line string) []string {\n\tvar out []string\n\tfor _, s := range strings.Split(line, \",\") {\n\t\tif v := strings.ToLower(strings.TrimSpace(s)); v != \"\" {\n\t\t\tout = append(out, v)\n\t\t}\n\t}\n\treturn out\n}\n"
+  },
+  "example": {
+    "purpose": "Move repeated normalization into one operation",
+    "syntax": "Extract the shared operation first. Preserve observable results with tests as you remove duplication.",
+    "detail": "Trace the effect of changing \" Go \". Which later expressions depend on it?",
+    "body": "clean := func(s string) string { return strings.TrimSpace(s) }\nfmt.Println(len(clean(\" Go \")))",
+    "output": "2",
+    "change": "Replace \" Go \" with \"go!\". Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"strings\"\n)\n",
+    "edit": {
+      "before": "\" Go \"",
+      "after": "\"go!\"",
+      "changed": "3"
+    }
+  },
+  "quiz": {
+    "recall": "Should a behavior-preserving refactor change valid outputs?",
+    "answer": "no/false",
+    "edge": "Should tests also cover malformed input before refactoring?",
+    "result": "yes/true",
+    "rubric": "Explain how characterization tests preserve observable behavior across changes."
+  },
+  "targets": [
+    [
+      "labels(\" A, ,b, C \")",
+      "[a b c]",
+      "Trim, drop blank labels and normalize case."
+    ]
+  ]
+}

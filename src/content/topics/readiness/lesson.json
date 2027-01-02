@@ -1,0 +1,48 @@
+{
+  "id": "health",
+  "exercise": {
+    "id": "health",
+    "title": "Separate readiness from liveness",
+    "signature": "func probe(ready func() bool) http.Handler",
+    "goal": "Serve /live with 204, /ready with 204 when ready and 503 otherwise, unknown paths with 404. Recheck readiness for each request.",
+    "concept": "A process can be alive while it warms up or drains connections. Readiness controls traffic. Liveness checks process health.",
+    "example": "w.WriteHeader(http.StatusServiceUnavailable)",
+    "hints": [
+      "Does startup readiness stay constant?",
+      "Call ready inside the handler, only for the readiness path."
+    ],
+    "test": "up := false\nh := probe(func() bool { return up })\nfor _, c := range []struct {\n\tp string\n\tn int\n}{{\"/live\", 204}, {\"/ready\", 503}, {\"/bad\", 404}, {\"/ready\", 204}} {\n\tif c.n == 404 {\n\t\tup = true\n\t}\n\tw := httptest.NewRecorder()\n\th.ServeHTTP(w, httptest.NewRequest(\"GET\", c.p, nil))\n\tif w.Code != c.n {\n\t\tt.Fatalf(\"%s got %d want %d\", c.p, w.Code, c.n)\n\t}\n}",
+    "imports": ["net/http/httptest"],
+    "support": "",
+    "repair": "package main\n\nimport \"net/http\"\n\nfunc probe(ready func() bool) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tswitch r.URL.Path {\n\t\tcase \"/live\":\n\t\t\tw.WriteHeader(204)\n\t\tcase \"/ready\":\n\t\t\tif ready() {\n\t\t\t\tw.WriteHeader(204)\n\t\t\t} else {\n\t\t\t\tw.WriteHeader(503)\n\t\t\t}\n\t\tdefault:\n\t\t\thttp.NotFound(w, r)\n\t\t}\n\t})\n}\n"
+  },
+  "example": {
+    "purpose": "Choose a readiness status",
+    "syntax": "A live process may still be unable to accept traffic while a dependency starts.",
+    "detail": "Trace the effect of changing := false. Which later expressions depend on it?",
+    "body": "ready := false\ncode := 503\nif ready { code=204 }\nfmt.Println(code)",
+    "output": "503",
+    "change": "Replace := false with := true. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": ":= false",
+      "after": ":= true",
+      "changed": "204"
+    }
+  },
+  "quiz": {
+    "recall": "Which probe decides whether to route traffic to a running instance?",
+    "answer": "readiness/ready",
+    "edge": "Should a transient downstream outage alone usually force every healthy process to restart?",
+    "result": "no/false",
+    "rubric": "Distinguish traffic readiness from whether the process itself is alive."
+  },
+  "targets": [
+    [
+      "w:=httptest.NewRecorder();probe(func()bool{return false}).ServeHTTP(w,httptest.NewRequest(\"GET\",\"/ready\",nil));fmt.Print(w.Code)",
+      "503",
+      "A live instance can still be unavailable for work.",
+      true
+    ]
+  ]
+}

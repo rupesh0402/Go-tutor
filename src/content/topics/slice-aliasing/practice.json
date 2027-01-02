@@ -1,0 +1,43 @@
+{
+  "lesson": "clone",
+  "parameters": "xs []int",
+  "inputs": ["[]int{2,3,4}", "nil", "[]int{1}", "[]int{9,8}", "[]int{0,0,0,0}"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "copy",
+      "goal": "Copy the slice and replace the first value with 7 if present.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) []int {\n\tr := slices.Clone(xs)\n\tif len(r) > 0 {\n\t\tr[0] = 7\n\t}\n\treturn r\n}",
+      "expected": ["[7 3 4]", "[]", "[7]", "[7 8]", "[7 0 0 0]"]
+    },
+    {
+      "id": "copied",
+      "goal": "Return how many values fit when copying to two slots.",
+      "imports": [],
+      "solution": "func solve(xs []int) int { return copy(make([]int, 2), xs) }",
+      "expected": ["2", "0", "1", "2", "2"]
+    },
+    {
+      "id": "tail",
+      "goal": "Copy everything except the first element. Handle empty input.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int { return append([]int(nil), xs[min(1, len(xs)):]...) }",
+      "expected": ["[3 4]", "[]", "[]", "[8]", "[0 0 0]"]
+    },
+    {
+      "id": "detach",
+      "goal": "Append 8 to a copy of the first two values or fewer.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) []int { return append(slices.Clone(xs[:min(len(xs), 2)]), 8) }",
+      "expected": ["[2 3 8]", "[8]", "[1 8]", "[9 8 8]", "[0 0 8]"]
+    },
+    {
+      "id": "rotate",
+      "goal": "Move the first element to the end of a new slice.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int) []int {\n\tif len(xs) == 0 {\n\t\treturn nil\n\t}\n\treturn append(slices.Clone(xs[1:]), xs[0])\n}",
+      "expected": ["[3 4 2]", "[]", "[1]", "[8 9]", "[0 0 0 0]"]
+    }
+  ]
+}

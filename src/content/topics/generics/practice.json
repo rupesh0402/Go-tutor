@@ -1,0 +1,49 @@
+{
+  "lesson": "unique",
+  "parameters": "xs []int",
+  "inputs": [
+    "[]int{2,1,2}",
+    "nil",
+    "[]int{3,3,3}",
+    "[]int{7,2}",
+    "[]int{0,0,-1}"
+  ],
+  "support": "func seen[T comparable](xs []T) map[T]bool {\n\tm := map[T]bool{}\n\tfor _, v := range xs {\n\t\tm[v] = true\n\t}\n\treturn m\n}",
+  "tasks": [
+    {
+      "id": "size",
+      "goal": "Call the generic helper to count distinct integers.",
+      "imports": [],
+      "solution": "func solve(xs []int) int { return len(seen(xs)) }",
+      "expected": ["2", "0", "1", "2", "2"]
+    },
+    {
+      "id": "dup",
+      "goal": "Detect a repeated element by comparing lengths.",
+      "imports": [],
+      "solution": "func solve(xs []int) bool { return len(xs) != len(seen(xs)) }",
+      "expected": ["true", "false", "true", "false", "true"]
+    },
+    {
+      "id": "zero",
+      "goal": "Check if the set contains zero.",
+      "imports": [],
+      "solution": "func solve(xs []int) bool { return seen(xs)[0] }",
+      "expected": ["false", "false", "false", "false", "true"]
+    },
+    {
+      "id": "ordered",
+      "goal": "Keep only the first occurrence of each integer in original order.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tm := map[int]bool{}\n\tfor _, n := range xs {\n\t\tif !m[n] {\n\t\t\tm[n] = true\n\t\t\tr = append(r, n)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[2 1]", "[]", "[3]", "[7 2]", "[0 -1]"]
+    },
+    {
+      "id": "text",
+      "goal": "Convert each integer to decimal text and count distinct first characters with seen.",
+      "imports": ["strconv"],
+      "solution": "func solve(xs []int) int {\n\tvar keys []string\n\tfor _, n := range xs {\n\t\tkeys = append(keys, strconv.Itoa(n)[:1])\n\t}\n\treturn len(seen(keys))\n}",
+      "expected": ["2", "0", "1", "2", "2"]
+    }
+  ]
+}

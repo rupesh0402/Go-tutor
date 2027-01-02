@@ -1,0 +1,47 @@
+{
+  "id": "reader",
+  "exercise": {
+    "id": "reader",
+    "title": "Streaming input and errors",
+    "signature": "func reader(r io.Reader) (int,error)",
+    "goal": "Count nonblank lines ignoring whitespace, including a final line without a newline. Propagate read errors. Assume lines shorter than 64 KiB.",
+    "concept": "bufio.Scanner splits a stream without loading it all. A false Scan result can mean EOF or failure.",
+    "example": "for scanner.Scan() { line := scanner.Text(); _ = line }",
+    "hints": [
+      "Where does Scanner report read errors?",
+      "Check strings.TrimSpace on each line and return scanner.Err() after the loop."
+    ],
+    "test": "if n,e:=reader(strings.NewReader(\" a\\n \\n b\"));n!=2||e!=nil{t.Fatalf(\"got %d, %v; want 2, nil\",n,e)};if _,e:=reader(iotest.ErrReader(io.ErrUnexpectedEOF));!errors.Is(e,io.ErrUnexpectedEOF){t.Fatal(\"Propagate reader errors\")}",
+    "imports": ["strings", "testing/iotest", "errors", "io"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"bufio\"\n\t\"io\"\n\t\"strings\"\n)\n\nfunc reader(r io.Reader) (int, error) {\n\ts := bufio.NewScanner(r)\n\tcount := 0\n\tfor s.Scan() {\n\t\tif strings.TrimSpace(s.Text()) != \"\" {\n\t\t\tcount++\n\t\t}\n\t}\n\treturn count, s.Err()\n}\n",
+  "example": {
+    "purpose": "Read a final line without a newline",
+    "syntax": "Scan can deliver a final unterminated line. Inspect Err after the loop to distinguish failure from exhaustion.",
+    "detail": "Trace the effect of changing a\\nb. Which later expressions depend on it?",
+    "body": "s := bufio.NewScanner(strings.NewReader(\"a\\nb\"))\nn := 0\nfor s.Scan() { n++ }\nfmt.Println(n,s.Err())",
+    "output": "2 <nil>",
+    "change": "Replace a\\nb with ab. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"bufio\"\n    \"strings\"\n)\n",
+    "edit": {
+      "before": "a\\nb",
+      "after": "ab",
+      "changed": "1 <nil>"
+    }
+  },
+  "quiz": {
+    "recall": "Which io sentinel denotes end of input?",
+    "answer": "EOF/io.EOF",
+    "edge": "A Read returns n=3 with EOF. How many bytes should be processed?",
+    "result": "3/three",
+    "rubric": "Use returned bytes before checking the error and distinguish EOF from failure."
+  },
+  "targets": [
+    [
+      "reader(strings.NewReader(\"a\\n \\nb\"))",
+      "2 <nil>",
+      "Ignore the blank line and include the final line without a newline."
+    ]
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "lesson": "describe",
+  "parameters": "s string",
+  "inputs": ["\"Ada\"", "\"\"", "\"go\"", "\"Zoë\"", "\" \""],
+  "support": "type Named interface{ Name() string }\ntype Label string\n\nfunc (l Label) Name() string { return string(l) }\nfunc person(s string) Named {\n\tif s == \"\" {\n\t\treturn nil\n\t}\n\treturn Label(s)\n}",
+  "tasks": [
+    {
+      "id": "method",
+      "goal": "Convert s to Label and call Name.",
+      "imports": [],
+      "solution": "func solve(s string) string { return Label(s).Name() }",
+      "expected": ["Ada", "", "go", "Zoë", " "]
+    },
+    {
+      "id": "absent",
+      "goal": "Check whether person returns a nil interface.",
+      "imports": [],
+      "solution": "func solve(s string) bool { return person(s) == nil }",
+      "expected": ["false", "true", "false", "false", "false"]
+    },
+    {
+      "id": "fallback",
+      "goal": "Return the name from person or unknown for nil.",
+      "imports": [],
+      "solution": "func solve(s string) string {\n\tp := person(s)\n\tif p == nil {\n\t\treturn \"unknown\"\n\t}\n\treturn p.Name()\n}",
+      "expected": ["Ada", "unknown", "go", "Zoë", " "]
+    },
+    {
+      "id": "shout",
+      "goal": "Uppercase the name or return empty for nil.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) string {\n\tp := person(s)\n\tif p == nil {\n\t\treturn \"\"\n\t}\n\treturn strings.ToUpper(p.Name())\n}",
+      "expected": ["ADA", "", "GO", "ZOË", " "]
+    },
+    {
+      "id": "concrete",
+      "goal": "Use a two-result assertion to test whether person holds a Label.",
+      "imports": [],
+      "solution": "func solve(s string) bool { _, ok := person(s).(Label); return ok }",
+      "expected": ["true", "false", "true", "true", "true"]
+    }
+  ]
+}

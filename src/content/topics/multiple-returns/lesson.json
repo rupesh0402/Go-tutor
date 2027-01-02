@@ -1,0 +1,47 @@
+{
+  "id": "find",
+  "exercise": {
+    "id": "find",
+    "title": "Multiple returns",
+    "signature": "func find(m map[string]int, key string) (int,bool)",
+    "goal": "Return the value and whether the key exists.",
+    "concept": "A second map lookup result distinguishes a missing key from a stored zero. Go can return both values.",
+    "example": "v, ok := ages[\"Jo\"]; return v, ok",
+    "hints": [
+      "How do you tell a stored zero from absence?",
+      "Assign both lookup results before returning them."
+    ],
+    "test": "m:=map[string]int{\"x\":0,\"y\":5};if v,ok:=find(m,\"x\");!ok||v!=0{t.Fatal(\"x exists\")};if _,ok:=find(m,\"z\");ok{t.Fatal(\"z is absent\")};if v,ok:=find(m,\"y\");!ok||v!=5{t.Fatal(\"y maps to 5\")}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc find(m map[string]int, key string) (int, bool) {\n\tvalue, ok := m[key]\n\treturn value, ok\n}\n",
+  "example": {
+    "purpose": "Distinguish a missing key from a stored zero",
+    "syntax": "A function can return multiple results. Parentheses group the result types after the input list. A caller receives them in the same order with a comma-separated assignment.",
+    "detail": "v, ok := m[key] returns a value and a presence flag. The blank identifier discards a result only when you really do not need it.",
+    "body": "m := map[string]int{\"tea\": 0}\nv, ok := m[\"tea\"]\nfmt.Println(v, ok)",
+    "output": "0 true",
+    "change": "Look up milk. Explain which of the two results changes.",
+    "link": "maps.Clone"
+  },
+  "quiz": {
+    "recall": "What is the type of the second result of a comma-ok map lookup?",
+    "answer": "bool/boolean",
+    "edge": "If key k stores false, what is ok in v, ok := m[k]?",
+    "result": "true",
+    "rubric": "Distinguish absence from a present zero value."
+  },
+  "targets": [
+    [
+      "find(map[string]int{\"tea\": 0}, \"tea\")",
+      "0 true",
+      "The key exists even though its value is zero."
+    ],
+    [
+      "find(map[string]int{}, \"tea\")",
+      "0 false",
+      "An absent key also gives zero. Check the second result."
+    ]
+  ]
+}

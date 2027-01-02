@@ -1,0 +1,40 @@
+{
+  "id": "mean",
+  "exercise": {
+    "id": "mean",
+    "title": "Number conversions",
+    "signature": "func mean(a,b int) float64",
+    "goal": "Return the average, keeping fractions. Inputs are between -100 and 100.",
+    "concept": "Integer division discards the fractional part. Convert a value to float64 before dividing.",
+    "example": "float64(7) / 2 gives 3.5",
+    "hints": [
+      "What happens when 3 / 2 uses integers?",
+      "Convert the sum before dividing by 2."
+    ],
+    "test": "verify:=func(a,b int) {\n t.Helper()\n if got,want:=mean(a,b),float64(a+b)/2;got!=want {t.Fatalf(\"mean(%d, %d) got %g, want %g\",a,b,got,want)}\n}\nverify(1,2)\nverify(-5,2)\nverify(0,10)\nverify(10,0)\nfor a:=-100;a<=100;a++ {for b:=-100;b<=100;b++ {verify(a,b)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc mean(a, b int) float64 {\n\treturn float64(a+b) / 2\n}\n",
+  "reviewAnswer": "package main\n\nfunc half(n int) float64 { return float64(n) / 2 }\n",
+  "example": {
+    "purpose": "Keep the fractional part of a measurement",
+    "syntax": "A type determines how an operator works. With integer operands / truncates toward zero. float64(x) converts the current value. It cannot recover digits already lost.",
+    "detail": "A constant like 2 can fit an operand of type float64. An int variable needs a conversion. Parentheses change which calculation happens first.",
+    "body": "n := 7\nfmt.Println(float64(n/2), float64(n)/2)",
+    "output": "3 3.5",
+    "change": "Try -7. Then try cost(2.5, 3). Remove float64 around qty in cost and repair the type mismatch.",
+    "link": "math.Floor",
+    "declarations": "func cost(price float64, qty int) float64 {\n    return price * float64(qty)\n}"
+  },
+  "quiz": {
+    "recall": "What is 9 / 4 with two int variables?",
+    "answer": "2",
+    "edge": "What is float64(-5 / 2)?",
+    "result": "-2/-2.0",
+    "rubric": "Integer division truncates toward zero. Convert an operand before dividing to keep fractions."
+  },
+  "targets": [
+    ["mean(2, 5)", "3.5", "The sum is 7. Keep the half when you divide by two."]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "boundsLab",
+  "exercise": {
+    "id": "boundsLab",
+    "title": "Predict an empty slice panic",
+    "signature": "func last(s []int) (int, bool)",
+    "goal": "Explore the empty slice panic. Return (0,false) for empty input and the last value with true otherwise.",
+    "concept": "Run a failing boundary case before deciding which inputs need a guard.",
+    "example": "func last(s []int) (int, bool) { return s[len(s)-1], true }",
+    "hints": [
+      "Which input makes the index negative?",
+      "Return 0, false before accessing an empty slice."
+    ],
+    "test": "if v, ok := last(nil); ok || v != 0 {\n\tt.Fatal(\"nil needs 0,false\")\n}\nif v, ok := last([]int{1, 0}); !ok || v != 0 {\n\tt.Fatal(\"Zero can be a valid last value\")\n}\nif v, ok := last([]int{1, 4}); !ok || v != 4 {\n\tt.Fatal(\"Return the last value\")\n}",
+    "imports": [],
+    "support": "",
+    "repair": "package main\n\nfunc last(s []int) (int, bool) {\n\tif len(s) == 0 {\n\t\treturn 0, false\n\t}\n\treturn s[len(s)-1], true\n}\n",
+    "experiment": {
+      "pattern": {},
+      "repair": "An empty slice makes len(s)-1 equal -1. Guard empty input before indexing."
+    }
+  },
+  "example": {
+    "purpose": "Guard the first index",
+    "syntax": "Index zero exists only when length is positive.",
+    "detail": "Trace the effect of changing int{}. Which later expressions depend on it?",
+    "body": "xs := []int{}\nif len(xs)>0 { fmt.Println(xs[0]) } else { fmt.Println(\"empty\") }",
+    "output": "empty",
+    "change": "Replace int{} with int{7}. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "int{}",
+      "after": "int{7}",
+      "changed": "7"
+    }
+  },
+  "quiz": {
+    "recall": "What is the first valid index of a nonempty slice?",
+    "answer": "0/zero",
+    "edge": "Does indexing a zero-length slice with positive capacity at 0 panic?",
+    "result": "yes/true",
+    "rubric": "Length bounds indexing. Check before accessing the first element."
+  },
+  "targets": [
+    ["last([]int{2,8})", "8 true", "The final value exists at index one."]
+  ]
+}

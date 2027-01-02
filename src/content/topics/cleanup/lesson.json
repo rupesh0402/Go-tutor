@@ -1,0 +1,47 @@
+{
+  "id": "cleanup",
+  "exercise": {
+    "id": "cleanup",
+    "title": "Defer, resources and panic boundaries",
+    "signature": "func cleanup(c io.Closer, work func() error) (err error)",
+    "goal": "Call work once and close c once on every path. Preserve ordinary errors, join close errors and turn a panic in work into a descriptive error.",
+    "concept": "Deferred calls run in reverse order. recover works inside a deferred function on the panicking goroutine. Reserve recovery for defined boundaries.",
+    "example": "defer func(){ err = errors.Join(err, file.Close()) }()",
+    "hints": [
+      "Which return variable can deferred code update?",
+      "Use a named error result. Recover in a deferred closure and keep the original error when closing fails."
+    ],
+    "test": "bad:=errors.New(\"work\");stop:=errors.New(\"close\");c:=&coachCloser{err:stop};e:=cleanup(c,func()error{return bad});if !errors.Is(e,bad)||!errors.Is(e,stop)||c.n!=1{t.Fatal(\"Join both errors and close exactly once\")};c=&coachCloser{};e=cleanup(c,func()error{panic(\"boom\")});if c.n!=1||e==nil||!strings.Contains(e.Error(),\"boom\"){t.Fatal(\"Recover at boundary, preserve panic message and close\")};if cleanup(&coachCloser{},func()error{return nil})!=nil{t.Fatal(\"Successful path should return nil\")}",
+    "imports": ["errors", "strings"],
+    "support": "type coachCloser struct{n int;err error}\nfunc(c *coachCloser)Close()error{c.n++;return c.err}"
+  },
+  "answer": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n)\n\nfunc cleanup(c io.Closer, work func() error) (err error) {\n\tdefer func() {\n\t\tif v := recover(); v != nil {\n\t\t\terr = fmt.Errorf(\"work panicked: %v\", v)\n\t\t}\n\t\terr = errors.Join(err, c.Close())\n\t}()\n\treturn work()\n}\n",
+  "example": {
+    "purpose": "Predict deferred call order",
+    "syntax": "Deferred calls run in reverse registration order as the function exits.",
+    "detail": "Trace the effect of changing defer fmt.Print(\"B\"). Which later expressions depend on it?",
+    "body": "defer fmt.Print(\"A\")\ndefer fmt.Print(\"B\")\nfmt.Print(\"C\")",
+    "output": "CBA",
+    "change": "Replace defer fmt.Print(\"B\") with fmt.Print(\"B\"). Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "defer fmt.Print(\"B\")",
+      "after": "fmt.Print(\"B\")",
+      "changed": "BCA"
+    }
+  },
+  "quiz": {
+    "recall": "Which keyword schedules cleanup on function exit?",
+    "answer": "defer",
+    "edge": "Defer printing A then B. Give the combined output order without spaces.",
+    "result": "BA",
+    "rubric": "Explain reverse order and registering cleanup only after acquiring a resource."
+  },
+  "targets": [
+    [
+      "cleanup(io.NopCloser(strings.NewReader(\"\")),func()error{return nil})",
+      "<nil>",
+      "Both work and close succeed."
+    ]
+  ]
+}

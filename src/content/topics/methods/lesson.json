@@ -1,0 +1,43 @@
+{
+  "id": "area",
+  "exercise": {
+    "id": "area",
+    "title": "Structs and methods",
+    "signature": "func area(w,h int) int",
+    "goal": "Define a Rect struct with W,H int fields and an Area() int method. Return its area from area.",
+    "concept": "Structs group related fields. A method declares a receiver before its name. Use parentheses around a composite literal when needed.",
+    "example": "type Box struct{ N int }; func (b Box) Size() int { return b.N }",
+    "hints": [
+      "Where do width and height live?",
+      "Multiply the receiver fields in Area and call it on Rect{W:w,H:h}."
+    ],
+    "test": "if (Rect{W:2,H:3}).Area()!=6||area(3,4)!=12||area(0,4)!=0{t.Fatal(\"Check both Area and area\")}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\ntype Rect struct {\n\tW, H int\n}\n\nfunc (r Rect) Area() int {\n\treturn r.W * r.H\n}\n\nfunc area(w, h int) int {\n\tr := Rect{W: w, H: h}\n\treturn r.Area()\n}\n",
+  "example": {
+    "purpose": "Group related data and behavior",
+    "syntax": "A struct describes named fields. In func (b Box) Size() int the receiver b tells the method which box to read. The dot selects fields and methods.",
+    "detail": "A value receiver gets a copy. A pointer receiver can update fields on the original. Capitalized names can be used from other packages.",
+    "body": "b := Box{N: 3}\nfmt.Println(b.Size())",
+    "output": "3",
+    "change": "Change N inside Size and print b.N afterward. Then use a pointer receiver.",
+    "link": "time.Time.Year",
+    "declarations": "type Box struct { N int }\nfunc (b Box) Size() int { return b.N }"
+  },
+  "quiz": {
+    "recall": "What keyword defines a record of named fields in Go?",
+    "answer": "struct",
+    "edge": "Does assigning to an int field on a value receiver change the caller’s original field?",
+    "result": "no/false",
+    "rubric": "Contrast receiver copies and pointers with an example."
+  },
+  "targets": [
+    [
+      "area(3, 5)",
+      "15",
+      "A rectangle with width 3 and height 5 covers 15 square units."
+    ]
+  ]
+}

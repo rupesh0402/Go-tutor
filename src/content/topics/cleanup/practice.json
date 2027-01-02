@@ -1,0 +1,43 @@
+{
+  "lesson": "cleanup",
+  "parameters": "n int",
+  "inputs": ["1", "0", "3", "-1", "4"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "later",
+      "goal": "Append n inside a deferred closure in a nested function. Return the stored number after it finishes.",
+      "imports": [],
+      "solution": "func solve(n int) int { v := 0; func() { defer func() { v += n }() }(); return v }",
+      "expected": ["1", "0", "3", "-1", "4"]
+    },
+    {
+      "id": "order",
+      "goal": "Append A then B using two defers. Return the decimal input followed by their execution order.",
+      "imports": ["strconv"],
+      "solution": "func solve(n int) string {\n\ts := strconv.Itoa(n)\n\tfunc() { defer func() { s += \"A\" }(); defer func() { s += \"B\" }() }()\n\treturn s\n}",
+      "expected": ["1BA", "0BA", "3BA", "-1BA", "4BA"]
+    },
+    {
+      "id": "capture",
+      "goal": "Pass n to a deferred call, then increment n. Return the argument received by the call.",
+      "imports": [],
+      "solution": "func solve(n int) int { v := 0; func() { defer func(x int) { v = x }(n); n++ }(); return v }",
+      "expected": ["1", "0", "3", "-1", "4"]
+    },
+    {
+      "id": "closure",
+      "goal": "Read n inside a deferred closure after incrementing n. Return the observed value.",
+      "imports": [],
+      "solution": "func solve(n int) int { v := 0; func() { defer func() { v = n }(); n++ }(); return v }",
+      "expected": ["2", "1", "4", "0", "5"]
+    },
+    {
+      "id": "recover",
+      "goal": "Inside a nested function panic only for negatives. Report whether a deferred recover caught a panic.",
+      "imports": [],
+      "solution": "func solve(n int) bool {\n\tcaught := false\n\tfunc() {\n\t\tdefer func() { caught = recover() != nil }()\n\t\tif n < 0 {\n\t\t\tpanic(n)\n\t\t}\n\t}()\n\treturn caught\n}",
+      "expected": ["false", "false", "false", "true", "false"]
+    }
+  ]
+}

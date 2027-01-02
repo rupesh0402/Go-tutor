@@ -13,6 +13,7 @@
 !src/content/*.js
 !src/content/topics/**/*.md
 !src/content/topics/**/*.json
+!src/content/topics/**/*.js
 !src/projects/*.js
 !src/projects/wordfreq/*.go
 !src/projects/wordfreq/PROJECT.md

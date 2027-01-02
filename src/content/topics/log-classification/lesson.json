@@ -1,0 +1,39 @@
+{
+  "id": "audit",
+  "exercise": {
+    "id": "audit",
+    "title": "Log classification",
+    "signature": "func audit(lines []string) (map[string]int, int)",
+    "goal": "Return two results. First, a map counting INFO, WARN and ERROR. Second, the number of rejected lines. Read only the first word of each line, ignoring spaces and letter case. Reject blank lines and unknown words. Leave out levels with no matches.",
+    "concept": "Combine string normalization, switch, map increments and a separate error count.",
+    "example": "fields := strings.Fields(line)",
+    "hints": [
+      "What happens when the input contains only spaces?",
+      "Check len(fields) before indexing. Switch on strings.ToUpper(fields[0])."
+    ],
+    "imports": ["maps"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport \"strings\"\n\nfunc audit(lines []string) (map[string]int, int) {\n\tcounts := make(map[string]int)\n\tbad := 0\n\tfor _, line := range lines {\n\t\tf := strings.Fields(line)\n\t\tif len(f) == 0 {\n\t\t\tbad++\n\t\t\tcontinue\n\t\t}\n\t\tlevel := strings.ToUpper(f[0])\n\t\tswitch level {\n\t\tcase \"INFO\", \"WARN\", \"ERROR\":\n\t\t\tcounts[level]++\n\t\tdefault:\n\t\t\tbad++\n\t\t}\n\t}\n\treturn counts, bad\n}\n",
+  "example": {
+    "purpose": "Read a log with uneven spaces",
+    "syntax": "Fields removes runs of whitespace. An empty record needs a length check before indexing.",
+    "detail": "Trace the effect of changing WARN   slow. Which later expressions depend on it?",
+    "body": "fields := strings.Fields(\"WARN   slow\")\nfmt.Println(len(fields), fields[0])",
+    "output": "2 WARN",
+    "change": "Replace WARN   slow with INFO. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"strings\"\n)\n",
+    "edit": {
+      "before": "WARN   slow",
+      "after": "INFO",
+      "changed": "1 INFO"
+    }
+  },
+  "quiz": {
+    "recall": "Which strings function splits text on whitespace?",
+    "answer": "fields/strings.fields",
+    "edge": "How many fields does strings.Fields return for three spaces?",
+    "result": "0/zero",
+    "rubric": "Explain how to validate a record before counting it and handle blank lines."
+  }
+}

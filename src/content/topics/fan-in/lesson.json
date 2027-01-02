@@ -1,0 +1,48 @@
+{
+  "id": "merge",
+  "exercise": {
+    "id": "merge",
+    "title": "Fan-in and leak prevention",
+    "signature": "func merge(ctx context.Context, inputs ...<-chan int) <-chan int",
+    "goal": "Forward every input to a single output. Close it when all inputs end or context is cancelled. A silent input must not block others.",
+    "concept": "Each forwarder needs a cancellation path while receiving and sending. Only the coordinator closes the shared output.",
+    "example": "go func(){ wg.Wait(); close(out) }()",
+    "hints": [
+      "What releases a sender when the consumer leaves?",
+      "Select on ctx.Done() during both the read and write."
+    ],
+    "test": "ctx,cancel:=context.WithCancel(context.Background());defer cancel();a,b:=make(chan int),make(chan int,1);b<-7;close(b);out:=merge(ctx,a,b);if v:=<-out;v!=7{t.Fatalf(\"got %v, want 7 despite silent first input\",v)};cancel();if _,ok:=<-out;ok{t.Fatal(\"Close after cancellation\")};x,y:=make(chan int,1),make(chan int,1);x<-1;y<-2;close(x);close(y);var got []int;for v:=range merge(context.Background(),x,y){got=append(got,v)};slices.Sort(got);if !slices.Equal(got,[]int{1,2}){t.Fatal(\"Expected both inputs\",got)}",
+    "imports": ["context", "slices"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"context\"\n\t\"sync\"\n)\n\nfunc merge(ctx context.Context, inputs ...<-chan int) <-chan int {\n\tout := make(chan int)\n\tvar wg sync.WaitGroup\n\tfor _, in := range inputs {\n\t\twg.Add(1)\n\t\tgo func(c <-chan int) {\n\t\t\tdefer wg.Done()\n\t\t\tfor {\n\t\t\t\tselect {\n\t\t\t\tcase <-ctx.Done():\n\t\t\t\t\treturn\n\t\t\t\tcase v, ok := <-c:\n\t\t\t\t\tif !ok {\n\t\t\t\t\t\treturn\n\t\t\t\t\t}\n\t\t\t\t\tselect {\n\t\t\t\t\tcase out <- v:\n\t\t\t\t\tcase <-ctx.Done():\n\t\t\t\t\t\treturn\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}(in)\n\t}\n\tgo func() { wg.Wait(); close(out) }()\n\treturn out\n}\n",
+  "example": {
+    "purpose": "Wait for both input streams",
+    "syntax": "Both inputs are buffered here. With unknown arrival order a select can receive whichever input is ready.",
+    "detail": "Trace the effect of changing b <- 7. Which later expressions depend on it?",
+    "body": "a,b := make(chan int,1),make(chan int,1)\na <- 3\nb <- 7\nfmt.Println(<-a + <-b)",
+    "output": "10",
+    "change": "Replace b <- 7 with b <- 2. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "b <- 7",
+      "after": "b <- 2",
+      "changed": "5"
+    }
+  },
+  "quiz": {
+    "recall": "What pattern combines several inputs into one output?",
+    "answer": "fan-in/fan in/fanin",
+    "edge": "Is closing the output safe while another worker may still send?",
+    "result": "no/false",
+    "rubric": "Explain waiting for every sender and cancellation when consumers leave."
+  },
+  "targets": [
+    [
+      "in:=make(chan int,1);in<-5;close(in);fmt.Print(<-merge(context.Background(),in))",
+      "5",
+      "Forward the buffered value even though the sender has closed its channel.",
+      true
+    ]
+  ]
+}

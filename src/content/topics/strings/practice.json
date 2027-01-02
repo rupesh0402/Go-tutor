@@ -1,0 +1,48 @@
+{
+  "lesson": "letters",
+  "parameters": "s string",
+  "inputs": ["\"Go界\"", "\"\"", "\"éa\"", "\"🙂\"", "\"a b\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "bytes",
+      "goal": "Measure storage in bytes.",
+      "imports": [],
+      "solution": "func solve(s string) int { return len(s) }",
+      "expected": ["5", "0", "3", "4", "3"],
+      "hint": "len on a Go string counts bytes."
+    },
+    {
+      "id": "runes",
+      "goal": "Count iterations of range over the string.",
+      "imports": [],
+      "solution": "func solve(s string) int {\n\tn := 0\n\tfor range s {\n\t\tn++\n\t}\n\treturn n\n}",
+      "expected": ["3", "0", "2", "1", "3"],
+      "hint": "Each pass through range consumes one encoded code point. Count the passes."
+    },
+    {
+      "id": "extra",
+      "goal": "How many more bytes than code points does this string use?",
+      "imports": ["unicode/utf8"],
+      "solution": "func solve(s string) int { return len(s) - utf8.RuneCountInString(s) }",
+      "expected": ["2", "0", "1", "3", "0"],
+      "hint": "Subtract the number of runes from the storage size."
+    },
+    {
+      "id": "offsets",
+      "goal": "Collect each rune’s starting byte offset.",
+      "imports": [],
+      "solution": "func solve(s string) []int {\n\tvar r []int\n\tfor i := range s {\n\t\tr = append(r, i)\n\t}\n\treturn r\n}",
+      "expected": ["[0 1 2]", "[]", "[0 2]", "[0]", "[0 1 2]"],
+      "hint": "The first variable of range is a byte index. Append it once per iteration."
+    },
+    {
+      "id": "reverse",
+      "goal": "Reverse by code point without splitting UTF-8 bytes.",
+      "imports": ["slices"],
+      "solution": "func solve(s string) string { r := []rune(s); slices.Reverse(r); return string(r) }",
+      "expected": ["界oG", "", "aé", "🙂", "b a"],
+      "hint": "Convert to []rune first. Swap from opposite ends towards the centre, then convert back."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "lesson": "phantom",
+  "parameters": "code int",
+  "inputs": ["0", "1", "-1", "4", "2"],
+  "support": "type Fault struct{ Code int }\n\nfunc (f *Fault) Error() string { return fmt.Sprintf(\"fault %d\", f.Code) }\nfunc validate(n int) error {\n\tif n == 0 {\n\t\treturn nil\n\t}\n\treturn &Fault{n}\n}",
+  "tasks": [
+    {
+      "id": "success",
+      "goal": "Return true only for a nil error from validate.",
+      "imports": ["fmt"],
+      "solution": "func solve(code int) bool { return validate(code) == nil }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "message",
+      "goal": "Read the error message or return success if nil.",
+      "imports": ["fmt"],
+      "solution": "func solve(code int) string {\n\tif e := validate(code); e != nil {\n\t\treturn e.Error()\n\t}\n\treturn \"success\"\n}",
+      "expected": ["success", "fault 1", "fault -1", "fault 4", "fault 2"]
+    },
+    {
+      "id": "wrapped",
+      "goal": "Prefix a failure with save and a colon using %w. Return ok for success.",
+      "imports": ["fmt"],
+      "solution": "func solve(code int) string {\n\tif e := validate(code); e != nil {\n\t\treturn fmt.Errorf(\"save: %w\", e).Error()\n\t}\n\treturn \"ok\"\n}",
+      "expected": [
+        "ok",
+        "save: fault 1",
+        "save: fault -1",
+        "save: fault 4",
+        "save: fault 2"
+      ]
+    },
+    {
+      "id": "recover",
+      "goal": "Use errors.As to retrieve the fault code. Return 99 when absent.",
+      "imports": ["fmt", "errors"],
+      "solution": "func solve(code int) int {\n\tvar f *Fault\n\tif errors.As(validate(code), &f) {\n\t\treturn f.Code\n\t}\n\treturn 99\n}",
+      "expected": ["99", "1", "-1", "4", "2"]
+    },
+    {
+      "id": "identity",
+      "goal": "When validation fails check whether wrapping preserves the exact original error via errors.Is. Return false on success.",
+      "imports": ["fmt", "errors"],
+      "solution": "func solve(code int) bool {\n\te := validate(code)\n\treturn e != nil && errors.Is(fmt.Errorf(\"request: %w\", e), e)\n}",
+      "expected": ["false", "true", "true", "true", "true"]
+    }
+  ]
+}

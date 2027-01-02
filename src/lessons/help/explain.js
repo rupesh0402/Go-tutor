@@ -271,7 +271,7 @@ function explain(raw, source = '', lesson = {}, failures = 0) {
   const audit =
     lesson.fn === 'audit' && /missing return|not enough return values/.test(raw)
   const match = audit
-    ? require('../../content/audit-help').diagnostic
+    ? require('../../content/topics/log-classification/audit').diagnostic
     : rules.find(([pattern]) => pattern.test(raw))
   const [, title, meaning, fix, example] = match || [
     null,

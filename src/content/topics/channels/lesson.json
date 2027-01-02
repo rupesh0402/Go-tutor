@@ -1,0 +1,43 @@
+{
+  "id": "receive",
+  "exercise": {
+    "id": "receive",
+    "title": "Channels",
+    "signature": "func receive(in <-chan int) int",
+    "goal": "Sum all values until the channel closes.",
+    "concept": "A channel transfers typed values. The arrow before chan means receive-only. A range loop ends after closure and buffered values drain.",
+    "example": "for msg := range inbox { fmt.Println(msg) }",
+    "hints": [
+      "How do you distinguish zero from channel closure?",
+      "Accumulate values in a range loop and return after it ends."
+    ],
+    "test": "c:=make(chan int,3);c<-3;c<-0;c<-4;close(c);if receive(c)!=7||receive(c)!=0{t.Fatal(\"Drain all values including zero\")}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc receive(in <-chan int) int {\n\ttotal := 0\n\tfor n := range in {\n\t\ttotal += n\n\t}\n\treturn total\n}\n",
+  "example": {
+    "purpose": "Transfer values between independent tasks",
+    "syntax": "A goroutine runs a function concurrently. A channel transports values of one type. ch <- n sends, <-ch receives and <-chan int as a parameter permits only receiving.",
+    "detail": "A buffered channel holds values before a receiver is ready. Closing ends future sends. range drains queued values before it stops. The sender should close the channel.",
+    "body": "ch := make(chan int, 2)\nch <- 4\nch <- 0\nclose(ch)\nfor v := range ch {\n    fmt.Println(v)\n}",
+    "output": "4\n0",
+    "change": "Remove close and predict what happens after both values are read. Restore it before the next experiment.",
+    "link": "context.WithCancel"
+  },
+  "quiz": {
+    "recall": "Which operator receives a channel value?",
+    "answer": "<-",
+    "edge": "A closed channel still holds one queued zero. Is ok true on the first receive?",
+    "result": "yes/true",
+    "rubric": "Drain buffered values first. Only a closed, empty channel returns false."
+  },
+  "targets": [
+    [
+      "ch := make(chan int, 2)\nch <- 4\nch <- 7\nclose(ch)\nfmt.Println(receive(ch))",
+      "11",
+      "Read both values, then stop when the closed channel is empty.",
+      true
+    ]
+  ]
+}

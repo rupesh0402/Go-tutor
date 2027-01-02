@@ -1,0 +1,43 @@
+{
+  "lesson": "parallel",
+  "parameters": "n int",
+  "inputs": ["3", "0", "7", "1", "5"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "serial",
+      "goal": "Increment a counter n times in one goroutine.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\ttotal := 0\n\tfor range n {\n\t\ttotal++\n\t}\n\treturn total\n}",
+      "expected": ["3", "0", "7", "1", "5"]
+    },
+    {
+      "id": "mutex",
+      "goal": "Use a mutex around an increment of 2 repeated n times.",
+      "imports": ["sync"],
+      "solution": "func solve(n int) int {\n\tvar mu sync.Mutex\n\ttotal := 0\n\tfor range n {\n\t\tmu.Lock()\n\t\ttotal += 2\n\t\tmu.Unlock()\n\t}\n\treturn total\n}",
+      "expected": ["6", "0", "14", "2", "10"]
+    },
+    {
+      "id": "wait",
+      "goal": "Let one goroutine double n and wait with sync.WaitGroup before reading.",
+      "imports": ["sync"],
+      "solution": "func solve(n int) int {\n\tvar g sync.WaitGroup\n\tv := 0\n\tg.Add(1)\n\tgo func() { defer g.Done(); v = n * 2 }()\n\tg.Wait()\n\treturn v\n}",
+      "expected": ["6", "0", "14", "2", "10"]
+    },
+    {
+      "id": "atomic",
+      "goal": "Start n workers adding 3 to an atomic.Int64 and wait for them.",
+      "imports": ["sync", "sync/atomic"],
+      "solution": "func solve(n int) int64 {\n\tvar v atomic.Int64\n\tvar g sync.WaitGroup\n\tfor range n {\n\t\tg.Add(1)\n\t\tgo func() { defer g.Done(); v.Add(3) }()\n\t}\n\tg.Wait()\n\treturn v.Load()\n}",
+      "expected": ["9", "0", "21", "3", "15"]
+    },
+    {
+      "id": "sum",
+      "goal": "Have n goroutines add indexes 0 through n-1 under a shared mutex. Wait before returning.",
+      "imports": ["sync"],
+      "solution": "func solve(n int) int {\n\tvar g sync.WaitGroup\n\tvar mu sync.Mutex\n\tv := 0\n\tfor i := range n {\n\t\tg.Add(1)\n\t\tgo func() { defer g.Done(); mu.Lock(); v += i; mu.Unlock() }()\n\t}\n\tg.Wait()\n\treturn v\n}",
+      "expected": ["3", "0", "21", "0", "10"]
+    }
+  ]
+}

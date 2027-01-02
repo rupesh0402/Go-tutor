@@ -79,10 +79,13 @@ function register(
     })
     drafts.set(doc, {
       lesson: origin || {},
+      writing: item.grade ? item : undefined,
       expected: item.output,
       title: item.title,
       task: item.task + '\n\nExpected output\n' + item.output,
-      step: 'Your original file stays unchanged. Scratch runs do not count toward your score.',
+      step: item.grade
+        ? 'Write solve, then choose Run experiment. Passing all cases earns one practice point. Keep the practice question open.'
+        : 'Your original file stays unchanged. Scratch runs do not count toward your score.',
       actions: origin ? ['runExperiment', 'return'] : ['runExperiment'],
     })
     await ui.showTextDocument(doc, {
@@ -119,6 +122,16 @@ function register(
     draft.busy = true
     refresh()
     try {
+      if (draft.writing) {
+        await draft.writing.grade(source)
+        if (doc.version !== version) return
+        const saved = await draft.writing.report(true)
+        draft.step = saved
+          ? 'All cases passed. Continue in the practice panel.'
+          : 'All cases passed. The question changed, so the score stayed the same.'
+        draft.diagnosis = undefined
+        return
+      }
       const output = await run(source)
       if (doc.version !== version) return
       const example = examples[draft.lesson.id]
@@ -134,6 +147,7 @@ function register(
       draft.diagnosis = undefined
     } catch (error) {
       if (doc.version !== version) return
+      if (draft.writing) await draft.writing.report(false)
       draft.diagnosis = require('../help/explain').explain(
         error.message,
         source,
@@ -163,7 +177,7 @@ function register(
   function model() {
     const draft = drafts.get(current())
     if (!draft) return
-    const { lesson, ...view } = draft
+    const { lesson, writing, ...view } = draft
     return view
   }
   return { execute, model, openPractice }

@@ -1,0 +1,43 @@
+{
+  "lesson": "send",
+  "parameters": "n int",
+  "inputs": ["1", "0", "2", "-1", "7"],
+  "support": "func request(n int) context.Context {\n\tctx, cancel := context.WithCancel(context.Background())\n\tif n <= 0 {\n\t\tcancel()\n\t}\n\treturn ctx\n}",
+  "tasks": [
+    {
+      "id": "canceled",
+      "goal": "Test whether the request already has an error.",
+      "imports": ["context"],
+      "solution": "func solve(n int) bool { return request(n).Err() != nil }",
+      "expected": ["false", "true", "false", "true", "false"]
+    },
+    {
+      "id": "cause",
+      "goal": "Use errors.Is to check for context.Canceled.",
+      "imports": ["context", "errors"],
+      "solution": "func solve(n int) bool { return errors.Is(request(n).Err(), context.Canceled) }",
+      "expected": ["false", "true", "false", "true", "false"]
+    },
+    {
+      "id": "done",
+      "goal": "Poll Done without blocking. Return stopped or active.",
+      "imports": ["context"],
+      "solution": "func solve(n int) string {\n\tselect {\n\tcase <-request(n).Done():\n\t\treturn \"stopped\"\n\tdefault:\n\t\treturn \"active\"\n\t}\n}",
+      "expected": ["active", "stopped", "active", "stopped", "active"]
+    },
+    {
+      "id": "skip",
+      "goal": "Skip canceled work by returning -1. Otherwise send n into a one-slot channel and read it back.",
+      "imports": ["context"],
+      "solution": "func solve(n int) int {\n\tif request(n).Err() != nil {\n\t\treturn -1\n\t}\n\tout := make(chan int, 1)\n\tout <- n\n\treturn <-out\n}",
+      "expected": ["1", "-1", "2", "-1", "7"]
+    },
+    {
+      "id": "child",
+      "goal": "Derive a child, cancel the child, then report whether the parent remains active.",
+      "imports": ["context"],
+      "solution": "func solve(n int) bool {\n\tp := request(n)\n\t_, cancel := context.WithCancel(p)\n\tcancel()\n\treturn p.Err() == nil\n}",
+      "expected": ["true", "false", "true", "false", "true"]
+    }
+  ]
+}

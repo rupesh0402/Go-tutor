@@ -1,0 +1,47 @@
+{
+  "id": "reflecttags",
+  "exercise": {
+    "id": "reflecttags",
+    "title": "Inspect a struct schema",
+    "signature": "func keys(v any) []string",
+    "goal": "Use reflect to list exported struct fields in declaration order. Use the json name before a comma, fall back to the field name and skip \"-\". Return nil for non-structs.",
+    "concept": "StructField exposes export status and tags. Inspect the type without reading private values.",
+    "example": "field := reflect.TypeOf(v).Field(0)",
+    "hints": [
+      "Guard nil before calling Kind.",
+      "Check IsExported and split Tag.Get(\"json\") with strings.Cut."
+    ],
+    "test": "x := struct {\n\tID      int \"json:\\\"id,omitempty\\\"\"\n\tSkip    int \"json:\\\"-\\\"\"\n\tName    string\n\tprivate int\n}{}\nif !slices.Equal(keys(x), []string{\"id\", \"Name\"}) || keys(nil) != nil || keys(7) != nil {\n\tt.Fatal(\"Check export status, json options and non-struct values\")\n}",
+    "imports": ["slices"],
+    "support": "",
+    "repair": "package main\n\nimport (\n\t\"reflect\"\n\t\"strings\"\n)\n\nfunc keys(v any) []string {\n\tt := reflect.TypeOf(v)\n\tif t == nil || t.Kind() != reflect.Struct {\n\t\treturn nil\n\t}\n\tvar out []string\n\tfor i := 0; i < t.NumField(); i++ {\n\t\tf := t.Field(i)\n\t\tif !f.IsExported() {\n\t\t\tcontinue\n\t\t}\n\t\tn, _, _ := strings.Cut(f.Tag.Get(\"json\"), \",\")\n\t\tif n == \"-\" {\n\t\t\tcontinue\n\t\t}\n\t\tif n == \"\" {\n\t\t\tn = f.Name\n\t\t}\n\t\tout = append(out, n)\n\t}\n\treturn out\n}\n"
+  },
+  "example": {
+    "purpose": "Read metadata from a field",
+    "syntax": "Field(0) describes the first declared field. Tag.Get selects the named metadata.",
+    "detail": "Trace the effect of changing \"name\". Which later expressions depend on it?",
+    "body": "t := reflect.TypeOf(struct{ Name string `json:\"name\"` }{})\nfmt.Println(t.Field(0).Tag.Get(\"json\"))",
+    "output": "name",
+    "change": "Replace \"name\" with \"title\". Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"reflect\"\n)\n",
+    "edit": {
+      "before": "\"name\"",
+      "after": "\"title\"",
+      "changed": "title"
+    }
+  },
+  "quiz": {
+    "recall": "Which standard package inspects Go types at runtime?",
+    "answer": "reflect",
+    "edge": "Does calling NumField on a non-struct type panic?",
+    "result": "yes/true",
+    "rubric": "Check the reflected kind before inspecting fields and account for pointer inputs."
+  },
+  "targets": [
+    [
+      "keys(struct{ID int; Name string}{})",
+      "[ID Name]",
+      "Both exported fields keep their names when no tags are given."
+    ]
+  ]
+}

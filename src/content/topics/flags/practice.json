@@ -1,0 +1,49 @@
+{
+  "lesson": "flags",
+  "parameters": "args []string",
+  "inputs": [
+    "[]string{\"-name\",\"Ada\"}",
+    "nil",
+    "[]string{\"-name=Jo\",\"extra\"}",
+    "[]string{\"-bad\"}",
+    "[]string{\"-name=\"}"
+  ],
+  "support": "func options() *flag.FlagSet {\n\tf := flag.NewFlagSet(\"demo\", flag.ContinueOnError)\n\tf.SetOutput(io.Discard)\n\treturn f\n}",
+  "tasks": [
+    {
+      "id": "parse",
+      "goal": "Register a string flag name and report whether parsing succeeds.",
+      "imports": ["io", "flag"],
+      "solution": "func solve(args []string) bool { f := options(); f.String(\"name\", \"\", \"\"); return f.Parse(args) == nil }",
+      "expected": ["true", "true", "true", "false", "true"]
+    },
+    {
+      "id": "value",
+      "goal": "Read the name flag with default guest. Return invalid for parse errors.",
+      "imports": ["io", "flag"],
+      "solution": "func solve(args []string) string {\n\tf := options()\n\ts := f.String(\"name\", \"guest\", \"\")\n\tif f.Parse(args) != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn *s\n}",
+      "expected": ["Ada", "guest", "Jo", "invalid", ""]
+    },
+    {
+      "id": "rest",
+      "goal": "Count positional arguments after parsing name. Return -1 on error.",
+      "imports": ["io", "flag"],
+      "solution": "func solve(args []string) int {\n\tf := options()\n\tf.String(\"name\", \"\", \"\")\n\tif f.Parse(args) != nil {\n\t\treturn -1\n\t}\n\treturn f.NArg()\n}",
+      "expected": ["0", "0", "1", "-1", "0"]
+    },
+    {
+      "id": "explicit",
+      "goal": "Count explicitly supplied flags with NFlag after parsing name, or -1 on error.",
+      "imports": ["io", "flag"],
+      "solution": "func solve(args []string) int {\n\tf := options()\n\tf.String(\"name\", \"\", \"\")\n\tif f.Parse(args) != nil {\n\t\treturn -1\n\t}\n\treturn f.NFlag()\n}",
+      "expected": ["1", "0", "1", "-1", "1"]
+    },
+    {
+      "id": "strict",
+      "goal": "Require a valid nonempty name and no positional arguments.",
+      "imports": ["io", "flag"],
+      "solution": "func solve(args []string) bool {\n\tf := options()\n\tp := f.String(\"name\", \"\", \"\")\n\treturn f.Parse(args) == nil && *p != \"\" && f.NArg() == 0\n}",
+      "expected": ["true", "false", "false", "false", "false"]
+    }
+  ]
+}

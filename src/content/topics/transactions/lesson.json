@@ -1,0 +1,48 @@
+{
+  "id": "transaction",
+  "exercise": {
+    "id": "transaction",
+    "title": "SQL transaction boundaries",
+    "signature": "func transaction(ctx context.Context, tx Tx, name string) error",
+    "goal": "Define Tx with ExecContext(context.Context,string,...any) (sql.Result,error), Commit() error and Rollback() error. Execute INSERT INTO users(name) VALUES (?) with a bound name. Commit on success and rollback if execution fails. Preserve error causes.",
+    "concept": "The caller starts a transaction. Bind values using driver placeholders. Defer rollback for early returns. A completed sql.Tx rejects a second finalization.",
+    "example": "_, err := tx.ExecContext(ctx, query, arg)",
+    "hints": [
+      "Where do the parameters belong?",
+      "Use database/sql and context. Pass name separately, handle the error and return the commit result."
+    ],
+    "test": "for _,fail:=range []string{\"\",\"exec\",\"commit\"}{x:=&fakeTx{fail:fail};e:=transaction(context.Background(),x,\"O'Neil\");if x.q!=\"INSERT INTO users(name) VALUES (?)\"||!reflect.DeepEqual(x.args,[]any{\"O'Neil\"}){t.Fatal(\"Pass the exact statement and a separate name\")};if fail!=\"\"&&!errors.Is(e,errTx)||fail==\"\"&&e!=nil{t.Fatal(\"Wrong error for\",fail)};if fail==\"exec\"&&(!x.rolled||x.committed)||fail!=\"exec\"&&!x.committed{t.Fatal(\"Check finalization\",fail)}}",
+    "imports": ["context", "database/sql", "errors", "reflect"],
+    "support": "var errTx=errors.New(\"database failure\")\ntype fakeTx struct{q,fail string;args []any;committed,rolled bool}\nfunc(x *fakeTx)ExecContext(ctx context.Context,q string,a ...any)(sql.Result,error){x.q=q;x.args=a;if x.fail==\"exec\"{return nil,errTx};return nil,nil}\nfunc(x *fakeTx)Commit()error{x.committed=true;if x.fail==\"commit\"{return errTx};return nil}\nfunc(x *fakeTx)Rollback()error{x.rolled=true;return nil}"
+  },
+  "answer": "package main\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"fmt\"\n)\n\ntype Tx interface {\n\tExecContext(context.Context, string, ...any) (sql.Result, error)\n\tCommit() error\n\tRollback() error\n}\n\nfunc transaction(ctx context.Context, tx Tx, name string) error {\n\tdefer tx.Rollback()\n\t_, err := tx.ExecContext(ctx, \"INSERT INTO users(name) VALUES (?)\", name)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"insert user: %w\", err)\n\t}\n\treturn tx.Commit()\n}\n",
+  "example": {
+    "purpose": "Trace a simplified commit decision",
+    "syntax": "This models a commit decision in memory. A real transaction can fail at Commit too, so inspect its error.",
+    "detail": "Trace the effect of changing := true. Which later expressions depend on it?",
+    "body": "pending := 25\nsaved := 0\nsuccess := true\nif success { saved = pending }\nfmt.Println(saved)",
+    "output": "25",
+    "change": "Replace := true with := false. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": ":= true",
+      "after": ":= false",
+      "changed": "0"
+    }
+  },
+  "quiz": {
+    "recall": "Which transaction method makes changes permanent on success?",
+    "answer": "Commit/tx.Commit",
+    "edge": "Should a transaction commit if its second required update fails?",
+    "result": "no/false",
+    "rubric": "Explain atomicity, rollback and checking the commit result."
+  },
+  "targets": [
+    [
+      "tx:=new(fakeTx);err:=transaction(context.Background(),tx,\"Ada\");fmt.Println(tx.committed,err)",
+      "true <nil>",
+      "The test double accepts the insert. Commit the transaction once.",
+      true
+    ]
+  ]
+}

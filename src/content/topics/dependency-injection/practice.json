@@ -1,0 +1,49 @@
+{
+  "lesson": "mockstore",
+  "parameters": "id int",
+  "inputs": ["1", "0", "2", "-1", "9"],
+  "support": "type Store interface {\n\tName(context.Context, int) (string, error)\n}\ntype Fake struct{ Calls int }\n\nfunc (f *Fake) Name(ctx context.Context, id int) (string, error) {\n\tf.Calls++\n\tif ctx.Err() != nil {\n\t\treturn \"\", ctx.Err()\n\t}\n\tif id <= 0 {\n\t\treturn \"\", errors.New(\"missing\")\n\t}\n\treturn fmt.Sprint(\"user\", id), nil\n}",
+  "tasks": [
+    {
+      "id": "name",
+      "goal": "Call a fresh Fake with context.Background. Return the name or empty text.",
+      "imports": ["fmt", "context", "errors"],
+      "solution": "func solve(id int) string { f := &Fake{}; v, _ := f.Name(context.Background(), id); return v }",
+      "expected": ["user1", "", "user2", "", "user9"]
+    },
+    {
+      "id": "found",
+      "goal": "Assign a Fake pointer to a Store interface. Report lookup success.",
+      "imports": ["fmt", "context", "errors"],
+      "solution": "func solve(id int) bool {\n\tvar s Store = &Fake{}\n\t_, e := s.Name(context.Background(), id)\n\treturn e == nil\n}",
+      "expected": ["true", "false", "true", "false", "true"]
+    },
+    {
+      "id": "calls",
+      "goal": "Skip lookup for nonpositive IDs. Otherwise call once. Return the number of calls.",
+      "imports": ["fmt", "context", "errors"],
+      "solution": "func solve(id int) int {\n\tf := &Fake{}\n\tif id > 0 {\n\t\tf.Name(context.Background(), id)\n\t}\n\treturn f.Calls\n}",
+      "expected": ["1", "0", "1", "0", "1"]
+    },
+    {
+      "id": "wrap",
+      "goal": "Wrap failures with lookup and a colon, returning the message. Otherwise return the name.",
+      "imports": ["fmt", "context", "errors"],
+      "solution": "func solve(id int) string {\n\tv, e := new(Fake).Name(context.Background(), id)\n\tif e != nil {\n\t\treturn fmt.Errorf(\"lookup: %w\", e).Error()\n\t}\n\treturn v\n}",
+      "expected": [
+        "user1",
+        "lookup: missing",
+        "user2",
+        "lookup: missing",
+        "user9"
+      ]
+    },
+    {
+      "id": "cancel",
+      "goal": "Cancel a fresh context for odd IDs before lookup. Check for context.Canceled.",
+      "imports": ["fmt", "context", "errors"],
+      "solution": "func solve(id int) bool {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tif id%2 != 0 {\n\t\tcancel()\n\t}\n\t_, e := new(Fake).Name(ctx, id)\n\treturn errors.Is(e, context.Canceled)\n}",
+      "expected": ["true", "false", "false", "true", "true"]
+    }
+  ]
+}

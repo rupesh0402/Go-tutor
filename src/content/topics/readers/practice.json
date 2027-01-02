@@ -1,0 +1,49 @@
+{
+  "lesson": "reader",
+  "parameters": "s string",
+  "inputs": [
+    "\"a\\n\\nb\"",
+    "\"\"",
+    "\" \\n hi\\n\"",
+    "\"one\"",
+    "\"x\\ny\\nz\\n\""
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "bytes",
+      "goal": "Read everything with io.ReadAll and count bytes.",
+      "imports": ["strings", "io"],
+      "solution": "func solve(s string) int { data, _ := io.ReadAll(strings.NewReader(s)); return len(data) }",
+      "expected": ["4", "0", "6", "3", "6"]
+    },
+    {
+      "id": "lines",
+      "goal": "Count lines with bufio.Scanner, including the final unterminated line.",
+      "imports": ["strings", "bufio"],
+      "solution": "func solve(s string) int {\n\tsc := bufio.NewScanner(strings.NewReader(s))\n\tn := 0\n\tfor sc.Scan() {\n\t\tn++\n\t}\n\treturn n\n}",
+      "expected": ["3", "0", "2", "1", "3"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the first line or empty text if there is none.",
+      "imports": ["strings", "bufio"],
+      "solution": "func solve(s string) string {\n\tsc := bufio.NewScanner(strings.NewReader(s))\n\tif sc.Scan() {\n\t\treturn sc.Text()\n\t}\n\treturn \"\"\n}",
+      "expected": ["a", "", " ", "one", "x"]
+    },
+    {
+      "id": "nonblank",
+      "goal": "Count lines remaining after skipping whitespace-only lines.",
+      "imports": ["strings", "bufio"],
+      "solution": "func solve(s string) int {\n\tsc := bufio.NewScanner(strings.NewReader(s))\n\tn := 0\n\tfor sc.Scan() {\n\t\tif strings.TrimSpace(sc.Text()) != \"\" {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "1", "1", "3"]
+    },
+    {
+      "id": "tokens",
+      "goal": "Set the scanner to ScanWords and count tokens.",
+      "imports": ["strings", "bufio"],
+      "solution": "func solve(s string) int {\n\tsc := bufio.NewScanner(strings.NewReader(s))\n\tsc.Split(bufio.ScanWords)\n\tn := 0\n\tfor sc.Scan() {\n\t\tn++\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "1", "1", "3"]
+    }
+  ]
+}

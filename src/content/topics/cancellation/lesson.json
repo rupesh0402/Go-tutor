@@ -1,0 +1,48 @@
+{
+  "id": "send",
+  "exercise": {
+    "id": "send",
+    "title": "Cancellation",
+    "signature": "func send(ctx context.Context,out chan<- int,n int) error",
+    "goal": "Send n or return ctx.Err() when cancellation unblocks a waiting sender.",
+    "concept": "A blocked goroutine can leak if its peer leaves. select waits for a ready case. Context cancellation closes Done().",
+    "example": "select { case <-ctx.Done(): return ctx.Err(); case <-ready: return nil }",
+    "hints": [
+      "Can a cancellation check before a blocking send prevent a leak?",
+      "Put the send and <-ctx.Done() in the same select."
+    ],
+    "test": "ctx,cancel:=context.WithCancel(context.Background());defer cancel();c:=make(chan int,1);if send(ctx,c,4)!=nil||<-c!=4{t.Fatal(\"Send the value\")};cancel();if send(ctx,make(chan int),9)!=context.Canceled{t.Fatal(\"Honor cancellation\")}",
+    "imports": ["context"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport \"context\"\n\nfunc send(ctx context.Context, out chan<- int, n int) error {\n\tselect {\n\tcase <-ctx.Done():\n\t\treturn ctx.Err()\n\tcase out <- n:\n\t\treturn nil\n\t}\n}\n",
+  "example": {
+    "purpose": "Read the cancellation signal",
+    "syntax": "Cancellation closes Done. The error becomes available once cancellation is observed.",
+    "detail": "Trace the effect of changing cancel(). Which later expressions depend on it?",
+    "body": "ctx, cancel := context.WithCancel(context.Background())\ncancel()\nfmt.Println(ctx.Err()!=nil)",
+    "output": "true",
+    "change": "Replace cancel() with defer cancel(). Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"context\"\n)\n",
+    "edit": {
+      "before": "cancel()",
+      "after": "defer cancel()",
+      "changed": "false"
+    }
+  },
+  "quiz": {
+    "recall": "Which statement chooses among channel operations?",
+    "answer": "select",
+    "edge": "Can a send on a nil channel alone ever complete?",
+    "result": "no/false",
+    "rubric": "Explain how a cancellation case lets a blocked producer exit."
+  },
+  "targets": [
+    [
+      "out:=make(chan int,1);err:=send(context.Background(),out,7);fmt.Println(<-out,err)",
+      "7 <nil>",
+      "A free slot lets the send finish immediately.",
+      true
+    ]
+  ]
+}

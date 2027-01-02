@@ -1,0 +1,43 @@
+{
+  "lesson": "area",
+  "parameters": "w,h int",
+  "inputs": ["3,4", "0,5", "2,2", "7,1", "6,8"],
+  "support": "type Rect struct{ W, H int }\n\nfunc (r Rect) Area() int { return r.W * r.H }",
+  "tasks": [
+    {
+      "id": "width",
+      "goal": "Build a Rect with named fields and read W.",
+      "imports": [],
+      "solution": "func solve(w, h int) int { return Rect{W: w, H: h}.W }",
+      "expected": ["3", "0", "2", "7", "6"]
+    },
+    {
+      "id": "method",
+      "goal": "Call the provided Area method.",
+      "imports": [],
+      "solution": "func solve(w, h int) int { return Rect{w, h}.Area() }",
+      "expected": ["12", "0", "4", "7", "48"]
+    },
+    {
+      "id": "border",
+      "goal": "Use both fields to compute the perimeter.",
+      "imports": [],
+      "solution": "func solve(w, h int) int { r := Rect{w, h}; return 2 * (r.W + r.H) }",
+      "expected": ["14", "10", "8", "16", "28"]
+    },
+    {
+      "id": "square",
+      "goal": "Use the fields to check whether width equals height.",
+      "imports": [],
+      "solution": "func solve(w, h int) bool { r := Rect{w, h}; return r.W == r.H }",
+      "expected": ["false", "false", "true", "false", "false"]
+    },
+    {
+      "id": "scale",
+      "goal": "Double both fields of a local rectangle and return its new area.",
+      "imports": [],
+      "solution": "func solve(w, h int) int { r := Rect{w, h}; r.W *= 2; r.H *= 2; return r.Area() }",
+      "expected": ["48", "0", "16", "28", "192"]
+    }
+  ]
+}

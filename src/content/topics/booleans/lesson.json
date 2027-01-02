@@ -1,0 +1,39 @@
+{
+  "id": "even",
+  "exercise": {
+    "id": "even",
+    "title": "Booleans",
+    "signature": "func even(n int) bool",
+    "goal": "Report whether n is even.",
+    "concept": "A comparison produces a bool. The % operator gives the remainder after integer division.",
+    "example": "return n % 3 == 0 tests divisibility by 3.",
+    "hints": [
+      "What remainder does an even number leave?",
+      "Compare the remainder after dividing by 2 to zero."
+    ],
+    "test": "for n:=-101;n<=101;n++ {if got,want:=even(n),n%2==0;got!=want {t.Fatalf(\"even(%d) got %t, want %t\",n,got,want)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc even(n int) bool {\n\treturn n%2 == 0\n}\n",
+  "reviewAnswer": "package main\n\nfunc odd(n int) bool { return n%2 != 0 }\n",
+  "example": {
+    "purpose": "Turn arithmetic into a yes or no decision",
+    "syntax": "% is the remainder operator. == compares values and produces a bool. A single = assigns a value. Go conditions require a boolean.",
+    "detail": "!= means unequal. ! negates a boolean. && needs both sides true and || needs either. The second operand is skipped when the first decides the result.",
+    "body": "n := -5\nfmt.Println(n%2, n%2 != 0)",
+    "output": "-1 true",
+    "change": "Try zero. Why would comparing the remainder to 1 miss negative odd numbers?",
+    "link": "strconv.FormatBool"
+  },
+  "quiz": {
+    "recall": "Which operator gives the integer remainder?",
+    "answer": "%",
+    "edge": "What is -5 % 2 in Go?",
+    "result": "-1",
+    "rubric": "Remainder follows the dividend sign. Check oddness against zero instead of one."
+  },
+  "targets": [
+    ["even(-4)", "true", "A negative multiple of two still has remainder zero."]
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "flags",
+  "exercise": {
+    "id": "flags",
+    "title": "Runnable CLI · flags and streams",
+    "signature": "func run(args []string, out io.Writer) error",
+    "goal": "Parse -name using flag.NewFlagSet. Reject missing, empty or invalid flags. Write Hello, NAME! and a newline. Add main using os.Args[1:] and os.Stdout. Report failures on stderr and exit nonzero.",
+    "concept": "Use a fresh FlagSet with ContinueOnError to separate argument handling from process exit and make it testable.",
+    "example": "fs := flag.NewFlagSet(\"greet\", flag.ContinueOnError)",
+    "hints": [
+      "What happens if a library calls os.Exit during a test?",
+      "Keep os.Exit in main. Return parsing and writing errors from run."
+    ],
+    "test": "_=main;var b bytes.Buffer;if e:=run([]string{\"-name\",\"Ada\"},&b);e!=nil||b.String()!=\"Hello, Ada!\\n\"{t.Fatalf(\"got %q, %v\",b.String(),e)};for _,a:=range [][]string{nil,{\"-name\",\"\"},{\"-oops\"}}{if run(a,&b)==nil{t.Fatal(\"Expected argument error\",a)}}",
+    "imports": ["bytes"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"errors\"\n\t\"flag\"\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n)\n\nfunc run(args []string, out io.Writer) error {\n\tfs := flag.NewFlagSet(\"greet\", flag.ContinueOnError)\n\tfs.SetOutput(io.Discard)\n\tname := fs.String(\"name\", \"\", \"person to greet\")\n\tif err := fs.Parse(args); err != nil {\n\t\treturn err\n\t}\n\tif *name == \"\" || fs.NArg() != 0 {\n\t\treturn errors.New(\"expected -name NAME\")\n\t}\n\t_, err := fmt.Fprintf(out, \"Hello, %s!\\n\", *name)\n\treturn err\n}\nfunc main() {\n\tif err := run(os.Args[1:], os.Stdout); err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n}\n",
+  "example": {
+    "purpose": "Parse a flag without changing global options",
+    "syntax": "String returns a pointer. Parse changes the pointed-to value when the flag is present.",
+    "detail": "Trace the effect of changing \"-city=Oslo\". Which later expressions depend on it?",
+    "body": "fs := flag.NewFlagSet(\"demo\",flag.ContinueOnError)\ncity := fs.String(\"city\",\"Lima\",\"destination\")\nerr := fs.Parse([]string{\"-city=Oslo\"})\nfmt.Println(*city,err)",
+    "output": "Oslo <nil>",
+    "change": "Replace \"-city=Oslo\" with . Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"flag\"\n)\n",
+    "edit": {
+      "before": "\"-city=Oslo\"",
+      "after": "",
+      "changed": "Lima <nil>"
+    }
+  },
+  "quiz": {
+    "recall": "Which standard package parses command-line flags?",
+    "answer": "flag",
+    "edge": "Which standard stream usually receives diagnostics, stdout or stderr?",
+    "result": "stderr",
+    "rubric": "Separate output, diagnostics and status so callers can use each independently."
+  },
+  "targets": [
+    [
+      "_=run([]string{\"-name\",\"Ada\"},os.Stdout)",
+      "Hello, Ada!",
+      "Write the greeting once and finish the line.",
+      true
+    ]
+  ]
+}

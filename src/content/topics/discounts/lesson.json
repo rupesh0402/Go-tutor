@@ -1,0 +1,47 @@
+{
+  "id": "invoice",
+  "exercise": {
+    "id": "invoice",
+    "title": "Invoice calculator",
+    "signature": "func invoice(prices []int, discount int) (int, float64)",
+    "goal": "Ignore negative prices. Clamp discount to 0–100 percent. Return the valid item count and discounted total, including fractions. Add main() printing invoice([]int{10, 15, -1}, 10) with fmt.Println.",
+    "concept": "Combine range, conditions, short declarations, integer arithmetic, conversions and multiple returns. The command line should print 2 22.5.",
+    "example": "for _, n := range data { if n < 0 { continue }; sum += n }",
+    "hints": [
+      "Which entries count? What happens if you divide the percentage as integers?",
+      "Count zero-priced items. Convert the subtotal and remaining percentage to float64 before division."
+    ],
+    "test": "for _,c:=range []struct{p []int; d,n int; want float64}{{[]int{10,15,-1},10,2,22.5},{nil,0,0,0},{[]int{0,-2,3},-5,2,3},{[]int{7},150,1,0}}{n,v:=invoice(c.p,c.d);if n!=c.n||math.IsNaN(v)||math.Abs(v-c.want)>1e-8{t.Fatalf(\"invoice(%v,%d): got (%d,%v), want (%d,%v)\",c.p,c.d,n,v,c.n,c.want)}};_ = main",
+    "imports": ["math"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport \"fmt\"\n\nfunc invoice(prices []int, discount int) (int, float64) {\n\tcount, total := 0, 0\n\tfor _, price := range prices {\n\t\tif price < 0 {\n\t\t\tcontinue\n\t\t}\n\t\tcount++\n\t\ttotal += price\n\t}\n\tdiscount = max(0, min(discount, 100))\n\treturn count, float64(total) * float64(100-discount) / 100\n}\nfunc main() { fmt.Println(invoice([]int{10, 15, -1}, 10)) }\n",
+  "example": {
+    "purpose": "Keep cents in a discount calculation",
+    "syntax": "Converting before multiplication preserves a fractional result. For real money define a rounding policy.",
+    "detail": "Trace the effect of changing 0.5. Which later expressions depend on it?",
+    "body": "price := 5\nfmt.Println(float64(price) * 0.5)",
+    "output": "2.5",
+    "change": "Replace 0.5 with 0.25. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "0.5",
+      "after": "0.25",
+      "changed": "1.25"
+    }
+  },
+  "quiz": {
+    "recall": "What is 25 percent of 10?",
+    "answer": "2.5",
+    "edge": "How much remains after a 100 percent discount on 75?",
+    "result": "0/zero",
+    "rubric": "Explain filtering, subtotal and conversion before division."
+  },
+  "targets": [
+    [
+      "invoice([]int{10, 15, -1}, 10)",
+      "2 22.5",
+      "Two valid prices total 25. Take off 10 percent."
+    ]
+  ]
+}

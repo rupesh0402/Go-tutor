@@ -1,0 +1,48 @@
+{
+  "id": "escape",
+  "exercise": {
+    "id": "escape",
+    "title": "Escape analysis and pointer ownership",
+    "signature": "func pointers(nums []int) []*int",
+    "goal": "Return distinct pointers to copies of each value. Mutating one must not change the input or other results.",
+    "concept": "Go keeps an addressable value alive when it escapes its scope. Compiler diagnostics reveal placement for a specific build.",
+    "example": "v := 4; p := &v",
+    "hints": [
+      "Does taking &nums[i] share storage?",
+      "Copy each value inside the loop before taking its address."
+    ],
+    "test": "a := []int{5, 6}\np := pointers(a)\nif len(p) != 2 || *p[0] != 5 || *p[1] != 6 {\n\tt.Fatal(\"Preserve values\")\n}\n*p[0] = 0\nif a[0] != 5 || *p[1] != 6 {\n\tt.Fatal(\"Return independent pointers\")\n}",
+    "imports": [],
+    "support": "",
+    "repair": "package main\n\nfunc pointers(nums []int) []*int {\n\tout := make([]*int, len(nums))\n\tfor i, n := range nums {\n\t\tv := n\n\t\tout[i] = &v\n\t}\n\treturn out\n}\n"
+  },
+  "example": {
+    "purpose": "Return an address safely",
+    "syntax": "Two separate nonzero-sized variables have distinct addresses. Assigning the pointer changes which variable q reaches.",
+    "detail": "Trace the effect of changing *p = 7. Which later expressions depend on it?",
+    "body": "p,q := new(int),new(int)\n*p = 7\nfmt.Println(*q)",
+    "output": "0",
+    "change": "Replace *p = 7 with q = p; *p = 7. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "*p = 7",
+      "after": "q = p; *p = 7",
+      "changed": "7"
+    }
+  },
+  "quiz": {
+    "recall": "What analysis decides whether local storage can outlive a stack frame?",
+    "answer": "escape/escape analysis",
+    "edge": "Is returning a pointer to a Go local variable safe?",
+    "result": "yes/true",
+    "rubric": "Explain storage lifetime and why compiler allocation choices may vary."
+  },
+  "targets": [
+    [
+      "p:=pointers([]int{3,4});*p[0]=9;fmt.Println(*p[0],*p[1])",
+      "9 4",
+      "Changing the first copy must leave the second untouched.",
+      true
+    ]
+  ]
+}

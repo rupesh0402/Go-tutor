@@ -1,0 +1,48 @@
+{
+  "id": "server",
+  "exercise": {
+    "id": "server",
+    "title": "Capstone · concurrent HTTP service",
+    "signature": "func server(addr string) *http.Server",
+    "goal": "Return a server with the supplied address, a positive ReadHeaderTimeout and a private mux. POST /hits increments a synchronized counter and returns 204. GET /hits returns its decimal value. Other paths return 404. Add main on 127.0.0.1:8090 with graceful interrupt shutdown.",
+    "concept": "Go 1.22 ServeMux supports method patterns. Each server should own its state. Shutdown needs a deadline and must finish before main exits.",
+    "example": "mux.HandleFunc(\"GET /items\", handler)",
+    "hints": [
+      "What protects concurrent requests? What keeps main alive while active requests finish?",
+      "Use an atomic counter and a goroutine for ListenAndServe. Wait for an interrupt or server failure, then call Shutdown with a timeout."
+    ],
+    "test": "_=main;s:=server(\"127.0.0.1:0\");if s.Addr!=\"127.0.0.1:0\"||s.ReadHeaderTimeout<=0||s.Handler==nil{t.Fatal(\"Configure address, handler and header timeout\")};request:=func(m,p string)*httptest.ResponseRecorder{w:=httptest.NewRecorder();s.Handler.ServeHTTP(w,httptest.NewRequest(m,p,nil));return w};if request(\"GET\",\"/missing\").Code!=404{t.Fatal(\"Unknown path should be 404\")};if strings.TrimSpace(request(\"GET\",\"/hits\").Body.String())!=\"0\"{t.Fatal(\"Start at zero\")};var wg sync.WaitGroup;for i:=0;i<32;i++{wg.Add(1);go func(){defer wg.Done();if request(\"POST\",\"/hits\").Code!=204{t.Error(\"POST should return 204\")}}()};wg.Wait();if got:=strings.TrimSpace(request(\"GET\",\"/hits\").Body.String());got!=\"32\"{t.Fatalf(\"got %s, want 32\",got)}",
+    "imports": ["net/http/httptest", "strings", "sync"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"log\"\n\t\"net/http\"\n\t\"os\"\n\t\"os/signal\"\n\t\"sync/atomic\"\n\t\"time\"\n)\n\nfunc server(addr string) *http.Server {\n\tmux := http.NewServeMux()\n\tvar hits atomic.Int64\n\tmux.HandleFunc(\"POST /hits\", func(w http.ResponseWriter, r *http.Request) { hits.Add(1); w.WriteHeader(204) })\n\tmux.HandleFunc(\"GET /hits\", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, hits.Load()) })\n\treturn &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}\n}\nfunc main() {\n\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)\n\tdefer stop()\n\ts := server(\"127.0.0.1:8090\")\n\tdone := make(chan error, 1)\n\tgo func() { done <- s.ListenAndServe() }()\n\tselect {\n\tcase err := <-done:\n\t\tif !errors.Is(err, http.ErrServerClosed) {\n\t\t\tlog.Print(err)\n\t\t}\n\tcase <-ctx.Done():\n\t\tlimit, cancel := context.WithTimeout(context.Background(), 5*time.Second)\n\t\tdefer cancel()\n\t\tif err := s.Shutdown(limit); err != nil {\n\t\t\tlog.Print(err)\n\t\t}\n\t}\n}\n",
+  "example": {
+    "purpose": "Bound request header waiting time",
+    "syntax": "A header timeout bounds one stage of receiving a request. It does not set a deadline on handler work.",
+    "detail": "Trace the effect of changing 2*time. Which later expressions depend on it?",
+    "body": "s := http.Server{ReadHeaderTimeout:2*time.Second}\nfmt.Println(s.ReadHeaderTimeout)",
+    "output": "2s",
+    "change": "Replace 2*time with 5*time. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"net/http\"\n    \"time\"\n)\n",
+    "edit": {
+      "before": "2*time",
+      "after": "5*time",
+      "changed": "5s"
+    }
+  },
+  "quiz": {
+    "recall": "Which http.Server field limits time spent reading request headers?",
+    "answer": "ReadHeaderTimeout",
+    "edge": "Two successful POST increments start from zero. After both finish what count should GET return?",
+    "result": "2/two",
+    "rubric": "Explain routing, synchronization across requests and timeout protection."
+  },
+  "targets": [
+    [
+      "s:=server(\"127.0.0.1:0\");fmt.Print(s.ReadHeaderTimeout>0)",
+      "true",
+      "Set a positive header timeout before serving.",
+      true
+    ]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "retain",
+  "exercise": {
+    "id": "retain",
+    "title": "Release a large backing array",
+    "signature": "func prefix(data []byte, n int) []byte",
+    "goal": "Copy at most n bytes into an independent slice with capacity equal to its length. Treat negative n as zero.",
+    "concept": "A tiny subslice may keep a large allocation reachable. Limiting capacity alone does not release that allocation.",
+    "example": "dst := make([]byte, size)",
+    "hints": [
+      "Does a full slice expression copy bytes?",
+      "Clamp n before allocating and copying."
+    ],
+    "test": "src := []byte(\"abcdef\")\nv := prefix(src, 2)\nsrc[0] = 0\nif string(v) != \"ab\" || cap(v) != 2 || len(prefix(nil, -1)) != 0 || !bytes.Equal(prefix(src, 10), src) {\n\tt.Fatal(\"Check ownership, capacity and both boundaries\")\n}",
+    "imports": ["bytes"],
+    "support": "",
+    "repair": "package main\n\nfunc prefix(data []byte, n int) []byte {\n\tdst := make([]byte, max(0, min(n, len(data))))\n\tcopy(dst, data)\n\treturn dst\n}\n"
+  },
+  "example": {
+    "purpose": "Isolate a short byte sequence",
+    "syntax": "Clone owns separate bytes. TrimSpace returns a view and can retain the source array.",
+    "detail": "Trace the effect of changing bytes.Clone(data[:1]). Which later expressions depend on it?",
+    "body": "data := []byte(\"abc\")\npart := bytes.Clone(data[:1])\ndata[0] = 90\nfmt.Println(string(part))",
+    "output": "a",
+    "change": "Replace bytes.Clone(data[:1]) with bytes.TrimSpace(data[:1]). Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"bytes\"\n)\n",
+    "edit": {
+      "before": "bytes.Clone(data[:1])",
+      "after": "bytes.TrimSpace(data[:1])",
+      "changed": "Z"
+    }
+  },
+  "quiz": {
+    "recall": "Can a short subslice retain a large backing array?",
+    "answer": "yes/true",
+    "edge": "Does reducing only the capacity of a subslice release the original array?",
+    "result": "no/false",
+    "rubric": "Explain reachability and why copying a small retained portion can help."
+  },
+  "targets": [
+    [
+      "string(prefix([]byte(\"cache\"),3))",
+      "cac",
+      "Copy the first three bytes into separate storage."
+    ]
+  ]
+}

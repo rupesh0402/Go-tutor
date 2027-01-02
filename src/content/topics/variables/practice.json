@@ -1,0 +1,43 @@
+{
+  "lesson": "bill",
+  "parameters": "price,qty int",
+  "inputs": ["5,3", "8,0", "2,6", "7,2", "1,1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "subtotal",
+      "goal": "Declare a subtotal with := and return it.",
+      "imports": [],
+      "solution": "func solve(price, qty int) int { total := price * qty; return total }",
+      "expected": ["15", "0", "12", "14", "1"]
+    },
+    {
+      "id": "fixed",
+      "goal": "Declare a constant fee of 2 and add it once per order.",
+      "imports": [],
+      "solution": "func solve(price, qty int) int { const fee = 2; return price*qty + fee }",
+      "expected": ["17", "2", "14", "16", "3"]
+    },
+    {
+      "id": "packing",
+      "goal": "Add 1 per item for packing, including the first item.",
+      "imports": [],
+      "solution": "func solve(price, qty int) int { return (price + 1) * qty }",
+      "expected": ["18", "0", "18", "16", "2"]
+    },
+    {
+      "id": "voucher",
+      "goal": "Deduct a voucher worth 4 without going below zero.",
+      "imports": [],
+      "solution": "func solve(price, qty int) int { return max(0, price*qty-4) }",
+      "expected": ["11", "0", "8", "10", "0"]
+    },
+    {
+      "id": "shipping",
+      "goal": "Waive a delivery fee of 5 for subtotals of at least 12.",
+      "imports": [],
+      "solution": "func solve(price, qty int) int {\n\ttotal := price * qty\n\tif total < 12 {\n\t\ttotal += 5\n\t}\n\treturn total\n}",
+      "expected": ["15", "5", "12", "14", "6"]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "lesson": "limiter",
+  "parameters": "times []int64",
+  "inputs": [
+    "[]int64{0,0,1}",
+    "nil",
+    "[]int64{2,2,2}",
+    "[]int64{1,3,3,4}",
+    "[]int64{0}"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "buckets",
+      "goal": "Count distinct Unix seconds in the input.",
+      "imports": [],
+      "solution": "func solve(times []int64) int {\n\tm := map[int64]bool{}\n\tfor _, t := range times {\n\t\tm[t] = true\n\t}\n\treturn len(m)\n}",
+      "expected": ["2", "0", "1", "3", "1"]
+    },
+    {
+      "id": "peak",
+      "goal": "Return the maximum request count in any one second.",
+      "imports": [],
+      "solution": "func solve(times []int64) int {\n\tm := map[int64]int{}\n\tn := 0\n\tfor _, t := range times {\n\t\tm[t]++\n\t\tn = max(n, m[t])\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "3", "2", "1"]
+    },
+    {
+      "id": "refused",
+      "goal": "Count rejections with a two-request budget per second.",
+      "imports": [],
+      "solution": "func solve(times []int64) int {\n\tm := map[int64]int{}\n\tn := 0\n\tfor _, t := range times {\n\t\tm[t]++\n\t\tif m[t] > 2 {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["0", "0", "1", "0", "0"]
+    },
+    {
+      "id": "left",
+      "goal": "Return unused capacity in the final second for limit 3. An empty input has all three left.",
+      "imports": [],
+      "solution": "func solve(times []int64) int {\n\tn := 0\n\tfor _, t := range times {\n\t\tif t == times[len(times)-1] {\n\t\t\tn++\n\t\t}\n\t}\n\treturn max(0, 3-n)\n}",
+      "expected": ["2", "3", "0", "2", "2"]
+    },
+    {
+      "id": "indexes",
+      "goal": "Keep indexes of the first request per second. Assume sorted timestamps.",
+      "imports": [],
+      "solution": "func solve(times []int64) []int {\n\tvar r []int\n\tfor i, t := range times {\n\t\tif i == 0 || times[i-1] != t {\n\t\t\tr = append(r, i)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[0 2]", "[]", "[0]", "[0 1 3]", "[0]"]
+    }
+  ]
+}

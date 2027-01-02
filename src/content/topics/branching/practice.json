@@ -1,0 +1,43 @@
+{
+  "lesson": "clamp",
+  "parameters": "n int",
+  "inputs": ["-2", "0", "50", "100", "120"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "floor",
+      "goal": "Replace negatives with zero.",
+      "imports": [],
+      "solution": "func solve(n int) int { return max(n, 0) }",
+      "expected": ["0", "0", "50", "100", "120"]
+    },
+    {
+      "id": "cap",
+      "goal": "Limit the upper value to 100. Preserve negatives.",
+      "imports": [],
+      "solution": "func solve(n int) int { return min(n, 100) }",
+      "expected": ["-2", "0", "50", "100", "100"]
+    },
+    {
+      "id": "sign",
+      "goal": "Classify the input as negative, zero or positive.",
+      "imports": [],
+      "solution": "func solve(n int) string {\n\tif n < 0 {\n\t\treturn \"negative\"\n\t}\n\tif n == 0 {\n\t\treturn \"zero\"\n\t}\n\treturn \"positive\"\n}",
+      "expected": ["negative", "zero", "positive", "positive", "positive"]
+    },
+    {
+      "id": "outside",
+      "goal": "Reject values outside 1 through 99 by returning true.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return n < 1 || n > 99 }",
+      "expected": ["true", "true", "false", "true", "true"]
+    },
+    {
+      "id": "wrap",
+      "goal": "Wrap into the inclusive range 0 through 99, including negative input.",
+      "imports": [],
+      "solution": "func solve(n int) int { return (n%100 + 100) % 100 }",
+      "expected": ["98", "0", "50", "0", "20"]
+    }
+  ]
+}

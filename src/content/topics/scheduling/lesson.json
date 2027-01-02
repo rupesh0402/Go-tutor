@@ -1,0 +1,47 @@
+{
+  "id": "schedule",
+  "exercise": {
+    "id": "schedule",
+    "title": "Bound CPU parallelism",
+    "signature": "func workers(jobs int) int",
+    "goal": "For positive jobs cap CPU workers at the current runtime.GOMAXPROCS(0). Return zero otherwise. Do not change the setting.",
+    "concept": "Goroutines share runtime scheduling resources. The current parallelism setting can differ from CPU count. I/O concurrency needs a different policy.",
+    "example": "limit := runtime.GOMAXPROCS(0)",
+    "hints": [
+      "How many workers could actually receive work?",
+      "Clamp jobs between zero and the current limit."
+    ],
+    "test": "old := runtime.GOMAXPROCS(2)\ndefer runtime.GOMAXPROCS(old)\nif workers(-1) != 0 || workers(1) != 1 || workers(99) != 2 || runtime.GOMAXPROCS(0) != 2 {\n\tt.Fatal(\"Use the current parallelism limit without changing it\")\n}",
+    "imports": ["runtime"],
+    "support": "",
+    "repair": "package main\n\nimport \"runtime\"\n\nfunc workers(jobs int) int { return max(0, min(jobs, runtime.GOMAXPROCS(0))) }\n"
+  },
+  "example": {
+    "purpose": "Limit workers to available jobs",
+    "syntax": "Here cpus is a simulated limit. A running program can read runtime.GOMAXPROCS(0) without changing it.",
+    "detail": "Trace the effect of changing 3,8. Which later expressions depend on it?",
+    "body": "jobs,cpus := 3,8\nfmt.Println(min(jobs,cpus))",
+    "output": "3",
+    "change": "Replace 3,8 with 20,8. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "3,8",
+      "after": "20,8",
+      "changed": "8"
+    }
+  },
+  "quiz": {
+    "recall": "Which runtime function reports current Go CPU parallelism when called with zero?",
+    "answer": "GOMAXPROCS/runtime.GOMAXPROCS",
+    "edge": "Does GOMAXPROCS cap the number of live goroutines?",
+    "result": "no/false",
+    "rubric": "Distinguish runnable goroutines, parallel execution and the number of jobs."
+  },
+  "targets": [
+    [
+      "workers(1)",
+      "1",
+      "Even on a multicore machine a single job needs one worker."
+    ]
+  ]
+}

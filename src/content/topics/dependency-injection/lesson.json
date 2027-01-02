@@ -1,0 +1,47 @@
+{
+  "id": "mockstore",
+  "exercise": {
+    "id": "mockstore",
+    "title": "Inject a storage dependency",
+    "signature": "func lookupName(ctx context.Context, s Store, id int) (string, error)",
+    "goal": "Declare Store with Name(context.Context,int) (string,error). Forward context and ID once. On failure return an empty name and wrap the error with the ID.",
+    "concept": "A small consumer-owned interface lets a fake record calls without a running database.",
+    "example": "type Clock interface { Now() time.Time }",
+    "hints": [
+      "Which method does the caller actually need?",
+      "Use fmt.Errorf with %d and %w to preserve the lookup ID and cause."
+    ],
+    "test": "ctx, cancel := context.WithCancel(context.Background())\ndefer cancel()\ns := new(fakeName)\nif v, e := lookupName(ctx, s, 3); v != \"Ada\" || e != nil || s.calls != 1 || s.ctx != ctx {\n\tt.Fatal(\"Forward the caller context and ID once\")\n}\nif v, e := lookupName(ctx, s, 42); v != \"\" || !errors.Is(e, context.Canceled) || !strings.Contains(e.Error(), \"42\") || s.calls != 2 {\n\tt.Fatal(\"Wrap the lookup cause with ID 42\")\n}",
+    "imports": ["context", "strings", "errors"],
+    "support": "type fakeName struct{ calls int;ctx context.Context };func(f *fakeName)Name(ctx context.Context,id int)(string,error){f.calls++;f.ctx=ctx;if id==3{return \"Ada\",nil};return \"\",context.Canceled}",
+    "repair": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n)\n\ntype Store interface {\n\tName(context.Context, int) (string, error)\n}\n\nfunc lookupName(ctx context.Context, s Store, id int) (string, error) {\n\tn, e := s.Name(ctx, id)\n\tif e != nil {\n\t\treturn \"\", fmt.Errorf(\"name %d: %w\", id, e)\n\t}\n\treturn n, nil\n}\n"
+  },
+  "example": {
+    "purpose": "Replace real work with a test double",
+    "syntax": "A function closure can track interactions. Even when the result is correct the call count exposes duplicate work.",
+    "detail": "Trace the effect of changing name := lookup(). Which later expressions depend on it?",
+    "body": "calls := 0\nlookup := func() string { calls++\nreturn \"Ada\" }\nname := lookup()\nfmt.Println(name,calls)",
+    "output": "Ada 1",
+    "change": "Replace name := lookup() with name := lookup(); lookup(). Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "name := lookup()",
+      "after": "name := lookup(); lookup()",
+      "changed": "Ada 2"
+    }
+  },
+  "quiz": {
+    "recall": "Which Go type can specify only the methods a consumer needs?",
+    "answer": "interface",
+    "edge": "Must a fake explicitly declare that it implements an interface?",
+    "result": "no/false",
+    "rubric": "Explain dependency injection and how a fake makes failures reproducible."
+  },
+  "targets": [
+    [
+      "lookupName(context.Background(),new(fakeName),3)",
+      "Ada <nil>",
+      "The test store knows user 3. Return its value and no error."
+    ]
+  ]
+}

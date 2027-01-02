@@ -1,0 +1,49 @@
+{
+  "lesson": "tree",
+  "parameters": "root *Node",
+  "inputs": [
+    "&Node{Left:&Node{},Right:&Node{}}",
+    "nil",
+    "&Node{}",
+    "&Node{Left:&Node{Left:&Node{}}}",
+    "&Node{Right:&Node{}}"
+  ],
+  "support": "type Node struct{ Left, Right *Node }",
+  "tasks": [
+    {
+      "id": "leaf",
+      "goal": "Report whether root exists and has no children.",
+      "imports": [],
+      "solution": "func solve(root *Node) bool { return root != nil && root.Left == nil && root.Right == nil }",
+      "expected": ["false", "false", "true", "false", "false"]
+    },
+    {
+      "id": "children",
+      "goal": "Count immediate children. An empty root has none.",
+      "imports": [],
+      "solution": "func solve(root *Node) int {\n\tif root == nil {\n\t\treturn 0\n\t}\n\tn := 0\n\tif root.Left != nil {\n\t\tn++\n\t}\n\tif root.Right != nil {\n\t\tn++\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "0", "1", "1"]
+    },
+    {
+      "id": "left",
+      "goal": "Count nodes reached by following only left links from root.",
+      "imports": [],
+      "solution": "func solve(root *Node) int {\n\tn := 0\n\tfor root != nil {\n\t\tn++\n\t\troot = root.Left\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "1", "3", "1"]
+    },
+    {
+      "id": "nodes",
+      "goal": "Count every node recursively. Empty trees contribute zero.",
+      "imports": [],
+      "solution": "func solve(root *Node) int {\n\tif root == nil {\n\t\treturn 0\n\t}\n\treturn 1 + solve(root.Left) + solve(root.Right)\n}",
+      "expected": ["3", "0", "1", "3", "2"]
+    },
+    {
+      "id": "leaves",
+      "goal": "Count leaf nodes recursively. An empty tree has zero leaves.",
+      "imports": [],
+      "solution": "func solve(root *Node) int {\n\tif root == nil {\n\t\treturn 0\n\t}\n\tif root.Left == nil && root.Right == nil {\n\t\treturn 1\n\t}\n\treturn solve(root.Left) + solve(root.Right)\n}",
+      "expected": ["2", "0", "1", "1", "1"]
+    }
+  ]
+}

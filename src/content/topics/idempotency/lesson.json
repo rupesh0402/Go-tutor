@@ -1,0 +1,49 @@
+{
+  "id": "dedupe",
+  "exercise": {
+    "id": "dedupe",
+    "title": "Idempotent message processing",
+    "signature": "func apply(seen map[string]bool, id string, write func() error) error",
+    "goal": "In a single consumer with a writable map, skip processed IDs. Attempt write otherwise. Record success only. Return the original error on failure.",
+    "concept": "Delivery may repeat after a lost acknowledgment. This in-memory exercise cannot close a crash window between writing and recording success.",
+    "example": "if seen[id] { return nil }",
+    "hints": [
+      "What if the first write fails?",
+      "Update the map after the write returns nil."
+    ],
+    "test": "seen := map[string]bool{}\nn := 0\nbad := errors.New(\"retry\")\nw := func() error {\n\tn++\n\tif n == 1 {\n\t\treturn bad\n\t}\n\treturn nil\n}\nif !errors.Is(apply(seen, \"x\", w), bad) || seen[\"x\"] {\n\tt.Fatal(\"Leave failed IDs available for retry\")\n}\nfor _, id := range []string{\"x\", \"x\", \"y\"} {\n\tif apply(seen, id, w) != nil {\n\t\tt.Fatal(\"Unexpected error\")\n\t}\n}\nif n != 3 || !seen[\"x\"] || !seen[\"y\"] {\n\tt.Fatal(\"Apply each successful ID once\")\n}",
+    "imports": ["errors"],
+    "support": "",
+    "repair": "package main\n\nfunc apply(seen map[string]bool, id string, write func() error) error {\n\tif seen[id] {\n\t\treturn nil\n\t}\n\tif err := write(); err != nil {\n\t\treturn err\n\t}\n\tseen[id] = true\n\treturn nil\n}\n",
+    "reviewNote": "Explain how a transaction and a unique key could protect the side effect across restarts."
+  },
+  "example": {
+    "purpose": "Recognize a repeated message",
+    "syntax": "A missing boolean entry reads false. Store a successful identifier only after processing succeeds.",
+    "detail": "Trace the effect of changing id := 2. Which later expressions depend on it?",
+    "body": "seen := map[int]bool{2:true}\nid := 2\nfmt.Println(seen[id])",
+    "output": "true",
+    "change": "Replace id := 2 with id := 3. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "id := 2",
+      "after": "id := 3",
+      "changed": "false"
+    }
+  },
+  "quiz": {
+    "recall": "What property makes repeating the same operation have the same effect as doing it once?",
+    "answer": "idempotence/idempotency/idempotent",
+    "edge": "Two deliveries have the same stable event ID. How many times should the effect occur?",
+    "result": "1/once/one",
+    "rubric": "Explain storing the event ID atomically with the effect to survive retries."
+  },
+  "targets": [
+    [
+      "seen:=map[string]bool{};err:=apply(seen,\"m\",func()error{return nil});fmt.Println(seen[\"m\"],err)",
+      "true <nil>",
+      "Mark the message as processed only after success.",
+      true
+    ]
+  ]
+}

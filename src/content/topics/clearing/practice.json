@@ -1,0 +1,49 @@
+{
+  "lesson": "collect",
+  "parameters": "xs []int,n int",
+  "inputs": [
+    "[]int{1,2,3},1",
+    "nil,1",
+    "[]int{4},0",
+    "[]int{3,2},5",
+    "[]int{1,2},-1"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "keep",
+      "goal": "Reslice to keep a clamped prefix of n items.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int { return xs[:max(0, min(n, len(xs)))] }",
+      "expected": ["[1]", "[]", "[]", "[3 2]", "[]"]
+    },
+    {
+      "id": "zero",
+      "goal": "Use clear to replace all entries by zero without shrinking.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int { clear(xs); return xs }",
+      "expected": ["[0 0 0]", "[]", "[0]", "[0 0]", "[0 0]"]
+    },
+    {
+      "id": "tail",
+      "goal": "Clear only discarded entries after a clamped prefix. Return the full slice.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int { clear(xs[max(0, min(n, len(xs))):]); return xs }",
+      "expected": ["[1 0 0]", "[]", "[0]", "[3 2]", "[0 0]"]
+    },
+    {
+      "id": "released",
+      "goal": "Build pointers to the entries and clear the discarded slots. Count nil pointers.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) int {\n\tvar p []*int\n\tfor i := range xs {\n\t\tp = append(p, &xs[i])\n\t}\n\tclear(p[max(0, min(n, len(p))):])\n\tr := 0\n\tfor _, v := range p {\n\t\tif v == nil {\n\t\t\tr++\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["2", "0", "1", "0", "2"]
+    },
+    {
+      "id": "drop",
+      "goal": "Remove the first n elements in place using copy. Clear the tail and return the shortened slice. Clamp n.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int {\n\tk := max(0, min(n, len(xs)))\n\tm := copy(xs, xs[k:])\n\tclear(xs[m:])\n\treturn xs[:m]\n}",
+      "expected": ["[2 3]", "[]", "[4]", "[]", "[1 2]"]
+    }
+  ]
+}

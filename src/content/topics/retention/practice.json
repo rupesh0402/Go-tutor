@@ -1,0 +1,49 @@
+{
+  "lesson": "retain",
+  "parameters": "s string,n int",
+  "inputs": [
+    "\"abcd\",2",
+    "\"\",1",
+    "\"abc\",9",
+    "\"space\",0",
+    "\"bytes\",-2"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "bound",
+      "goal": "Clamp n to a valid byte count.",
+      "imports": [],
+      "solution": "func solve(s string, n int) int { return min(len(s), max(0, n)) }",
+      "expected": ["2", "0", "3", "0", "0"]
+    },
+    {
+      "id": "prefix",
+      "goal": "Take at most n bytes, returning empty for negative n.",
+      "imports": [],
+      "solution": "func solve(s string, n int) string { return s[:min(len(s), max(0, n))] }",
+      "expected": ["ab", "", "abc", "", ""]
+    },
+    {
+      "id": "cap",
+      "goal": "Limit a prefix view with a three-index slice and return its capacity.",
+      "imports": [],
+      "solution": "func solve(s string, n int) int { b := []byte(s); k := min(len(b), max(0, n)); return cap(b[:k:k]) }",
+      "expected": ["2", "0", "3", "0", "0"]
+    },
+    {
+      "id": "copy",
+      "goal": "Copy a clamped prefix then clear the original bytes. Return the saved text.",
+      "imports": ["bytes"],
+      "solution": "func solve(s string, n int) string {\n\tb := []byte(s)\n\tp := bytes.Clone(b[:min(len(b), max(0, n))])\n\tclear(b)\n\treturn string(p)\n}",
+      "expected": ["ab", "", "abc", "", ""]
+    },
+    {
+      "id": "freed",
+      "goal": "Return the difference in lengths between the original and a clamped prefix copy.",
+      "imports": [],
+      "solution": "func solve(s string, n int) int { return len(s) - min(len(s), max(n, 0)) }",
+      "expected": ["2", "0", "0", "5", "5"]
+    }
+  ]
+}

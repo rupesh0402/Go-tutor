@@ -1,8 +1,12 @@
 # Add a topic
 
+Each of the 75 numbered lessons has a folder with lesson.json and practice.json. Follow the [lesson map and editing instructions](CURRICULUM.md) to add a question or change one example. Keep existing IDs so learners can resume.
+
+## Add a guided introduction and debrief to an existing concept
+
 Begin with [the strings folder](../src/content/topics/strings/topic.json) as a working template. Use one folder per topic. Keep grading, scheduling and rendering outside it. First run the [beginner pilot](PILOT.md) before expanding the course.
 
-1. Copy the strings directory under `src/content/topics/`. Use a short, lowercase name that matches the cheatsheet ID after `cheat-`. Replace the sample IDs below with existing catalog keys. A primary ID receives the guided intro and debrief. Related IDs only get the reference. Keep previously published lesson IDs.
+1. Copy only the long-form files and subdirectories into the existing concept folder. Keep its lesson.json and practice.json. The folder name supplies the cheatsheet ID after `cheat-`. Replace the sample IDs below with existing catalog keys. A primary ID receives the guided intro and debrief. Related IDs only get the reference. Keep previously published lesson IDs.
 2. In `intro.md` give one reason to care and one goal. In `predict.md` put the question first, a Go fence, a text fence containing the correct choice and a one-line explanation last. Make both questions optional. Write four short sections in `debrief.md` using the strings headings.
 3. Keep one JSON file per primary ID in each of `exercises/` and `repair/`. Follow [the exercise](../src/content/topics/strings/exercises/letters.json) for the signature, goal, starter, hints, test and solution. Follow [the repair](../src/content/topics/strings/repair/letters.json) for the broken program, fixed program, expected output and plan. Connect the existing catalog, answers and workbench to those fields. Keep older saved exercises readable.
 4. In `reference.md` pair runnable Go fences with text output. Under `## Cheatsheet · Title` use one third-level heading and Go fence per row. End with a third-level Example heading, complete Go program, output and a pitfall. In `interview.md` give each question a second-level heading, task, hint, program and output in metadata order. Wire both into the shared content lists in place of old copies.

@@ -1,0 +1,67 @@
+{
+  "lesson": "observe",
+  "parameters": "method string,us int64",
+  "inputs": [
+    "\"GET\",12",
+    "\"POST\",0",
+    "\"HEAD\",999",
+    "\"PUT\",1500",
+    "\"GET\",3000"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "field",
+      "goal": "Build a slog.String attribute for method and return its printed key=value form.",
+      "imports": ["log/slog"],
+      "solution": "func solve(method string, us int64) string { return slog.String(\"method\", method).String() }",
+      "expected": [
+        "method=GET",
+        "method=POST",
+        "method=HEAD",
+        "method=PUT",
+        "method=GET"
+      ]
+    },
+    {
+      "id": "duration",
+      "goal": "Convert microseconds to whole milliseconds with time.Duration.",
+      "imports": ["time"],
+      "solution": "func solve(method string, us int64) int64 {\n\treturn (time.Duration(us) * time.Microsecond).Milliseconds()\n}",
+      "expected": ["0", "0", "0", "1", "3"]
+    },
+    {
+      "id": "elapsed",
+      "goal": "Return an integer slog attribute named elapsed_us as key=value.",
+      "imports": ["log/slog"],
+      "solution": "func solve(method string, us int64) string { return slog.Int64(\"elapsed_us\", us).String() }",
+      "expected": [
+        "elapsed_us=12",
+        "elapsed_us=0",
+        "elapsed_us=999",
+        "elapsed_us=1500",
+        "elapsed_us=3000"
+      ]
+    },
+    {
+      "id": "slow",
+      "goal": "Mark requests taking at least one millisecond as slow.",
+      "imports": [],
+      "solution": "func solve(method string, us int64) bool { return us >= 1000 }",
+      "expected": ["false", "false", "false", "true", "true"]
+    },
+    {
+      "id": "line",
+      "goal": "Construct a log message with method then elapsed_us separated by one space. Include no URL.",
+      "imports": ["fmt"],
+      "solution": "func solve(method string, us int64) string { return fmt.Sprintf(\"method=%s elapsed_us=%d\", method, us) }",
+      "expected": [
+        "method=GET elapsed_us=12",
+        "method=POST elapsed_us=0",
+        "method=HEAD elapsed_us=999",
+        "method=PUT elapsed_us=1500",
+        "method=GET elapsed_us=3000"
+      ]
+    }
+  ]
+}

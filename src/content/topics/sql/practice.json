@@ -1,0 +1,49 @@
+{
+  "lesson": "sqlquery",
+  "parameters": "team string",
+  "inputs": ["\"West\"", "\"\"", "\"east\"", "\"a b\"", "\"O'Neil\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "trim",
+      "goal": "Trim outer spaces from a team name.",
+      "imports": ["strings"],
+      "solution": "func solve(team string) string { return strings.TrimSpace(team) }",
+      "expected": ["West", "", "east", "a b", "O'Neil"]
+    },
+    {
+      "id": "valid",
+      "goal": "Reject empty names after trimming spaces.",
+      "imports": ["strings"],
+      "solution": "func solve(team string) bool { return strings.TrimSpace(team) != \"\" }",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "args",
+      "goal": "Build a one-element argument slice preserving the exact team.",
+      "imports": [],
+      "solution": "func solve(team string) []string { return []string{team} }",
+      "expected": ["[West]", "[]", "[east]", "[a b]", "[O'Neil]"]
+    },
+    {
+      "id": "pattern",
+      "goal": "Create a prefix-search argument by appending a percent sign. Keep it separate from SQL.",
+      "imports": [],
+      "solution": "func solve(team string) string { return team + \"%\" }",
+      "expected": ["West%", "%", "east%", "a b%", "O'Neil%"]
+    },
+    {
+      "id": "query",
+      "goal": "Return SELECT SUM(amount) FROM sales WHERE team = ? followed by a space and the printed one-element argument slice.",
+      "imports": ["fmt"],
+      "solution": "func solve(team string) string {\n\treturn fmt.Sprint(\"SELECT SUM(amount) FROM sales WHERE team = ? \", []string{team})\n}",
+      "expected": [
+        "SELECT SUM(amount) FROM sales WHERE team = ? [West]",
+        "SELECT SUM(amount) FROM sales WHERE team = ? []",
+        "SELECT SUM(amount) FROM sales WHERE team = ? [east]",
+        "SELECT SUM(amount) FROM sales WHERE team = ? [a b]",
+        "SELECT SUM(amount) FROM sales WHERE team = ? [O'Neil]"
+      ]
+    }
+  ]
+}

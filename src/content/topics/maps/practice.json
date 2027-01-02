@@ -1,0 +1,55 @@
+{
+  "lesson": "count",
+  "parameters": "s string",
+  "inputs": [
+    "\"go go Go\"",
+    "\"\"",
+    "\"red red go\"",
+    "\"GO go\"",
+    "\"a b c\""
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "words",
+      "goal": "Count words separated by whitespace.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int { return len(strings.Fields(s)) }",
+      "expected": ["3", "0", "3", "2", "3"]
+    },
+    {
+      "id": "exact",
+      "goal": "Count exact occurrences of the lowercase word go.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int {\n\tn := 0\n\tfor _, w := range strings.Fields(s) {\n\t\tif w == \"go\" {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "1", "1", "0"]
+    },
+    {
+      "id": "distinct",
+      "goal": "Count distinct case-sensitive words with a set.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int {\n\tm := map[string]bool{}\n\tfor _, w := range strings.Fields(s) {\n\t\tm[w] = true\n\t}\n\treturn len(m)\n}",
+      "expected": ["2", "0", "2", "2", "3"]
+    },
+    {
+      "id": "fold",
+      "goal": "Return word counts using lowercase keys.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) map[string]int {\n\tm := map[string]int{}\n\tfor _, w := range strings.Fields(s) {\n\t\tm[strings.ToLower(w)]++\n\t}\n\treturn m\n}",
+      "expected": [
+        "map[go:3]",
+        "map[]",
+        "map[go:1 red:2]",
+        "map[go:2]",
+        "map[a:1 b:1 c:1]"
+      ]
+    },
+    {
+      "id": "peak",
+      "goal": "Return the largest case-sensitive word frequency or zero.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int {\n\tm := map[string]int{}\n\tn := 0\n\tfor _, w := range strings.Fields(s) {\n\t\tm[w]++\n\t\tn = max(n, m[w])\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "2", "1", "1"]
+    }
+  ]
+}

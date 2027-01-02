@@ -1,0 +1,43 @@
+{
+  "lesson": "mean",
+  "parameters": "n int",
+  "inputs": ["7", "0", "-3", "12", "1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "whole",
+      "goal": "Divide by two using integer arithmetic.",
+      "imports": [],
+      "solution": "func solve(n int) int { return n / 2 }",
+      "expected": ["3", "0", "-1", "6", "0"]
+    },
+    {
+      "id": "fraction",
+      "goal": "Return half, keeping any fraction.",
+      "imports": [],
+      "solution": "func solve(n int) float64 { return float64(n) / 2 }",
+      "expected": ["3.5", "0", "-1.5", "6", "0.5"]
+    },
+    {
+      "id": "tenths",
+      "goal": "Convert tenths of a unit into whole units with decimals.",
+      "imports": [],
+      "solution": "func solve(n int) float64 { return float64(n) / 10 }",
+      "expected": ["0.7", "0", "-0.3", "1.2", "0.1"]
+    },
+    {
+      "id": "truncate",
+      "goal": "Multiply by 1.5 then drop the fraction towards zero.",
+      "imports": [],
+      "solution": "func solve(n int) int { return int(float64(n) * 1.5) }",
+      "expected": ["10", "0", "-4", "18", "1"]
+    },
+    {
+      "id": "midpoint",
+      "goal": "Find the midpoint between n and 10.",
+      "imports": [],
+      "solution": "func solve(n int) float64 { return float64(n+10) / 2 }",
+      "expected": ["8.5", "5", "3.5", "11", "5.5"]
+    }
+  ]
+}

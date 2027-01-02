@@ -1,0 +1,49 @@
+{
+  "lesson": "batch",
+  "parameters": "xs []int,n int",
+  "inputs": [
+    "[]int{-1,2,4},1",
+    "nil,2",
+    "[]int{1,0,3},3",
+    "[]int{-2,1},0",
+    "[]int{4},-1"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "limit",
+      "goal": "Clamp n between zero and the length.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) int { return min(len(xs), max(n, 0)) }",
+      "expected": ["1", "0", "3", "0", "0"]
+    },
+    {
+      "id": "head",
+      "goal": "Return the first n values. Clamp invalid limits.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int { return xs[:min(len(xs), max(n, 0))] }",
+      "expected": ["[-1]", "[]", "[1 0 3]", "[]", "[]"]
+    },
+    {
+      "id": "skip",
+      "goal": "Drop the first n values, treating negatives as zero.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int { return xs[min(len(xs), max(n, 0)):] }",
+      "expected": ["[2 4]", "[]", "[]", "[-2 1]", "[4]"]
+    },
+    {
+      "id": "positives",
+      "goal": "Keep positive values among the first n positions only.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int {\n\tvar r []int\n\tfor _, x := range xs[:min(len(xs), max(n, 0))] {\n\t\tif x > 0 {\n\t\t\tr = append(r, x)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[]", "[]", "[1 3]", "[]", "[]"]
+    },
+    {
+      "id": "bounded",
+      "goal": "Collect the first n positive values, skipping nonpositive entries. Treat negative n as zero.",
+      "imports": [],
+      "solution": "func solve(xs []int, n int) []int {\n\tvar r []int\n\tfor _, x := range xs {\n\t\tif len(r) >= n {\n\t\t\tbreak\n\t\t}\n\t\tif x > 0 {\n\t\t\tr = append(r, x)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[2]", "[]", "[1 3]", "[]", "[]"]
+    }
+  ]
+}

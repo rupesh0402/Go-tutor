@@ -477,7 +477,7 @@ function markup() {
   el('moreCases').hidden=!more.length
   el('moreOutput').textContent=more.map(([input,output,why])=>input+'\\n→ '+output+'\\n'+why).join('\\n\\n')
   el('basics').hidden=!m.basics
-  el('basics').textContent=m.basics==='audit'?'Build up to audit · 10 small steps':'Practise the basics'
+  el('basics').textContent=m.basics==='audit'?'Build up to audit · 10 small steps':'Practise this lesson'
   const signature=m.signature && m.task?.startsWith(m.signature+' · ')?m.signature:''
   el('signature').hidden=!signature
   if(el('signature').textContent!==signature)el('signature').textContent=signature

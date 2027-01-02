@@ -1,0 +1,43 @@
+{
+  "lesson": "bump",
+  "parameters": "n int",
+  "inputs": ["4", "0", "-3", "7", "1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "read",
+      "goal": "Take the address of n and read the value through it.",
+      "imports": [],
+      "solution": "func solve(n int) int { p := &n; return *p }",
+      "expected": ["4", "0", "-3", "7", "1"]
+    },
+    {
+      "id": "change",
+      "goal": "Increment n through a pointer and return n.",
+      "imports": [],
+      "solution": "func solve(n int) int { p := &n; (*p)++; return n }",
+      "expected": ["5", "1", "-2", "8", "2"]
+    },
+    {
+      "id": "separate",
+      "goal": "Copy n to a second variable, increment the copy through a pointer and return original minus copy.",
+      "imports": [],
+      "solution": "func solve(n int) int { x := n; p := &x; (*p)++; return n - x }",
+      "expected": ["-1", "-1", "-1", "-1", "-1"]
+    },
+    {
+      "id": "same",
+      "goal": "Compare the addresses of n and a separate copy.",
+      "imports": [],
+      "solution": "func solve(n int) bool { x := n; return &x == &n }",
+      "expected": ["false", "false", "false", "false", "false"]
+    },
+    {
+      "id": "optional",
+      "goal": "Treat a negative number as a missing pointer. Return 99 for missing or double the stored number.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tvar p *int\n\tif n >= 0 {\n\t\tp = &n\n\t}\n\tif p == nil {\n\t\treturn 99\n\t}\n\treturn 2 * (*p)\n}",
+      "expected": ["8", "0", "99", "14", "2"]
+    }
+  ]
+}

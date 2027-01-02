@@ -1,0 +1,54 @@
+{
+  "lesson": "hello",
+  "parameters": "s string",
+  "inputs": ["\"Go\"", "\"Kim\"", "\"World\"", "\"Jo\"", "\"A B\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "greet",
+      "goal": "Build Hello, followed by a space and the name.",
+      "imports": [],
+      "solution": "func solve(s string) string { return \"Hello, \" + s }",
+      "expected": [
+        "Hello, Go",
+        "Hello, Kim",
+        "Hello, World",
+        "Hello, Jo",
+        "Hello, A B"
+      ],
+      "hint": "Join strings with +. Spaces must be inside the quotes."
+    },
+    {
+      "id": "mark",
+      "goal": "Append an exclamation mark to the name.",
+      "imports": [],
+      "solution": "func solve(s string) string { return s + \"!\" }",
+      "expected": ["Go!", "Kim!", "World!", "Jo!", "A B!"],
+      "hint": "Put punctuation after the name using +."
+    },
+    {
+      "id": "label",
+      "goal": "Use fmt.Sprint to surround the name with square brackets.",
+      "imports": ["fmt"],
+      "solution": "func solve(s string) string { return fmt.Sprint(\"[\", s, \"]\") }",
+      "expected": ["[Go]", "[Kim]", "[World]", "[Jo]", "[A B]"],
+      "hint": "Sprint builds a string. Pass the left bracket, the name and the right bracket as separate arguments."
+    },
+    {
+      "id": "twice",
+      "goal": "Show the name twice with one space between.",
+      "imports": [],
+      "solution": "func solve(s string) string { return s + \" \" + s }",
+      "expected": ["Go Go", "Kim Kim", "World World", "Jo Jo", "A B A B"],
+      "hint": "You can use the same parameter twice in one expression."
+    },
+    {
+      "id": "quoted",
+      "goal": "Use the %q format to include the quotation marks.",
+      "imports": ["fmt"],
+      "solution": "func solve(s string) string { return fmt.Sprintf(\"%q\", s) }",
+      "expected": ["\"Go\"", "\"Kim\"", "\"World\"", "\"Jo\"", "\"A B\""],
+      "hint": "Sprintf returns text. Its first argument specifies the format and its second provides the value."
+    }
+  ]
+}

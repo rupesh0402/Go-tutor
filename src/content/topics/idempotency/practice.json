@@ -1,0 +1,43 @@
+{
+  "lesson": "dedupe",
+  "parameters": "s string",
+  "inputs": ["\"a b a\"", "\"\"", "\"a a a\"", "\"x y\"", "\"fail fail a\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "count",
+      "goal": "Count incoming messages separated by spaces.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int { return len(strings.Fields(s)) }",
+      "expected": ["3", "0", "3", "2", "3"]
+    },
+    {
+      "id": "unique",
+      "goal": "Count distinct message IDs.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int {\n\tseen := map[string]bool{}\n\tfor _, id := range strings.Fields(s) {\n\t\tseen[id] = true\n\t}\n\treturn len(seen)\n}",
+      "expected": ["2", "0", "1", "2", "2"]
+    },
+    {
+      "id": "once",
+      "goal": "Collect each ID once in arrival order.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) []string {\n\tseen := map[string]bool{}\n\tvar r []string\n\tfor _, id := range strings.Fields(s) {\n\t\tif !seen[id] {\n\t\t\tseen[id] = true\n\t\t\tr = append(r, id)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[a b]", "[]", "[a]", "[x y]", "[fail a]"]
+    },
+    {
+      "id": "skips",
+      "goal": "Count messages skipped after their first occurrence.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int {\n\tseen := map[string]bool{}\n\tn := 0\n\tfor _, id := range strings.Fields(s) {\n\t\tif seen[id] {\n\t\t\tn++\n\t\t}\n\t\tseen[id] = true\n\t}\n\treturn n\n}",
+      "expected": ["1", "0", "2", "0", "1"]
+    },
+    {
+      "id": "attempts",
+      "goal": "Count write attempts if fail always fails and other IDs succeed once. Retry failures when repeated.",
+      "imports": ["strings"],
+      "solution": "func solve(s string) int {\n\tseen := map[string]bool{}\n\tn := 0\n\tfor _, id := range strings.Fields(s) {\n\t\tif !seen[id] {\n\t\t\tn++\n\t\t\tseen[id] = id != \"fail\"\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["2", "0", "1", "2", "3"]
+    }
+  ]
+}

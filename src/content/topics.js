@@ -140,7 +140,11 @@ function validate(topic, lessons) {
 const root = path.join(__dirname, 'topics')
 const topics = fs
   .readdirSync(root, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
+  .filter(
+    (entry) =>
+      entry.isDirectory() &&
+      fs.existsSync(path.join(root, entry.name, 'topic.json')),
+  )
   .map((entry) => load(path.join(root, entry.name)))
   .sort((a, b) => a.order - b.order)
 const topicFor = (id) =>

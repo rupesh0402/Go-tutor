@@ -1,0 +1,47 @@
+{
+  "id": "pool",
+  "exercise": {
+    "id": "pool",
+    "title": "Bounded worker pool",
+    "signature": "func pool(ctx context.Context, jobs []int, workers int, work func(int) int) ([]int,error)",
+    "goal": "Run work concurrently with up to workers active calls. Preserve input order. Reject nonpositive limits. Stop accepting jobs on cancellation, wait for started calls and return ctx.Err().",
+    "concept": "Fan out indexed jobs over a channel. Each worker owns its output index. A WaitGroup establishes completion before results are read.",
+    "example": "for i := range jobs { out[i] = work(jobs[i]) }",
+    "hints": [
+      "How will a slow first job affect ordering?",
+      "Create workers before sending indices. Close the queue, then wait. Check cancellation before starting each call."
+    ],
+    "test": "ctx,cancel:=context.WithCancel(context.Background());defer cancel();if _,e:=pool(ctx,nil,0,func(x int)int{return x});e==nil{t.Fatal(\"Reject zero workers\")};var active,peak atomic.Int32;got,e:=pool(ctx,[]int{3,1,4,2},2,func(x int)int{n:=active.Add(1);defer active.Add(-1);for p:=peak.Load();n>p;p=peak.Load(){if peak.CompareAndSwap(p,n){break}};time.Sleep(20*time.Millisecond);return x*x});if e!=nil||!slices.Equal(got,[]int{9,1,16,4})||peak.Load()!=2{t.Fatalf(\"got %v, error %v, peak %d; want [9 1 16 4], nil, 2\",got,e,peak.Load())};cancel();_,e=pool(ctx,[]int{1},2,func(x int)int{t.Error(\"Ran work after cancellation\");return x});if e!=context.Canceled{t.Fatal(\"Return ctx.Err()\")}",
+    "imports": ["context", "sync/atomic", "time", "slices"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"sync\"\n)\n\nfunc pool(ctx context.Context, jobs []int, workers int, work func(int) int) ([]int, error) {\n\tif workers <= 0 {\n\t\treturn nil, errors.New(\"workers must be positive\")\n\t}\n\tout := make([]int, len(jobs))\n\tq := make(chan int)\n\tvar wg sync.WaitGroup\n\tfor range min(workers, len(jobs)) {\n\t\twg.Add(1)\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n\t\t\tfor i := range q {\n\t\t\t\tif ctx.Err() != nil {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tout[i] = work(jobs[i])\n\t\t\t}\n\t\t}()\n\t}\nfeed:\n\tfor i := range jobs {\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\tbreak feed\n\t\tcase q <- i:\n\t\t}\n\t}\n\tclose(q)\n\twg.Wait()\n\tif err := ctx.Err(); err != nil {\n\t\treturn nil, err\n\t}\n\treturn out, nil\n}\n",
+  "example": {
+    "purpose": "Bound the number of active jobs",
+    "syntax": "A buffered channel can hold one token per busy worker. Return a token by receiving.",
+    "detail": "Trace the effect of changing {},2. Which later expressions depend on it?",
+    "body": "slots := make(chan struct{},2)\nslots <- struct{}{}\nfmt.Println(cap(slots)-len(slots))",
+    "output": "1",
+    "change": "Replace {},2 with {},3. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "{},2",
+      "after": "{},3",
+      "changed": "2"
+    }
+  },
+  "quiz": {
+    "recall": "Four workers each handle one job at a time. How many can run concurrently at most?",
+    "answer": "4/four",
+    "edge": "With two jobs and five workers, how many jobs can be active at most?",
+    "result": "2/two",
+    "rubric": "Explain worker bounds, ownership of channel closure and waiting for workers."
+  },
+  "targets": [
+    [
+      "pool(context.Background(),[]int{3,1},2,func(x int)int{return x*2})",
+      "[6 2] <nil>",
+      "Complete both jobs and keep their input order."
+    ]
+  ]
+}

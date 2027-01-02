@@ -1,0 +1,39 @@
+{
+  "id": "clamp",
+  "exercise": {
+    "id": "clamp",
+    "title": "Branching",
+    "signature": "func clamp(n int) int",
+    "goal": "Use if to keep n within 0 through 100. Return the nearest boundary outside that range.",
+    "concept": "Use if with a boolean condition. A return exits immediately, so later checks only handle remaining cases.",
+    "example": "if age < 0 { return 0 }",
+    "hints": [
+      "Which two cases need correction?",
+      "Handle a negative value first, then an excessive value. Otherwise return n."
+    ],
+    "test": "for v:=-20;v<=120;v++ {if got,want:=clamp(v),max(0,min(v,100));got!=want {t.Fatalf(\"clamp(%d) got %d, want %d\",v,got,want)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc clamp(n int) int {\n\tif n < 0 {\n\t\treturn 0\n\t}\n\tif n > 100 {\n\t\treturn 100\n\t}\n\treturn n\n}\n",
+  "example": {
+    "purpose": "Protect the rest of a calculation from invalid inputs",
+    "syntax": "An if tests a boolean expression. Only the chosen block runs. A return leaves the function immediately. Use < or > for strict limits, <= or >= to include equality.",
+    "detail": "A name declared in an if initializer is available in both branches but disappears after the entire statement.",
+    "body": "if age := 18; age >= 18 {\n    fmt.Println(\"adult\")\n} else {\n    fmt.Println(\"minor\")\n}",
+    "output": "adult",
+    "change": "Change >= to >. Try printing age after the closing brace. Where is age in scope?",
+    "link": "math.Max"
+  },
+  "quiz": {
+    "recall": "Which keyword starts a conditional branch?",
+    "answer": "if",
+    "edge": "Clamp 101 into the inclusive interval [1, 100]. What is returned?",
+    "result": "100",
+    "rubric": "Separate below, inside and above. Explain why a boundary is already valid."
+  },
+  "targets": [
+    ["clamp(108)", "100", "108 exceeds the upper bound."],
+    ["clamp(42)", "42", "Values in range stay the same."]
+  ]
+}

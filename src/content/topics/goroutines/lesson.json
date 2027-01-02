@@ -1,0 +1,48 @@
+{
+  "id": "square",
+  "exercise": {
+    "id": "square",
+    "title": "Goroutines",
+    "signature": "func square(in <-chan int) <-chan int",
+    "goal": "Return promptly. Start a goroutine that sends squares in order and closes its output when input closes.",
+    "concept": "go starts a function concurrently. An unbuffered send waits for a receiver. The sending side owns closure. defer schedules cleanup when a function returns.",
+    "example": "go func(){ defer close(out); out <- 1 }()",
+    "hints": [
+      "Who will read the result if the caller is blocked?",
+      "Create out with make(chan int). Loop inside the goroutine and return out outside it."
+    ],
+    "test": "c:=make(chan int);out:=square(c);for _,n:=range []int{3,-2,0}{c<-n;if v,ok:=<-out;!ok||v!=n*n{t.Fatal(\"Incorrect square\")}};close(c);if _,ok:=<-out;ok{t.Fatal(\"Close output\")}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc square(in <-chan int) <-chan int {\n\tout := make(chan int)\n\tgo func() {\n\t\tdefer close(out)\n\t\tfor v := range in {\n\t\t\tout <- v * v\n\t\t}\n\t}()\n\treturn out\n}\n",
+  "example": {
+    "purpose": "Wait for a worker result",
+    "syntax": "The goroutine sends a value. Receiving on the unbuffered channel waits for the send.",
+    "detail": "Trace the effect of changing 3*3. Which later expressions depend on it?",
+    "body": "ch := make(chan int)\ngo func(){ ch <- 3*3 }()\nfmt.Println(<-ch)",
+    "output": "9",
+    "change": "Replace 3*3 with 3*4. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "3*3",
+      "after": "3*4",
+      "changed": "12"
+    }
+  },
+  "quiz": {
+    "recall": "Which keyword launches a goroutine?",
+    "answer": "go",
+    "edge": "Does main automatically wait for unfinished goroutines when it returns?",
+    "result": "no/false",
+    "rubric": "Explain how a result channel synchronizes the worker with its caller."
+  },
+  "targets": [
+    [
+      "in:=make(chan int,1);in<-3;close(in);fmt.Print(<-square(in))",
+      "9",
+      "One input produces its square. Read the returned channel.",
+      true
+    ]
+  ]
+}

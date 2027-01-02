@@ -1,0 +1,44 @@
+{
+  "id": "bump",
+  "exercise": {
+    "id": "bump",
+    "title": "Pointers",
+    "signature": "func bump(p *int)",
+    "goal": "Increase the pointed-to value by one. Ignore nil.",
+    "concept": "A pointer holds an address. &x takes an address and *p accesses the value there. Dereferencing nil panics.",
+    "example": "if p != nil { *p = 5 }",
+    "hints": [
+      "Can you safely dereference nil?",
+      "Guard the write and increment the value through *p."
+    ],
+    "test": "n:=8;bump(&n);bump(nil);if n!=9{t.Fatal(\"Update the caller’s value\")}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc bump(p *int) {\n\tif p != nil {\n\t\t*p++\n\t}\n}\n",
+  "reviewAnswer": "package main\n\nfunc reset(p *int) {\n\tif p != nil {\n\t\t*p = 0\n\t}\n}\n",
+  "example": {
+    "purpose": "Let a function update an existing value",
+    "syntax": "&n takes the address of n. *int is a type that holds an address of an int. In an expression *p accesses the value at that address.",
+    "detail": "Passing a pointer copies the address. Both copies reach the same value. Check that a pointer is not nil before following it.",
+    "body": "n := 4\np := &n\n*p = 7\nfmt.Println(n)",
+    "output": "7",
+    "change": "Replace the pointer with an ordinary copy. Why does changing it leave n alone?",
+    "link": "fmt.Printf"
+  },
+  "quiz": {
+    "recall": "Which unary operator obtains a variable’s address?",
+    "answer": "&",
+    "edge": "Does dereferencing a nil pointer panic?",
+    "result": "yes/true",
+    "rubric": "Explain address, pointed-to value and why a guard must come first."
+  },
+  "targets": [
+    [
+      "n := 4\nbump(&n)\nfmt.Println(n)",
+      "5",
+      "Change n through its address.",
+      true
+    ]
+  ]
+}

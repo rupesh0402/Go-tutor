@@ -1,0 +1,48 @@
+{
+  "id": "stream",
+  "exercise": {
+    "id": "stream",
+    "title": "Writers and tests",
+    "signature": "func stream(w io.Writer, lines []string) error",
+    "goal": "Write each line with a newline and return the first write error.",
+    "concept": "io.Writer abstracts a destination. fmt.Fprintln returns a byte count and an error. A bytes.Buffer captures output in tests.",
+    "example": "_, err := fmt.Fprintln(w, \"hi\")",
+    "hints": [
+      "Should the loop continue after a failed write?",
+      "Import io and fmt. Check err after every Fprintln."
+    ],
+    "test": "var b bytes.Buffer;if stream(&b,[]string{\"a\",\"b\"})!=nil||b.String()!=\"a\\nb\\n\"{t.Fatal(\"Expected two lines\")};if stream(coachBroken{},[]string{\"x\"})==nil{t.Fatal(\"Propagate write errors\")}",
+    "imports": ["bytes", "io"],
+    "support": "type coachBroken struct{}\nfunc(coachBroken)Write([]byte)(int,error){return 0,io.ErrClosedPipe}"
+  },
+  "answer": "package main\n\nimport (\n\t\"fmt\"\n\t\"io\"\n)\n\nfunc stream(w io.Writer, lines []string) error {\n\tfor _, s := range lines {\n\t\tif _, e := fmt.Fprintln(w, s); e != nil {\n\t\t\treturn e\n\t\t}\n\t}\n\treturn nil\n}\n",
+  "example": {
+    "purpose": "Write to a buffer instead of stdout",
+    "syntax": "Fprintln accepts an io.Writer and returns bytes written including the newline. Always check the error.",
+    "detail": "Trace the effect of changing \"Go\". Which later expressions depend on it?",
+    "body": "var b bytes.Buffer\nn,err := fmt.Fprintln(&b,\"Go\")\nfmt.Println(n,err)",
+    "output": "3 <nil>",
+    "change": "Replace \"Go\" with \"Go!\". Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"bytes\"\n)\n",
+    "edit": {
+      "before": "\"Go\"",
+      "after": "\"Go!\"",
+      "changed": "4 <nil>"
+    }
+  },
+  "quiz": {
+    "recall": "Which io interface accepts bytes through Write?",
+    "answer": "writer/io.writer",
+    "edge": "Should a write that accepts fewer bytes than requested return a non-nil error?",
+    "result": "yes/true",
+    "rubric": "Explain checking write errors and injecting a buffer in tests."
+  },
+  "targets": [
+    [
+      "var b bytes.Buffer;stream(&b,[]string{\"a\",\"b\"});fmt.Printf(\"%q\",b.String())",
+      "\"a\\nb\\n\"",
+      "Each record ends with a newline. The quotes make them visible.",
+      true
+    ]
+  ]
+}

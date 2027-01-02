@@ -1,0 +1,47 @@
+{
+  "id": "rain",
+  "exercise": {
+    "id": "rain",
+    "title": "Interview · trapping rain water",
+    "signature": "func rain(height []int) int",
+    "goal": "Given nonnegative bar heights, return the trapped water units in linear time using constant auxiliary space. Explain the invariant.",
+    "concept": "Water depth is limited by the smaller of the highest boundaries on either side.",
+    "example": "depth := min(leftMax,rightMax) - height[i]",
+    "hints": [
+      "Which boundary determines the next safe move?",
+      "Advance the side with the lower wall and account for its running maximum."
+    ],
+    "test": "for _,c:=range []struct{a []int;want int}{{nil,0},{[]int{1,2,3},0},{[]int{4,2,0,3,2,5},9},{[]int{3,0,3},3}}{if v:=rain(c.a);v!=c.want{t.Fatalf(\"rain(%v) got %d, want %d\",c.a,v,c.want)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc rain(height []int) int {\n\tlo, hi := 0, len(height)-1\n\tleft, right, total := 0, 0, 0\n\tfor lo < hi {\n\t\tif height[lo] <= height[hi] {\n\t\t\tleft = max(left, height[lo])\n\t\t\ttotal += left - height[lo]\n\t\t\tlo++\n\t\t} else {\n\t\t\tright = max(right, height[hi])\n\t\t\ttotal += right - height[hi]\n\t\t\thi--\n\t\t}\n\t}\n\treturn total\n}\n",
+  "example": {
+    "purpose": "Measure water over one bar",
+    "syntax": "Water spills at the lower wall. A bar above the spill level holds no water.",
+    "detail": "Trace the effect of changing 5,2,4. Which later expressions depend on it?",
+    "body": "left,h,right := 5,2,4\nfmt.Println(max(0,min(left,right)-h))",
+    "output": "2",
+    "change": "Replace 5,2,4 with 5,6,4. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "5,2,4",
+      "after": "5,6,4",
+      "changed": "0"
+    }
+  },
+  "quiz": {
+    "recall": "Which side limits trapped water, lower or higher boundary?",
+    "answer": "lower",
+    "edge": "How many units fit over the center in heights [4,1,3]?",
+    "result": "2/two",
+    "rubric": "Subtract local height from the smaller of the two side maxima."
+  },
+  "targets": [
+    [
+      "rain([]int{4,1,3})",
+      "2",
+      "The shorter wall reaches three and the center is one high."
+    ]
+  ]
+}

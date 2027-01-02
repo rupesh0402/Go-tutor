@@ -1,0 +1,48 @@
+{
+  "id": "sqlquery",
+  "exercise": {
+    "id": "sqlquery",
+    "title": "Bind parameters in a SQL report",
+    "signature": "func report(team string) (string, []any)",
+    "goal": "Return the query from the example with SUM(amount) instead of COUNT(*). Bind the team separately. Try the SQLite lab in LAB.md.",
+    "concept": "A bound value stays data even when it contains a quote. Aggregate by owner, then use an explicit tie breaker.",
+    "example": "SELECT owner, COUNT(*) AS total FROM sales WHERE team = ? GROUP BY owner ORDER BY total DESC, owner",
+    "hints": [
+      "Should the team name appear in the SQL string?",
+      "Return the SQL string and []any{team}."
+    ],
+    "test": "for _, team := range []string{\"west\", \"O\\u0027Neil\"} {\n\tq, a := report(team)\n\tif strings.ToLower(strings.Join(strings.Fields(q), \" \")) != \"select owner, sum(amount) as total from sales where team = ? group by owner order by total desc, owner\" || len(a) != 1 || a[0] != team {\n\t\tt.Fatal(\"Use the specified query and bind the team separately\")\n\t}\n}",
+    "imports": ["strings"],
+    "support": "",
+    "repair": "package main\n\nfunc report(team string) (string, []any) {\n\treturn \"SELECT owner, SUM(amount) AS total FROM sales WHERE team = ? GROUP BY owner ORDER BY total DESC, owner\", []any{team}\n}\n"
+  },
+  "example": {
+    "purpose": "Separate a SQL statement and its values",
+    "syntax": "The SQL stays fixed as data changes. Pass args separately to a driver that uses question mark placeholders.",
+    "detail": "Trace the effect of changing \"Ada\". Which later expressions depend on it?",
+    "body": "query := \"SELECT id FROM users WHERE name = ?\"\nargs := []any{\"Ada\"}\nfmt.Println(query,args)",
+    "output": "SELECT id FROM users WHERE name = ? [Ada]",
+    "change": "Replace \"Ada\" with \"Lin\". Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "\"Ada\"",
+      "after": "\"Lin\"",
+      "changed": "SELECT id FROM users WHERE name = ? [Lin]"
+    }
+  },
+  "quiz": {
+    "recall": "Should user values be passed as query arguments or concatenated? Answer arguments or concatenated.",
+    "answer": "arguments",
+    "edge": "Can a normal SQL value placeholder substitute a table identifier?",
+    "result": "no/false",
+    "rubric": "Separate query structure from bound values and allowlist dynamic identifiers."
+  },
+  "targets": [
+    [
+      "_,args:=report(\"west\");fmt.Print(args)",
+      "[west]",
+      "Bind the team separately from the SQL statement.",
+      true
+    ]
+  ]
+}

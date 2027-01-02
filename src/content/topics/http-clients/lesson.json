@@ -1,0 +1,47 @@
+{
+  "id": "client",
+  "exercise": {
+    "id": "client",
+    "title": "HTTP client and JSON decoding",
+    "signature": "func fetch(ctx context.Context, client *http.Client, url string) (string,error)",
+    "goal": "Make a GET with the supplied context and client. Decode name from JSON. Reject non-200 responses and invalid JSON. Close response bodies and propagate request failures.",
+    "concept": "Inject the client to test the transport without external calls. Always close the body when Do succeeds.",
+    "example": "req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)",
+    "hints": [
+      "Does client.Do treat HTTP 500 as a Go error?",
+      "Check StatusCode explicitly and decode using json.NewDecoder(resp.Body)."
+    ],
+    "test": "for _,c:=range []struct{status int;body string;ok bool}{{200,\"{\\\"name\\\":\\\"Ada\\\"}\",true},{200,\"?\",false},{503,\"{}\",false}}{b:=&testBody{Reader:strings.NewReader(c.body)};client:=&http.Client{Transport:rt(func(r *http.Request)(*http.Response,error){if r.Method!=\"GET\"{t.Fatal(\"Use GET\")};return &http.Response{StatusCode:c.status,Body:b},nil})};s,e:=fetch(context.Background(),client,\"http://example.test\");if (e==nil)!=c.ok||c.ok&&s!=\"Ada\"||!b.closed{t.Fatalf(\"status %d: result %q error %v closed %t\",c.status,s,e,b.closed)}}",
+    "imports": ["net/http", "context", "strings"],
+    "support": "type rt func(*http.Request)(*http.Response,error)\nfunc(f rt)RoundTrip(r *http.Request)(*http.Response,error){return f(r)}\ntype testBody struct{*strings.Reader;closed bool}\nfunc(b *testBody)Close()error{b.closed=true;return nil}"
+  },
+  "answer": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"net/http\"\n)\n\nfunc fetch(ctx context.Context, client *http.Client, url string) (string, error) {\n\treq, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\tr, err := client.Do(req)\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\tdefer r.Body.Close()\n\tif r.StatusCode != 200 {\n\t\treturn \"\", fmt.Errorf(\"unexpected status %d\", r.StatusCode)\n\t}\n\tvar payload struct{ Name string }\n\tif err := json.NewDecoder(r.Body).Decode(&payload); err != nil {\n\t\treturn \"\", err\n\t}\n\treturn payload.Name, nil\n}\n",
+  "example": {
+    "purpose": "Check a status before reading a response",
+    "syntax": "The HTTP client can receive a valid response even when the server reports an error.",
+    "detail": "Trace the effect of changing 404. Which later expressions depend on it?",
+    "body": "res := http.Response{StatusCode:404}\nfmt.Println(res.StatusCode/100==2)",
+    "output": "false",
+    "change": "Replace 404 with 201. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"net/http\"\n)\n",
+    "edit": {
+      "before": "404",
+      "after": "201",
+      "changed": "true"
+    }
+  },
+  "quiz": {
+    "recall": "Which response field should a caller close after a successful HTTP request?",
+    "answer": "Body/resp.Body",
+    "edge": "Does http.Client.Do automatically return a non-nil error just because the response status is 404?",
+    "result": "no/false",
+    "rubric": "Separate transport errors, HTTP status and decoding. Close the body."
+  },
+  "targets": [
+    [
+      "fetch(context.Background(), client, \"https://example.test\")",
+      "Ada <nil>",
+      "The test client returns HTTP 200 with {\"name\":\"Ada\"}. Decode the name and close the body."
+    ]
+  ]
+}

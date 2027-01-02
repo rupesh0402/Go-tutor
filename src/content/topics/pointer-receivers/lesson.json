@@ -1,0 +1,47 @@
+{
+  "id": "wallet",
+  "exercise": {
+    "id": "wallet",
+    "title": "Structs and pointer receivers",
+    "signature": "func wallet(start int, changes []int) int",
+    "goal": "Define Account with Balance int and (*Account).Apply(delta int) bool. Reject overdrafts without changing the balance. Apply all changes in order and return the final balance.",
+    "concept": "Methods on pointer receivers mutate the caller. Preserve the invariant before committing a change.",
+    "example": "func (c *Counter) Add(n int) { c.Value += n }",
+    "hints": [
+      "Does your receiver change the original account?",
+      "Compute the next balance first. Commit only if nonnegative."
+    ],
+    "test": "a:=Account{Balance:4};if a.Apply(-5)||a.Balance!=4{t.Fatal(\"Overdraft must fail and leave 4\")};if !a.Apply(-4)||a.Balance!=0{t.Fatal(\"Exact withdrawal must succeed\")};if v:=wallet(5,[]int{-6,3,-2});v!=6{t.Fatalf(\"got %d, want 6\",v)}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\ntype Account struct{ Balance int }\n\nfunc (a *Account) Apply(delta int) bool {\n\tif a.Balance+delta < 0 {\n\t\treturn false\n\t}\n\ta.Balance += delta\n\treturn true\n}\nfunc wallet(start int, changes []int) int {\n\ta := Account{Balance: start}\n\tfor _, change := range changes {\n\t\ta.Apply(change)\n\t}\n\treturn a.Balance\n}\n",
+  "example": {
+    "purpose": "Change a balance through a method",
+    "syntax": "A pointer receiver can update the original. A value receiver changes a copy.",
+    "detail": "Trace the effect of changing *Wallet. Which later expressions depend on it?",
+    "body": "w := Wallet{10}\nw.Add(3)\nfmt.Println(w.balance)",
+    "output": "13",
+    "change": "Replace *Wallet with Wallet. Predict the output, then run it and restore the original.",
+    "declarations": "type Wallet struct { balance int }\nfunc (w *Wallet) Add(n int) { w.balance += n }",
+    "edit": {
+      "before": "*Wallet",
+      "after": "Wallet",
+      "changed": "10"
+    }
+  },
+  "quiz": {
+    "recall": "Which receiver kind allows changing an original numeric field, pointer or value?",
+    "answer": "pointer/pointer receiver",
+    "edge": "Does calling a method with a nil pointer receiver always panic?",
+    "result": "no/false",
+    "rubric": "Explain pointer mutation and checking a nil receiver before access."
+  },
+  "targets": [
+    [
+      "wallet(10, []int{-12, 3, -2})",
+      "11",
+      "Reject the overdraft. Then add three and spend two."
+    ]
+  ]
+}

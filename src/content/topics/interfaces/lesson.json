@@ -1,0 +1,43 @@
+{
+  "id": "describe",
+  "exercise": {
+    "id": "describe",
+    "title": "Interfaces",
+    "signature": "func describe(x Named) string",
+    "goal": "Declare interface Named with Name() string. Return the name, or \"unknown\" for a nil interface.",
+    "concept": "A type satisfies an interface by implementing its methods. A nil interface carries no dynamic type or value.",
+    "example": "type Sized interface { Size() int }",
+    "hints": [
+      "Which method does the caller need?",
+      "Check x == nil first, then call x.Name()."
+    ],
+    "test": "if describe(nil)!=\"unknown\"||describe(coachName(\"Ada\"))!=\"Ada\"{t.Fatal(\"Handle nil and delegate to Name\")}",
+    "imports": [],
+    "support": "type coachName string\nfunc(n coachName) Name()string{return string(n)}"
+  },
+  "answer": "package main\n\ntype Named interface{ Name() string }\n\nfunc describe(x Named) string {\n\tif x == nil {\n\t\treturn \"unknown\"\n\t}\n\treturn x.Name()\n}\n",
+  "example": {
+    "purpose": "Call behavior through an interface",
+    "syntax": "A type that supplies String() string already implements fmt.Stringer.",
+    "detail": "Trace the effect of changing \"Go\". Which later expressions depend on it?",
+    "body": "var s fmt.Stringer = Label(\"Go\")\nfmt.Println(s.String())",
+    "output": "Go!",
+    "change": "Replace \"Go\" with \"Hi\". Predict the output, then run it and restore the original.",
+    "declarations": "type Label string\nfunc (l Label) String() string { return string(l)+\"!\" }",
+    "edit": {
+      "before": "\"Go\"",
+      "after": "\"Hi\"",
+      "changed": "Hi!"
+    }
+  },
+  "quiz": {
+    "recall": "Which type declares a set of required methods?",
+    "answer": "interface",
+    "edge": "If only *T defines Name, does T satisfy an interface requiring Name?",
+    "result": "no/false",
+    "rubric": "Explain implicit satisfaction and the difference between the two method sets."
+  },
+  "targets": [
+    ["describe(nil)", "unknown", "Check for nil before calling Name."]
+  ]
+}

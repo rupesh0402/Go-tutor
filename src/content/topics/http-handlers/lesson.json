@@ -1,0 +1,48 @@
+{
+  "id": "project",
+  "exercise": {
+    "id": "project",
+    "title": "HTTP health check",
+    "signature": "func health(w http.ResponseWriter,r *http.Request)",
+    "goal": "GET returns status 200 and exact body \"ok\". Other methods return 405.",
+    "concept": "A net/http handler receives a writer and a request. WriteHeader sets status before the body. Writing a body first implies success.",
+    "example": "if r.Method != http.MethodGet { http.Error(w,\"method\",405); return }",
+    "hints": [
+      "Which field holds the HTTP method?",
+      "Import net/http. Write []byte(\"ok\") only after checking the method."
+    ],
+    "test": "for _,method:=range []string{\"GET\",\"POST\",\"DELETE\"} {w:=httptest.NewRecorder(); health(w,httptest.NewRequest(method,\"/health\",nil)); if method==\"GET\" {if w.Code!=200 || w.Body.String()!=\"ok\"{t.Fatal(w.Code,w.Body.String())}} else if w.Code!=405 {t.Fatal(method,w.Code)}}",
+    "imports": ["net/http/httptest"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport \"net/http\"\n\nfunc health(w http.ResponseWriter, r *http.Request) {\n\tif r.Method != \"GET\" {\n\t\thttp.Error(w, \"method\", 405)\n\t\treturn\n\t}\n\tw.Write([]byte(\"ok\"))\n}\n",
+  "example": {
+    "purpose": "Exercise a handler in memory",
+    "syntax": "A recorder captures the first status code without needing a listening socket.",
+    "detail": "Trace the effect of changing 204. Which later expressions depend on it?",
+    "body": "w := httptest.NewRecorder()\nw.WriteHeader(204)\nfmt.Println(w.Code)",
+    "output": "204",
+    "change": "Replace 204 with 405. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"net/http/httptest\"\n)\n",
+    "edit": {
+      "before": "204",
+      "after": "405",
+      "changed": "405"
+    }
+  },
+  "quiz": {
+    "recall": "Which status means method not allowed?",
+    "answer": "405",
+    "edge": "How many response body bytes are in an exact ASCII response of ok without a newline?",
+    "result": "2/two",
+    "rubric": "Explain checking the method and how a newline can break an exact response contract."
+  },
+  "targets": [
+    [
+      "w:=httptest.NewRecorder();health(w,httptest.NewRequest(\"GET\",\"/\",nil));fmt.Println(w.Code,w.Body.String())",
+      "200 ok",
+      "A successful GET returns the exact body ok.",
+      true
+    ]
+  ]
+}

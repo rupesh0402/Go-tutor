@@ -1,0 +1,43 @@
+{
+  "lesson": "middleware",
+  "parameters": "id string",
+  "inputs": ["\"req-1\"", "\"\"", "\"ABC\"", "\"  \"", "\"a:b\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "exists",
+      "goal": "Require a nonempty ID without trimming.",
+      "imports": [],
+      "solution": "func solve(id string) bool { return id != \"\" }",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "header",
+      "goal": "Set X-Request-ID on an http.Header and read it with a lowercase key.",
+      "imports": ["net/http"],
+      "solution": "func solve(id string) string {\n\th := http.Header{}\n\th.Set(\"X-Request-ID\", id)\n\treturn h.Get(\"x-request-id\")\n}",
+      "expected": ["req-1", "", "ABC", "  ", "a:b"]
+    },
+    {
+      "id": "status",
+      "goal": "Return 400 for an empty ID and 204 otherwise.",
+      "imports": [],
+      "solution": "func solve(id string) int {\n\tif id == \"\" {\n\t\treturn 400\n\t}\n\treturn 204\n}",
+      "expected": ["204", "400", "204", "204", "204"]
+    },
+    {
+      "id": "context",
+      "goal": "Store the ID under a private struct key in context.Background and read it back.",
+      "imports": ["context"],
+      "solution": "func solve(id string) string {\n\ttype key struct{}\n\tctx := context.WithValue(context.Background(), key{}, id)\n\treturn ctx.Value(key{}).(string)\n}",
+      "expected": ["req-1", "", "ABC", "  ", "a:b"]
+    },
+    {
+      "id": "call",
+      "goal": "Use a next function that increments a counter. Call it once only for a nonempty ID and return the count.",
+      "imports": [],
+      "solution": "func solve(id string) int {\n\tcalls := 0\n\tnext := func() { calls++ }\n\tif id != \"\" {\n\t\tnext()\n\t}\n\treturn calls\n}",
+      "expected": ["1", "0", "1", "1", "1"]
+    }
+  ]
+}

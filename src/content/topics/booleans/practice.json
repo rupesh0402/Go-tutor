@@ -1,0 +1,43 @@
+{
+  "lesson": "even",
+  "parameters": "n int",
+  "inputs": ["8", "-3", "0", "15", "-2"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "positive",
+      "goal": "Report whether n is strictly positive.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return n > 0 }",
+      "expected": ["true", "false", "false", "true", "false"]
+    },
+    {
+      "id": "odd",
+      "goal": "Detect odd numbers, including negative ones.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return n%2 != 0 }",
+      "expected": ["false", "true", "false", "true", "false"]
+    },
+    {
+      "id": "triple",
+      "goal": "Report whether n is divisible by three.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return n%3 == 0 }",
+      "expected": ["false", "true", "true", "true", "false"]
+    },
+    {
+      "id": "range",
+      "goal": "Test membership in the closed interval 0 through 10.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return n >= 0 && n <= 10 }",
+      "expected": ["true", "false", "true", "false", "false"]
+    },
+    {
+      "id": "either",
+      "goal": "Report whether n is divisible by two or five.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return n%2 == 0 || n%5 == 0 }",
+      "expected": ["true", "false", "true", "true", "true"]
+    }
+  ]
+}

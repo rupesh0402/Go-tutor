@@ -1,0 +1,49 @@
+{
+  "lesson": "schedule",
+  "parameters": "jobs,cores int",
+  "inputs": ["9,4", "0,8", "3,6", "10,1", "-1,2"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "runnable",
+      "goal": "Count runnable jobs. Treat negative inputs as no jobs.",
+      "imports": [],
+      "solution": "func solve(jobs, cores int) int { return max(0, jobs) }",
+      "expected": ["9", "0", "3", "10", "0"]
+    },
+    {
+      "id": "cap",
+      "goal": "Use at most one worker per core and one per job.",
+      "imports": [],
+      "solution": "func solve(jobs, cores int) int { return min(max(0, jobs), cores) }",
+      "expected": ["4", "0", "3", "1", "0"]
+    },
+    {
+      "id": "idle",
+      "goal": "Count cores idle during the first round.",
+      "imports": [],
+      "solution": "func solve(jobs, cores int) int { return max(0, cores-max(0, jobs)) }",
+      "expected": ["0", "8", "3", "0", "2"]
+    },
+    {
+      "id": "rounds",
+      "goal": "Compute required rounds for one job per core per round.",
+      "imports": [],
+      "solution": "func solve(jobs, cores int) int { return (max(jobs, 0) + cores - 1) / cores }",
+      "expected": ["3", "0", "1", "10", "0"]
+    },
+    {
+      "id": "load",
+      "goal": "Assign jobs round-robin and return the number per core.",
+      "imports": [],
+      "solution": "func solve(jobs, cores int) []int {\n\tloads := make([]int, cores)\n\tfor i := range jobs {\n\t\tloads[i%cores]++\n\t}\n\treturn loads\n}",
+      "expected": [
+        "[3 2 2 2]",
+        "[0 0 0 0 0 0 0 0]",
+        "[1 1 1 0 0 0]",
+        "[10]",
+        "[0 0]"
+      ]
+    }
+  ]
+}

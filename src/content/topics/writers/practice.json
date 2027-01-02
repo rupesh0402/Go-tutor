@@ -1,0 +1,43 @@
+{
+  "lesson": "stream",
+  "parameters": "s string",
+  "inputs": ["\"hi\"", "\"\"", "\"é\"", "\"ab cd\"", "\"界\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "bytes",
+      "goal": "Use io.WriteString with io.Discard and return bytes written.",
+      "imports": ["io"],
+      "solution": "func solve(s string) int { n, _ := io.WriteString(io.Discard, s); return n }",
+      "expected": ["2", "0", "2", "5", "3"]
+    },
+    {
+      "id": "newline",
+      "goal": "Count bytes written by fmt.Fprintln to io.Discard.",
+      "imports": ["fmt", "io"],
+      "solution": "func solve(s string) int { n, _ := fmt.Fprintln(io.Discard, s); return n }",
+      "expected": ["3", "1", "3", "6", "4"]
+    },
+    {
+      "id": "buffer",
+      "goal": "Write the input twice to a bytes.Buffer and return its contents.",
+      "imports": ["bytes"],
+      "solution": "func solve(s string) string {\n\tvar b bytes.Buffer\n\tb.WriteString(s)\n\tb.WriteString(s)\n\treturn b.String()\n}",
+      "expected": ["hihi", "", "éé", "ab cdab cd", "界界"]
+    },
+    {
+      "id": "format",
+      "goal": "Write input and byte length separated by a colon using fmt.Fprintf.",
+      "imports": ["fmt", "bytes"],
+      "solution": "func solve(s string) string {\n\tvar b bytes.Buffer\n\tfmt.Fprintf(&b, \"%s:%d\", s, len(s))\n\treturn b.String()\n}",
+      "expected": ["hi:2", ":0", "é:2", "ab cd:5", "界:3"]
+    },
+    {
+      "id": "multi",
+      "goal": "Send the input to two buffers using io.MultiWriter. Join their contents with a slash.",
+      "imports": ["io", "bytes"],
+      "solution": "func solve(s string) string {\n\tvar a, b bytes.Buffer\n\tio.WriteString(io.MultiWriter(&a, &b), s)\n\treturn a.String() + \"/\" + b.String()\n}",
+      "expected": ["hi/hi", "/", "é/é", "ab cd/ab cd", "界/界"]
+    }
+  ]
+}

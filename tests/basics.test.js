@@ -182,7 +182,7 @@ test('the webview handles typed answers, fill-in choices and review navigation',
       focus() {},
       setAttribute() {},
       replaceChildren() {
-        elements.length = 0
+        if (tag === 'main') elements.length = 0
       },
     }
     elements.push(el)
@@ -221,4 +221,14 @@ test('the webview handles typed answers, fill-in choices and review navigation',
   find('x++').onclick()
   find('Finish').onclick()
   assert.ok(find('2 of 100 solved · 0 to review'))
+  assert.ok(find('2 of 1000 solved across the course'))
+  find('20 · Log classification').onclick()
+  elements.find((e) => e.tag === 'input').value = 'strings.Fields'
+  elements.find((e) => e.tag === 'form').onsubmit({ preventDefault() {} })
+  find('Next').onclick()
+  assert.ok(find('Write in Go editor'))
+  find('Show a solution').onclick()
+  assert.ok(find('Worked example · no points'))
+  find('Skip for now').onclick()
+  assert.ok(find('What does this print?'))
 })

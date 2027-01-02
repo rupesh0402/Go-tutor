@@ -1,0 +1,55 @@
+{
+  "lesson": "jsonReply",
+  "parameters": "name string",
+  "inputs": ["\"Ada\"", "\"\"", "\"Go\"", "\"a\\\"b\"", "\"界\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "quoted",
+      "goal": "Encode the name alone as a JSON string.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(name string) string { b, _ := json.Marshal(name); return string(b) }",
+      "expected": ["\"Ada\"", "\"\"", "\"Go\"", "\"a\\\"b\"", "\"界\""]
+    },
+    {
+      "id": "object",
+      "goal": "Encode an object with just a lowercase name key.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(name string) string {\n\tb, _ := json.Marshal(map[string]string{\"name\": name})\n\treturn string(b)\n}",
+      "expected": [
+        "{\"name\":\"Ada\"}",
+        "{\"name\":\"\"}",
+        "{\"name\":\"Go\"}",
+        "{\"name\":\"a\\\"b\"}",
+        "{\"name\":\"界\"}"
+      ]
+    },
+    {
+      "id": "array",
+      "goal": "Encode a one-element JSON string array.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(name string) string { b, _ := json.Marshal([]string{name}); return string(b) }",
+      "expected": [
+        "[\"Ada\"]",
+        "[\"\"]",
+        "[\"Go\"]",
+        "[\"a\\\"b\"]",
+        "[\"界\"]"
+      ]
+    },
+    {
+      "id": "size",
+      "goal": "Count bytes written by json.Encoder.Encode for a string, including its newline.",
+      "imports": ["bytes", "encoding/json"],
+      "solution": "func solve(name string) int { var b bytes.Buffer; json.NewEncoder(&b).Encode(name); return b.Len() }",
+      "expected": ["6", "3", "5", "7", "6"]
+    },
+    {
+      "id": "decode",
+      "goal": "Marshal then unmarshal the name as JSON and return the decoded text.",
+      "imports": ["encoding/json"],
+      "solution": "func solve(name string) string {\n\tb, _ := json.Marshal(name)\n\tvar s string\n\tjson.Unmarshal(b, &s)\n\treturn s\n}",
+      "expected": ["Ada", "", "Go", "a\"b", "界"]
+    }
+  ]
+}

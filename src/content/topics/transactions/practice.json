@@ -1,0 +1,55 @@
+{
+  "lesson": "transaction",
+  "parameters": "step string",
+  "inputs": ["\"ok\"", "\"exec\"", "\"commit\"", "\"cancel\"", "\"begin\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "begun",
+      "goal": "Did the transaction open? Only begin means opening failed.",
+      "imports": [],
+      "solution": "func solve(step string) bool { return step != \"begin\" }",
+      "expected": ["true", "true", "true", "true", "false"]
+    },
+    {
+      "id": "execute",
+      "goal": "Attempt a statement unless begin failed or the context was canceled before execution.",
+      "imports": [],
+      "solution": "func solve(step string) bool { return step != \"begin\" && step != \"cancel\" }",
+      "expected": ["true", "true", "true", "false", "false"]
+    },
+    {
+      "id": "commit",
+      "goal": "Try to commit only after a successful statement. The commit label means that attempt fails.",
+      "imports": [],
+      "solution": "func solve(step string) bool { return step == \"ok\" || step == \"commit\" }",
+      "expected": ["true", "false", "true", "false", "false"]
+    },
+    {
+      "id": "outcome",
+      "goal": "Return saved on success, otherwise return the failed step prefixed with error and a space.",
+      "imports": [],
+      "solution": "func solve(step string) string {\n\tif step == \"ok\" {\n\t\treturn \"saved\"\n\t}\n\treturn \"error \" + step\n}",
+      "expected": [
+        "saved",
+        "error exec",
+        "error commit",
+        "error cancel",
+        "error begin"
+      ]
+    },
+    {
+      "id": "trace",
+      "goal": "List operations in order. Always begin. Stop on begin failure. Roll back on cancel or exec failure. Otherwise append commit once.",
+      "imports": [],
+      "solution": "func solve(step string) []string {\n\tr := []string{\"begin\"}\n\tif step == \"begin\" {\n\t\treturn r\n\t}\n\tif step != \"cancel\" {\n\t\tr = append(r, \"exec\")\n\t}\n\tif step == \"exec\" || step == \"cancel\" {\n\t\treturn append(r, \"rollback\")\n\t}\n\treturn append(r, \"commit\")\n}",
+      "expected": [
+        "[begin exec commit]",
+        "[begin exec rollback]",
+        "[begin exec commit]",
+        "[begin rollback]",
+        "[begin]"
+      ]
+    }
+  ]
+}

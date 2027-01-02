@@ -1,0 +1,49 @@
+{
+  "lesson": "paths",
+  "parameters": "g map[int][]int",
+  "inputs": [
+    "map[int][]int{0:{1,2},1:{2}}",
+    "nil",
+    "map[int][]int{0:{1},1:{0}}",
+    "map[int][]int{0:{1},1:{2}}",
+    "map[int][]int{2:{0}}"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "outgoing",
+      "goal": "Count edges leaving node zero.",
+      "imports": [],
+      "solution": "func solve(g map[int][]int) int { return len(g[0]) }",
+      "expected": ["2", "0", "1", "1", "0"]
+    },
+    {
+      "id": "direct",
+      "goal": "Check whether there is a direct edge from 0 to 2.",
+      "imports": ["slices"],
+      "solution": "func solve(g map[int][]int) bool { return slices.Contains(g[0], 2) }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "edges",
+      "goal": "Count all directed edges.",
+      "imports": [],
+      "solution": "func solve(g map[int][]int) int {\n\tn := 0\n\tfor _, xs := range g {\n\t\tn += len(xs)\n\t}\n\treturn n\n}",
+      "expected": ["3", "0", "2", "2", "1"]
+    },
+    {
+      "id": "reachable",
+      "goal": "Count distinct reachable nodes starting at 0 including 0 itself, even in an empty graph.",
+      "imports": [],
+      "solution": "func solve(g map[int][]int) int {\n\tseen := map[int]bool{0: true}\n\tq := []int{0}\n\tfor len(q) > 0 {\n\t\tv := q[0]\n\t\tq = q[1:]\n\t\tfor _, x := range g[v] {\n\t\t\tif !seen[x] {\n\t\t\t\tseen[x] = true\n\t\t\t\tq = append(q, x)\n\t\t\t}\n\t\t}\n\t}\n\treturn len(seen)\n}",
+      "expected": ["3", "1", "2", "3", "1"]
+    },
+    {
+      "id": "distance",
+      "goal": "Find the minimum edge count from 0 to 2 by breadth-first search. Return -1 if absent.",
+      "imports": [],
+      "solution": "func solve(g map[int][]int) int {\n\td := map[int]int{0: 0}\n\tq := []int{0}\n\tfor len(q) > 0 {\n\t\tv := q[0]\n\t\tq = q[1:]\n\t\tif v == 2 {\n\t\t\treturn d[v]\n\t\t}\n\t\tfor _, x := range g[v] {\n\t\t\tif _, ok := d[x]; !ok {\n\t\t\t\td[x] = d[v] + 1\n\t\t\t\tq = append(q, x)\n\t\t\t}\n\t\t}\n\t}\n\treturn -1\n}",
+      "expected": ["1", "-1", "-1", "2", "-1"]
+    }
+  ]
+}

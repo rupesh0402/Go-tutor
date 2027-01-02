@@ -1,0 +1,38 @@
+{
+  "id": "positive",
+  "exercise": {
+    "id": "positive",
+    "title": "Slices and range",
+    "signature": "func positive(nums []int) int",
+    "goal": "Count the strictly positive elements.",
+    "concept": "A slice describes a sequence. range produces an index and a value. Use _ to discard the index.",
+    "example": "for _, x := range nums { total += x }",
+    "hints": [
+      "Should zero count?",
+      "Start a counter at zero. Increase it only when x > 0."
+    ],
+    "test": "if positive(nil)!=0||positive([]int{-2,0,4,5})!=2{t.Fatal(\"Only 4 and 5 are positive\")}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc positive(nums []int) int {\n\tcount := 0\n\tfor _, n := range nums {\n\t\tif n > 0 {\n\t\t\tcount++\n\t\t}\n\t}\n\treturn count\n}\n",
+  "example": {
+    "purpose": "Visit every measurement once",
+    "syntax": "[3]int is an array with three integers. []int is a slice, a view over array storage with a length and capacity. The first index is zero. s[1:3] includes 1 and excludes 3.",
+    "detail": "range over a slice gives index then value. Use _ to discard one result. Assigning to the value variable does not replace the original element.",
+    "body": "xs := []int{8, 4}\nfor i, x := range xs {\n    fmt.Println(i, x)\n}",
+    "output": "0 8\n1 4",
+    "change": "Change xs to an empty slice. Then try reading xs[0].",
+    "link": "slices.Index"
+  },
+  "quiz": {
+    "recall": "Which keyword iterates over slice indices and values?",
+    "answer": "range",
+    "edge": "What is the first index yielded for []int{8,9}?",
+    "result": "0/zero",
+    "rubric": "Identify the two results and why the blank identifier discards an index."
+  },
+  "targets": [
+    ["positive([]int{-1, 0, 3, 5})", "2", "Only 3 and 5 are greater than zero."]
+  ]
+}

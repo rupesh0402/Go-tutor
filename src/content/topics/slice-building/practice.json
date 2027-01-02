@@ -1,0 +1,43 @@
+{
+  "lesson": "filter",
+  "parameters": "xs []int",
+  "inputs": ["[]int{1,-2,0,1}", "nil", "[]int{-1,3}", "[]int{0,0}", "[]int{4}"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "keep",
+      "goal": "Collect strictly positive values in order.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tfor _, x := range xs {\n\t\tif x > 0 {\n\t\t\tr = append(r, x)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": ["[1 1]", "[]", "[3]", "[]", "[4]"]
+    },
+    {
+      "id": "double",
+      "goal": "Return a new slice with every value doubled.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tfor _, x := range xs {\n\t\tr = append(r, 2*x)\n\t}\n\treturn r\n}",
+      "expected": ["[2 -4 0 2]", "[]", "[-2 6]", "[0 0]", "[8]"]
+    },
+    {
+      "id": "reverse",
+      "goal": "Build a reversed copy by walking backwards.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tfor i := len(xs) - 1; i >= 0; i-- {\n\t\tr = append(r, xs[i])\n\t}\n\treturn r\n}",
+      "expected": ["[1 0 -2 1]", "[]", "[3 -1]", "[0 0]", "[4]"]
+    },
+    {
+      "id": "alternate",
+      "goal": "Keep elements at even indexes.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tfor i := 0; i < len(xs); i += 2 {\n\t\tr = append(r, xs[i])\n\t}\n\treturn r\n}",
+      "expected": ["[1 0]", "[]", "[-1]", "[0]", "[4]"]
+    },
+    {
+      "id": "prefix",
+      "goal": "Collect the running totals in order.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tn := 0\n\tfor _, x := range xs {\n\t\tn += x\n\t\tr = append(r, n)\n\t}\n\treturn r\n}",
+      "expected": ["[1 -1 -1 0]", "[]", "[-1 2]", "[0 0]", "[4]"]
+    }
+  ]
+}

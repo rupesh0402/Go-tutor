@@ -1,0 +1,49 @@
+{
+  "lesson": "server",
+  "parameters": "n int",
+  "inputs": ["2", "0", "6", "1", "3"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "timeout",
+      "goal": "Enforce a minimum header timeout of one second. Return whole seconds.",
+      "imports": [],
+      "solution": "func solve(n int) int { return max(1, n) }",
+      "expected": ["2", "1", "6", "1", "3"]
+    },
+    {
+      "id": "config",
+      "goal": "Set an http.Server ReadHeaderTimeout of at least one second from n seconds. Return milliseconds.",
+      "imports": ["time", "net/http"],
+      "solution": "func solve(n int) int64 {\n\ts := http.Server{ReadHeaderTimeout: time.Duration(max(1, n)) * time.Second}\n\treturn s.ReadHeaderTimeout.Milliseconds()\n}",
+      "expected": ["2000", "1000", "6000", "1000", "3000"]
+    },
+    {
+      "id": "addr",
+      "goal": "Format the loopback address with port 8000+n.",
+      "imports": ["fmt"],
+      "solution": "func solve(n int) string { return fmt.Sprintf(\"127.0.0.1:%d\", 8000+n) }",
+      "expected": [
+        "127.0.0.1:8002",
+        "127.0.0.1:8000",
+        "127.0.0.1:8006",
+        "127.0.0.1:8001",
+        "127.0.0.1:8003"
+      ]
+    },
+    {
+      "id": "mux",
+      "goal": "Register /hits on a private ServeMux to write 204. Serve a test request n times and count successful responses.",
+      "imports": ["net/http", "net/http/httptest"],
+      "solution": "func solve(n int) int {\n\tm := http.NewServeMux()\n\tm.HandleFunc(\"/hits\", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })\n\tv := 0\n\tfor range n {\n\t\tw := httptest.NewRecorder()\n\t\tm.ServeHTTP(w, httptest.NewRequest(\"POST\", \"/hits\", nil))\n\t\tif w.Code == 204 {\n\t\t\tv++\n\t\t}\n\t}\n\treturn v\n}",
+      "expected": ["2", "0", "6", "1", "3"]
+    },
+    {
+      "id": "hits",
+      "goal": "Use a local atomic.Int64 to count n concurrent hits. Wait for all calls and return the final value.",
+      "imports": ["sync", "sync/atomic"],
+      "solution": "func solve(n int) int64 {\n\tvar v atomic.Int64\n\tvar wg sync.WaitGroup\n\tfor range n {\n\t\twg.Add(1)\n\t\tgo func() { defer wg.Done(); v.Add(1) }()\n\t}\n\twg.Wait()\n\treturn v.Load()\n}",
+      "expected": ["2", "0", "6", "1", "3"]
+    }
+  ]
+}

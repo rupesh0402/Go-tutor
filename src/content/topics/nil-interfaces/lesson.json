@@ -1,0 +1,47 @@
+{
+  "id": "typed",
+  "exercise": {
+    "id": "typed",
+    "title": "Debug a nil interface",
+    "signature": "func typed(fail bool) error",
+    "goal": "Define Fault with Error() string on *Fault. Return a fault on failure and a nil interface on success.",
+    "concept": "An error interface containing a typed nil pointer still has a dynamic type. It compares unequal to nil.",
+    "example": "var p *Fault; var err error = p // err != nil",
+    "hints": [
+      "What dynamic type should a successful result hold?",
+      "Return nil directly on success. On failure return &Fault{} with a meaningful message."
+    ],
+    "test": "var f *Fault;if typed(false)!=nil{t.Fatal(\"Success returned a non-nil interface\")};err:=typed(true);if !errors.As(err,&f)||f==nil||err.Error()==\"\"{t.Fatal(\"Expected a non-nil *Fault\")}",
+    "imports": ["errors"],
+    "support": ""
+  },
+  "answer": "package main\n\ntype Fault struct{}\n\nfunc (*Fault) Error() string { return \"oops\" }\nfunc typed(fail bool) error {\n\tif fail {\n\t\treturn &Fault{}\n\t}\n\treturn nil\n}\n",
+  "example": {
+    "purpose": "Compare an interface to nil",
+    "syntax": "A nil pointer assigned to an interface gives it a dynamic type. A nil interface has none.",
+    "detail": "Trace the effect of changing error = p. Which later expressions depend on it?",
+    "body": "var p *Issue\nvar err error = p\nfmt.Println(p == nil,err == nil)",
+    "output": "true false",
+    "change": "Replace error = p with error = nil. Predict the output, then run it and restore the original.",
+    "declarations": "type Issue struct{}\nfunc (*Issue) Error() string { return \"issue\" }",
+    "edit": {
+      "before": "error = p",
+      "after": "error = nil",
+      "changed": "true true"
+    }
+  },
+  "quiz": {
+    "recall": "What is the zero value of an error interface?",
+    "answer": "nil",
+    "edge": "Is an error holding a typed nil *Fault equal to nil?",
+    "result": "no/false",
+    "rubric": "Explain dynamic type and value. Return a plain nil on success."
+  },
+  "targets": [
+    [
+      "typed(false)==nil",
+      "true",
+      "A successful call must return a nil error interface."
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "lesson": "positive",
+  "parameters": "xs []int",
+  "inputs": [
+    "[]int{-3,0,2}",
+    "nil",
+    "[]int{1,2,3}",
+    "[]int{0,-1}",
+    "[]int{-4}"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "total",
+      "goal": "Add every element, including negatives.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tn := 0\n\tfor _, x := range xs {\n\t\tn += x\n\t}\n\treturn n\n}",
+      "expected": ["-1", "0", "6", "-1", "-4"]
+    },
+    {
+      "id": "zeros",
+      "goal": "Count zero entries.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tn := 0\n\tfor _, x := range xs {\n\t\tif x == 0 {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["1", "0", "0", "1", "0"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the index of the first positive value or -1.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tfor i, x := range xs {\n\t\tif x > 0 {\n\t\t\treturn i\n\t\t}\n\t}\n\treturn -1\n}",
+      "expected": ["2", "-1", "0", "-1", "-1"]
+    },
+    {
+      "id": "all",
+      "goal": "Report whether all entries are nonnegative. An empty list qualifies.",
+      "imports": [],
+      "solution": "func solve(xs []int) bool {\n\tfor _, x := range xs {\n\t\tif x < 0 {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}",
+      "expected": ["false", "true", "true", "false", "false"]
+    },
+    {
+      "id": "weighted",
+      "goal": "Sum each value multiplied by its zero-based index.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tn := 0\n\tfor i, x := range xs {\n\t\tn += i * x\n\t}\n\treturn n\n}",
+      "expected": ["4", "0", "8", "-1", "0"]
+    }
+  ]
+}

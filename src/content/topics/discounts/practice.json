@@ -1,0 +1,43 @@
+{
+  "lesson": "invoice",
+  "parameters": "price,discount int",
+  "inputs": ["25,10", "0,90", "50,120", "17,-5", "-2,50"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "price",
+      "goal": "Replace a negative price with zero.",
+      "imports": [],
+      "solution": "func solve(price, discount int) int { return max(price, 0) }",
+      "expected": ["25", "0", "50", "17", "0"]
+    },
+    {
+      "id": "rate",
+      "goal": "Clamp the percentage to the inclusive range 0 to 100.",
+      "imports": [],
+      "solution": "func solve(price, discount int) int { return min(100, max(0, discount)) }",
+      "expected": ["10", "90", "100", "0", "50"]
+    },
+    {
+      "id": "kept",
+      "goal": "How many percent remain after clamping the discount?",
+      "imports": [],
+      "solution": "func solve(price, discount int) int { return 100 - min(100, max(0, discount)) }",
+      "expected": ["90", "10", "0", "100", "50"]
+    },
+    {
+      "id": "saved",
+      "goal": "Calculate the amount saved with both price and discount clamped to valid values.",
+      "imports": [],
+      "solution": "func solve(price, discount int) float64 {\n\treturn float64(max(0, price)*min(100, max(0, discount))) / 100\n}",
+      "expected": ["2.5", "0", "50", "0", "0"]
+    },
+    {
+      "id": "net",
+      "goal": "Return the price after discount. Reject negative prices as zero and clamp the percentage.",
+      "imports": [],
+      "solution": "func solve(price, discount int) float64 {\n\treturn float64(max(0, price)*(100-min(100, max(0, discount)))) / 100\n}",
+      "expected": ["22.5", "0", "0", "17", "0"]
+    }
+  ]
+}

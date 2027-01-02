@@ -1,0 +1,43 @@
+{
+  "lesson": "add",
+  "parameters": "a,b int",
+  "inputs": ["2,3", "4,0", "-3,7", "10,-1", "0,0"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "subtract",
+      "goal": "Subtract the second argument from the first.",
+      "imports": [],
+      "solution": "func solve(a, b int) int { return a - b }",
+      "expected": ["-1", "4", "-10", "11", "0"]
+    },
+    {
+      "id": "product",
+      "goal": "Multiply the two arguments.",
+      "imports": [],
+      "solution": "func solve(a, b int) int { return a * b }",
+      "expected": ["6", "0", "-21", "-10", "0"]
+    },
+    {
+      "id": "double",
+      "goal": "Double the first number and then add the second.",
+      "imports": [],
+      "solution": "func solve(a, b int) int { return 2*a + b }",
+      "expected": ["7", "8", "1", "19", "0"]
+    },
+    {
+      "id": "perimeter",
+      "goal": "Return twice the sum of both inputs.",
+      "imports": [],
+      "solution": "func solve(a, b int) int { return 2 * (a + b) }",
+      "expected": ["10", "8", "8", "18", "0"]
+    },
+    {
+      "id": "difference",
+      "goal": "Return the nonnegative distance between the values.",
+      "imports": [],
+      "solution": "func solve(a, b int) int {\n\tif a < b {\n\t\treturn b - a\n\t}\n\treturn a - b\n}",
+      "expected": ["1", "4", "10", "11", "0"]
+    }
+  ]
+}

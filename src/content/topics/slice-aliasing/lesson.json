@@ -1,0 +1,43 @@
+{
+  "id": "clone",
+  "exercise": {
+    "id": "clone",
+    "title": "Slice aliasing",
+    "signature": "func clone(src []int) []int",
+    "goal": "Copy the values into independent storage.",
+    "concept": "Two slices can share one array. Assigning a slice or reslicing it can leave writes visible to both callers.",
+    "example": "dst := make([]int, 3); copy(dst, values)",
+    "hints": [
+      "What happens if a caller edits the copy?",
+      "Allocate len(src) slots before calling copy."
+    ],
+    "test": "a:=[]int{1,2}; b:=clone(a);if !slices.Equal(a,b)||len(clone(nil))!=0{t.Fatal(\"Copy all values\")};b[0]=9;if a[0]!=1{t.Fatal(\"The copy still shares storage\")}",
+    "imports": ["slices"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport \"slices\"\n\nfunc clone(src []int) []int {\n\treturn slices.Clone(src)\n}\n",
+  "reviewAnswer": "package main\n\nimport \"slices\"\n\nfunc reversed(src []int) []int { out := slices.Clone(src); slices.Reverse(out); return out }\n",
+  "example": {
+    "purpose": "Prevent a change in one list from surprising another caller",
+    "syntax": "A slice assignment copies the view. Both views can still refer to the same elements. make allocates storage and copy transfers values into existing elements.",
+    "detail": "Copying a slice of pointers copies the addresses. A deep copy also duplicates the pointed-to objects.",
+    "body": "a := []int{4}\nb := a[:]\nb[0] = 9\nfmt.Println(a)",
+    "output": "[9]",
+    "change": "Replace b := a[:] with b := append([]int{}, a...). Does a still change?",
+    "link": "slices.Clone"
+  },
+  "quiz": {
+    "recall": "Which built-in transfers elements between existing slices?",
+    "answer": "copy",
+    "edge": "How many elements does copy transfer into a slice of length zero and capacity ten?",
+    "result": "0/zero",
+    "rubric": "Separate length from capacity. Allocate enough destination length for independent storage."
+  },
+  "targets": [
+    [
+      "clone([]int{4, 8})",
+      "[4 8]",
+      "Changing the copy must leave the original alone."
+    ]
+  ]
+}

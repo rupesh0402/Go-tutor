@@ -1,0 +1,55 @@
+{
+  "id": "observe",
+  "exercise": {
+    "id": "observe",
+    "title": "Structured logging and metrics",
+    "signature": "func observe(log *slog.Logger, next http.Handler) http.Handler",
+    "goal": "Wrap next. Emit one INFO record per request with method and elapsed_us as an integer. Do not log query parameters, credentials or request bodies. Preserve the response.",
+    "concept": "Use structured logs to measure latency. A deferred closure evaluates time.Since after the handler returns.",
+    "example": "log.Info(\"request\", \"method\", r.Method)",
+    "hints": [
+      "When are deferred arguments evaluated?",
+      "Capture time.Now() before delegation. Defer a closure that logs time.Since(start).Microseconds()."
+    ],
+    "test": "var b bytes.Buffer;l:=slog.New(slog.NewJSONHandler(&b,nil));h:=observe(l,http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){w.WriteHeader(201)}));w:=httptest.NewRecorder();h.ServeHTTP(w,httptest.NewRequest(\"POST\",\"/a?token=private\",nil));var m map[string]any;if w.Code!=201||json.Unmarshal(b.Bytes(),&m)!=nil||m[\"method\"]!=\"POST\"||m[\"level\"]!=\"INFO\"||bytes.Contains(b.Bytes(),[]byte(\"private\")){t.Fatal(\"Expected one redacted POST log and 201\")};if d,ok:=m[\"elapsed_us\"].(float64);!ok||d<0||d!=math.Trunc(d){t.Fatal(\"Missing integer elapsed_us\")}",
+    "imports": [
+      "bytes",
+      "log/slog",
+      "net/http",
+      "net/http/httptest",
+      "encoding/json",
+      "math"
+    ],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"log/slog\"\n\t\"net/http\"\n\t\"time\"\n)\n\nfunc observe(log *slog.Logger, next http.Handler) http.Handler {\n\treturn http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tstart := time.Now()\n\t\tdefer func() { log.Info(\"request\", \"method\", r.Method, \"elapsed_us\", time.Since(start).Microseconds()) }()\n\t\tnext.ServeHTTP(w, r)\n\t})\n}\n",
+  "example": {
+    "purpose": "Choose a duration unit",
+    "syntax": "The duration stays the same while the unit changes. Include that unit in the metric name.",
+    "detail": "Trace the effect of changing Milliseconds(). Which later expressions depend on it?",
+    "body": "d := 1500*time.Microsecond\nfmt.Println(d.Milliseconds())",
+    "output": "1",
+    "change": "Replace Milliseconds() with Microseconds(). Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"time\"\n)\n",
+    "edit": {
+      "before": "Milliseconds()",
+      "after": "Microseconds()",
+      "changed": "1500"
+    }
+  },
+  "quiz": {
+    "recall": "Which metric type accumulates a running total of events?",
+    "answer": "counter",
+    "edge": "Should unique user IDs normally be metric labels?",
+    "result": "no/false",
+    "rubric": "Explain high cardinality and the distinct roles of aggregate metrics and logs."
+  },
+  "targets": [
+    [
+      "w:=httptest.NewRecorder();observe(slog.Default(),http.NotFoundHandler()).ServeHTTP(w,httptest.NewRequest(\"GET\",\"/\",nil));fmt.Print(w.Code)",
+      "404",
+      "Logging must preserve the wrapped handler’s response.",
+      true
+    ]
+  ]
+}

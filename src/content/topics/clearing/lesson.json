@@ -1,0 +1,48 @@
+{
+  "id": "collect",
+  "exercise": {
+    "id": "collect",
+    "title": "Drop references before shrinking",
+    "signature": "func truncate(items []*int, n int) []*int",
+    "goal": "Keep the first n elements in place. Clamp n to the valid range and clear removed slots in the original slice.",
+    "concept": "The garbage collector tracks reachable objects. Shortening a slice can leave pointers in its backing array.",
+    "example": "clear(values[start:])",
+    "hints": [
+      "What can the original slice still reach?",
+      "Clear the removed tail before returning a shorter slice."
+    ],
+    "test": "a, b := 1, 2\ns := []*int{&a, &b}\nv := truncate(s, 1)\nif len(v) != 1 || v[0] != &a || s[1] != nil || &v[0] != &s[0] {\n\tt.Fatal(\"Retain the prefix and clear the tail in place\")\n}\nif len(truncate(v, 9)) != 1 || len(truncate(v, -1)) != 0 || s[0] != nil {\n\tt.Fatal(\"Handle both limits\")\n}",
+    "imports": [],
+    "support": "",
+    "repair": "package main\n\nfunc truncate(items []*int, n int) []*int {\n\tn = max(0, min(n, len(items)))\n\tclear(items[n:])\n\treturn items[:n]\n}\n"
+  },
+  "example": {
+    "purpose": "Clear a discarded pointer",
+    "syntax": "Shortening a view alone can leave references in the array. clear writes zeros and can remove those references.",
+    "detail": "Trace the effect of changing a[1:]. Which later expressions depend on it?",
+    "body": "x := 4\na := []*int{&x,&x}\nclear(a[1:])\nfmt.Println(a[0]==nil,a[1]==nil)",
+    "output": "false true",
+    "change": "Replace a[1:] with a[:]. Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "a[1:]",
+      "after": "a[:]",
+      "changed": "true true"
+    }
+  },
+  "quiz": {
+    "recall": "Which built-in zeroes slice elements in Go 1.22?",
+    "answer": "clear",
+    "edge": "Does reslicing pointers to length zero necessarily remove references from the backing array?",
+    "result": "no/false",
+    "rubric": "Explain clearing stale pointers while they are still accessible."
+  },
+  "targets": [
+    [
+      "x,y:=1,2;items:=[]*int{&x,&y};kept:=truncate(items,1);fmt.Println(len(kept),items[1]==nil)",
+      "1 true",
+      "Shorten the view and remove the discarded reference.",
+      true
+    ]
+  ]
+}

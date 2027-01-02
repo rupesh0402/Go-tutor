@@ -1,0 +1,43 @@
+{
+  "lesson": "window",
+  "parameters": "s string,n int",
+  "inputs": ["\"éGo\",2", "\"\",0", "\"🙂a\",1", "\"go\",3", "\"界\",-1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "fits",
+      "goal": "Can you take exactly n code points from the start?",
+      "imports": ["unicode/utf8"],
+      "solution": "func solve(s string, n int) bool { return n >= 0 && n <= utf8.RuneCountInString(s) }",
+      "expected": ["true", "true", "true", "false", "false"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the first rune as text or empty text for empty input.",
+      "imports": [],
+      "solution": "func solve(s string, n int) string {\n\tfor _, r := range s {\n\t\treturn string(r)\n\t}\n\treturn \"\"\n}",
+      "expected": ["é", "", "🙂", "g", "界"]
+    },
+    {
+      "id": "prefix",
+      "goal": "Take at most n runes. Negative means empty.",
+      "imports": [],
+      "solution": "func solve(s string, n int) string { r := []rune(s); return string(r[:min(len(r), max(0, n))]) }",
+      "expected": ["éG", "", "🙂", "go", ""]
+    },
+    {
+      "id": "suffix",
+      "goal": "Take the last n runes. Clamp the length to the available range.",
+      "imports": [],
+      "solution": "func solve(s string, n int) string { r := []rune(s); return string(r[max(0, len(r)-max(0, n)):]) }",
+      "expected": ["Go", "", "a", "go", ""]
+    },
+    {
+      "id": "bytes",
+      "goal": "Find the byte length of the first n runes. Return -1 for invalid n.",
+      "imports": [],
+      "solution": "func solve(s string, n int) int {\n\tr := []rune(s)\n\tif n < 0 || n > len(r) {\n\t\treturn -1\n\t}\n\treturn len(string(r[:n]))\n}",
+      "expected": ["3", "0", "4", "-1", "-1"]
+    }
+  ]
+}

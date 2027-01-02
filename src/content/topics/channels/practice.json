@@ -1,0 +1,48 @@
+{
+  "lesson": "receive",
+  "parameters": "xs []int",
+  "inputs": ["[]int{2,0,3}", "nil", "[]int{-2,4}", "[]int{7}", "[]int{0}"],
+  "support": "func inbox(xs []int) <-chan int {\n\tch := make(chan int, len(xs))\n\tfor _, x := range xs {\n\t\tch <- x\n\t}\n\tclose(ch)\n\treturn ch\n}",
+  "tasks": [
+    {
+      "id": "queued",
+      "goal": "Count buffered values before reading from inbox(xs).",
+      "imports": [],
+      "solution": "func solve(xs []int) int { return len(inbox(xs)) }",
+      "expected": ["3", "0", "2", "1", "1"],
+      "hint": "len reports the number of queued sends, even after close."
+    },
+    {
+      "id": "first",
+      "goal": "Receive one value. Return -1 if already drained.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tv, ok := <-inbox(xs)\n\tif !ok {\n\t\treturn -1\n\t}\n\treturn v\n}",
+      "expected": ["2", "-1", "-2", "7", "0"],
+      "hint": "A receive can return two values. The second distinguishes zero data from a closed, drained channel."
+    },
+    {
+      "id": "messages",
+      "goal": "Use range to count every message, including zero.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tn := 0\n\tfor range inbox(xs) {\n\t\tn++\n\t}\n\treturn n\n}",
+      "expected": ["3", "0", "2", "1", "1"],
+      "hint": "range stops after all buffered values are taken and the channel is closed."
+    },
+    {
+      "id": "collect",
+      "goal": "Drain the channel into a slice in arrival order.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tvar r []int\n\tfor v := range inbox(xs) {\n\t\tr = append(r, v)\n\t}\n\treturn r\n}",
+      "expected": ["[2 0 3]", "[]", "[-2 4]", "[7]", "[0]"],
+      "hint": "Append each received value before waiting for the next."
+    },
+    {
+      "id": "drained",
+      "goal": "Read once and report whether a second receive succeeds.",
+      "imports": [],
+      "solution": "func solve(xs []int) bool { ch := inbox(xs); <-ch; _, ok := <-ch; return ok }",
+      "expected": ["true", "false", "true", "false", "false"],
+      "hint": "A receive consumes a value. Check the second receive’s boolean, even if the first value was zero."
+    }
+  ]
+}

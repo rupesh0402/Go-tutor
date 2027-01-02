@@ -1,0 +1,48 @@
+{
+  "id": "jsonReply",
+  "exercise": {
+    "id": "jsonReply",
+    "title": "JSON responses",
+    "signature": "func jsonReply(w http.ResponseWriter, name string) error",
+    "goal": "Send application/json with exactly the field \"name\" and its supplied value. Return encoding errors.",
+    "concept": "Set HTTP headers before writing. encoding/json handles quoting and escaping. An Encoder writes directly to an io.Writer.",
+    "example": "return json.NewEncoder(w).Encode(map[string]int{\"age\":9})",
+    "hints": [
+      "What happens to quotation marks in the name?",
+      "Use w.Header().Set(\"Content-Type\",\"application/json\") before encoding."
+    ],
+    "test": "w:=httptest.NewRecorder();var m map[string]string;if jsonReply(w,\"A\\\"B\")!=nil||w.Header().Get(\"Content-Type\")!=\"application/json\"||json.Unmarshal(w.Body.Bytes(),&m)!=nil||len(m)!=1||m[\"name\"]!=\"A\\\"B\"{t.Fatal(\"Check headers and escaping\")}",
+    "imports": ["encoding/json", "net/http/httptest"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"encoding/json\"\n\t\"net/http\"\n)\n\nfunc jsonReply(w http.ResponseWriter, name string) error {\n\tw.Header().Set(\"Content-Type\", \"application/json\")\n\treturn json.NewEncoder(w).Encode(map[string]string{\"name\": name})\n}\n",
+  "example": {
+    "purpose": "Encode a response",
+    "syntax": "Marshal returns bytes and an error. Encoding occurs before writing the response.",
+    "detail": "Trace the effect of changing \"qty\":3. Which later expressions depend on it?",
+    "body": "data,err := json.Marshal(map[string]int{\"qty\":3})\nfmt.Println(string(data),err)",
+    "output": "{\"qty\":3} <nil>",
+    "change": "Replace \"qty\":3 with \"qty\":0. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"encoding/json\"\n)\n",
+    "edit": {
+      "before": "\"qty\":3",
+      "after": "\"qty\":0",
+      "changed": "{\"qty\":0} <nil>"
+    }
+  },
+  "quiz": {
+    "recall": "Which media type identifies JSON?",
+    "answer": "application/json",
+    "edge": "Can changing normal headers after WriteHeader change the already sent status?",
+    "result": "no/false",
+    "rubric": "Set headers before writing status or body. Account for encoding errors."
+  },
+  "targets": [
+    [
+      "w:=httptest.NewRecorder();jsonReply(w,\"Ada\");fmt.Print(w.Body.String())",
+      "{\"name\":\"Ada\"}",
+      "The response contains one name field.",
+      true
+    ]
+  ]
+}

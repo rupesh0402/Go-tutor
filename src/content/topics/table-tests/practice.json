@@ -1,0 +1,49 @@
+{
+  "lesson": "table",
+  "parameters": "age int",
+  "inputs": ["17", "18", "19", "0", "99"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "expected",
+      "goal": "Compute the expected admission decision for an inclusive minimum of 18.",
+      "imports": [],
+      "solution": "func solve(age int) bool { return age >= 18 }",
+      "expected": ["false", "true", "true", "false", "true"]
+    },
+    {
+      "id": "strict",
+      "goal": "Detect inputs where a strict greater-than check disagrees with the contract.",
+      "imports": [],
+      "solution": "func solve(age int) bool { return (age > 18) != (age >= 18) }",
+      "expected": ["false", "true", "false", "false", "false"]
+    },
+    {
+      "id": "early",
+      "goal": "Detect an implementation that admits people at 17 on this input.",
+      "imports": [],
+      "solution": "func solve(age int) bool { return (age >= 17) != (age >= 18) }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "neighbors",
+      "goal": "Build three adjacent boundary cases centered on age.",
+      "imports": [],
+      "solution": "func solve(age int) []int { return []int{age - 1, age, age + 1} }",
+      "expected": [
+        "[16 17 18]",
+        "[17 18 19]",
+        "[18 19 20]",
+        "[-1 0 1]",
+        "[98 99 100]"
+      ]
+    },
+    {
+      "id": "failures",
+      "goal": "Count disagreements between >18 and >=18 across the three neighboring ages.",
+      "imports": [],
+      "solution": "func solve(age int) int {\n\tn := 0\n\tfor _, a := range []int{age - 1, age, age + 1} {\n\t\tif (a > 18) != (a >= 18) {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["1", "1", "1", "0", "0"]
+    }
+  ]
+}

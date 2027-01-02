@@ -1,0 +1,55 @@
+{
+  "lesson": "pool",
+  "parameters": "jobs,workers int",
+  "inputs": ["7,3", "0,2", "4,0", "2,5", "9,1"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "active",
+      "goal": "Return useful workers, capped at jobs. Zero workers means none.",
+      "imports": [],
+      "solution": "func solve(jobs, workers int) int { return min(jobs, workers) }",
+      "expected": ["3", "0", "0", "2", "1"]
+    },
+    {
+      "id": "waves",
+      "goal": "Find rounds needed at full capacity. Return zero without workers.",
+      "imports": [],
+      "solution": "func solve(jobs, workers int) int {\n\tif workers == 0 {\n\t\treturn 0\n\t}\n\treturn (jobs + workers - 1) / workers\n}",
+      "expected": ["3", "0", "0", "1", "9"]
+    },
+    {
+      "id": "leftover",
+      "goal": "Count jobs after all full rounds, or all jobs if no workers.",
+      "imports": [],
+      "solution": "func solve(jobs, workers int) int {\n\tif workers == 0 {\n\t\treturn jobs\n\t}\n\treturn jobs % workers\n}",
+      "expected": ["1", "0", "4", "2", "0"]
+    },
+    {
+      "id": "assign",
+      "goal": "Map job indexes to worker indexes round-robin. No workers means an empty slice.",
+      "imports": [],
+      "solution": "func solve(jobs, workers int) []int {\n\tvar r []int\n\tif workers > 0 {\n\t\tfor i := range jobs {\n\t\t\tr = append(r, i%workers)\n\t\t}\n\t}\n\treturn r\n}",
+      "expected": [
+        "[0 1 2 0 1 2 0]",
+        "[]",
+        "[]",
+        "[0 1]",
+        "[0 0 0 0 0 0 0 0 0]"
+      ]
+    },
+    {
+      "id": "dispatch",
+      "goal": "Use a jobs channel and at most workers goroutines to square each index in order. Return nil without workers.",
+      "imports": ["sync"],
+      "solution": "func solve(jobs, workers int) []int {\n\tif workers == 0 {\n\t\treturn nil\n\t}\n\tout := make([]int, jobs)\n\tq := make(chan int)\n\tvar g sync.WaitGroup\n\tfor range min(jobs, workers) {\n\t\tg.Add(1)\n\t\tgo func() {\n\t\t\tdefer g.Done()\n\t\t\tfor i := range q {\n\t\t\t\tout[i] = i * i\n\t\t\t}\n\t\t}()\n\t}\n\tfor i := range jobs {\n\t\tq <- i\n\t}\n\tclose(q)\n\tg.Wait()\n\treturn out\n}",
+      "expected": [
+        "[0 1 4 9 16 25 36]",
+        "[]",
+        "[]",
+        "[0 1]",
+        "[0 1 4 9 16 25 36 49 64]"
+      ]
+    }
+  ]
+}

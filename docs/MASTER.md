@@ -85,10 +85,8 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [scripts/check-links.js](../scripts/check-links.js) | Check local builds against published links and reader routes. |
 | [src/app/topic-loop.js](../src/app/topic-loop.js) | Handle the prediction, optional check, saved debrief and Next. |
 | [src/commands/basics.js](../src/commands/basics.js) | Handle the practice panel, learner progress, review stack and resumable mixed test. |
-| [src/content/targets.js](../src/content/targets.js) | Show checked inputs, outputs and explanations in guided lessons 1–20. |
-| [src/content/audit-help.js](../src/content/audit-help.js) | Share audit cases between the grader, starter and instructor. Explain the two return values. |
+| [src/content/targets.js](../src/content/targets.js) | Show checked inputs, outputs and explanations in all 75 guided lessons. |
 | [src/content/basics.js](../src/content/basics.js) | Generate practice questions and reserve a separate variation of every pattern for the test. |
-| [src/content/basics-tips.js](../src/content/basics-tips.js) | Explain each operation before asking the learner to apply it. |
 | [src/content/basics-scratch.js](../src/content/basics-scratch.js) | Make editable Go examples and a runnable audit starter with four tasks. |
 | [src/lessons/views/basics.js](../src/lessons/views/basics.js) | Display practice, feedback, test scores and review actions inside VS Code. |
 | [tests/basics.test.js](../tests/basics.test.js) | Execute Go examples and check practice, scratch edits, webview navigation, test resume and review. |
@@ -134,24 +132,10 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/lessons/catalog/exam.js](../src/lessons/catalog/exam.js) | Define recall, edge cases and self-review criteria for 75 skills. |
 | [src/lessons/learning/mastery.js](../src/lessons/learning/mastery.js) | Run placement, schedule retrieval practice, score the skill map and administer the mixed final. |
 | [src/lessons/help/explain.js](../src/lessons/help/explain.js) | Classify pasted terminal errors and grader diagnostics, extract source locations and prepare progressive explanations. |
-| [src/lessons/catalog/lab.js](../src/lessons/catalog/lab.js) | Build exercises with embedded repairs and optional deliberate failures. |
-| [src/lessons/catalog/language.js](../src/lessons/catalog/language.js) | Teach assertions, reflection, generics, test doubles, bounds and refactoring. |
 | [src/lessons/help/practice.js](../src/lessons/help/practice.js) | Generate optional SQLite, trace, memory, benchmark, profiling and fuzz files. |
 | [src/lessons/learning/review.js](../src/lessons/learning/review.js) | Pick a local post-pass review prompt from Go source patterns. |
-| [src/lessons/catalog/runtime.js](../src/lessons/catalog/runtime.js) | Exercise cancellation boundaries, scheduling, memory ownership and allocation. |
-| [src/lessons/catalog/systems.js](../src/lessons/catalog/systems.js) | Practice SQL, idempotency, quorum overlap, probes, retries, trees and dynamic programming. |
 | [src/lessons/catalog/traces.js](../src/lessons/catalog/traces.js) | Step through illustrative channel and memory states. |
 | [src/lessons/help/drill.js](../src/lessons/help/drill.js) | Construct lesson metadata from signatures, goals, clues, imports and Go test bodies. |
-| [src/lessons/catalog/refresher.js](../src/lessons/catalog/refresher.js) | Combine fundamentals in five practical exercises. |
-| [src/lessons/catalog/basics.js](../src/lessons/catalog/basics.js) | Retain introductory printing, arithmetic and control flow practice. |
-| [src/lessons/catalog/collections.js](../src/lessons/catalog/collections.js) | Practice slices, filtering, Unicode, maps and lookup. |
-| [src/lessons/catalog/types.js](../src/lessons/catalog/types.js) | Teach pointers, methods, interfaces, typed nils and wrapping errors. |
-| [src/lessons/catalog/backend.js](../src/lessons/catalog/backend.js) | Exercise CLI arguments, table tests, writers, health checks and JSON. |
-| [src/lessons/catalog/concurrency.js](../src/lessons/catalog/concurrency.js) | Exercise channels, goroutines, cancellation and shared state. |
-| [src/lessons/catalog/production.js](../src/lessons/catalog/production.js) | Define workers, retries, generics, resource handling, flags, HTTP clients, cache and server lessons. |
-| [src/lessons/catalog/engineering.js](../src/lessons/catalog/engineering.js) | Define configuration, transactions, backpressure, observability, graph and rainwater problems. |
-| [src/lessons/catalog/algorithms.js](../src/lessons/catalog/algorithms.js) | Define binary search and timed two sum. |
-| [src/lessons/catalog/debugging.js](../src/lessons/catalog/debugging.js) | Pair incident logs and choices with broken Go programs, repairs and regression tests. |
 | [src/lessons/help/diagnosis.js](../src/lessons/help/diagnosis.js) | Present a log before source, handle cancellation and explain the selected cause. |
 | [src/lessons/help/dialogue.js](../src/lessons/help/dialogue.js) | Ask paired questions in the first 18 guided lessons and offer self-assessment afterward. Track retries in memory. |
 | [src/lessons/learning/adaptive.js](../src/lessons/learning/adaptive.js) | Classify failures, escalate clues, ask predictions and schedule independent review variants. |
@@ -249,3 +233,174 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 - Add new top-level runtime files to `Dockerfile`, `.dockerignore` and `scripts/build.sh`. Existing packaging includes `src/lessons/*.js`.
 - Run focused tests while editing and `npm run check` once before pushing. Run `npm run test:host` for editor changes. Run `npm run build:vsix` for the ignored `dist/go-coach.vsix` artifact.
 - Update this map when adding, moving or removing files. Record what passed and what remains in `docs/DECISIONS.md`.
+
+## Practice by concept
+
+| File | Responsibility |
+| --- | --- |
+| [docs/CURRICULUM.md](CURRICULUM.md) | Map lessons to concept folders, identify gaps against Go by Example and explain how to add questions. |
+| [src/content/catalog.js](../src/content/catalog.js) | Load exercises, teaching examples, quiz items, answers and practice sets by stable ID. |
+| [src/content/topics/allocations/lesson.json](../src/content/topics/allocations/lesson.json) | Supply the lesson, demonstration and quiz for Benchmark a hot path. |
+| [src/content/topics/allocations/practice.json](../src/content/topics/allocations/practice.json) | Define writing tasks, inputs and expected results for Benchmark a hot path. |
+| [src/content/topics/arguments/lesson.json](../src/content/topics/arguments/lesson.json) | Supply the lesson, demonstration and quiz for CLI arguments. |
+| [src/content/topics/arguments/practice.json](../src/content/topics/arguments/practice.json) | Define writing tasks, inputs and expected results for CLI arguments. |
+| [src/content/topics/assertions/lesson.json](../src/content/topics/assertions/lesson.json) | Supply the lesson, demonstration and quiz for Safely narrow an interface. |
+| [src/content/topics/assertions/practice.json](../src/content/topics/assertions/practice.json) | Define writing tasks, inputs and expected results for Safely narrow an interface. |
+| [src/content/topics/backoff/lesson.json](../src/content/topics/backoff/lesson.json) | Supply the lesson, demonstration and quiz for Incident response · retry storm. |
+| [src/content/topics/backoff/practice.json](../src/content/topics/backoff/practice.json) | Define writing tasks, inputs and expected results for Incident response · retry storm. |
+| [src/content/topics/binary-search/lesson.json](../src/content/topics/binary-search/lesson.json) | Supply the lesson, demonstration and quiz for Binary search. |
+| [src/content/topics/binary-search/practice.json](../src/content/topics/binary-search/practice.json) | Define writing tasks, inputs and expected results for Binary search. |
+| [src/content/topics/blocked-sends/lesson.json](../src/content/topics/blocked-sends/lesson.json) | Supply the lesson, demonstration and quiz for Debug a stuck worker. |
+| [src/content/topics/blocked-sends/practice.json](../src/content/topics/blocked-sends/practice.json) | Define writing tasks, inputs and expected results for Debug a stuck worker. |
+| [src/content/topics/booleans/basics.js](../src/content/topics/booleans/basics.js) | Teach foundation questions for Booleans. |
+| [src/content/topics/booleans/lesson.json](../src/content/topics/booleans/lesson.json) | Supply the lesson, demonstration and quiz for Booleans. |
+| [src/content/topics/booleans/practice.json](../src/content/topics/booleans/practice.json) | Define writing tasks, inputs and expected results for Booleans. |
+| [src/content/topics/bounds/basics.js](../src/content/topics/bounds/basics.js) | Teach foundation questions for Predict an empty slice panic. |
+| [src/content/topics/bounds/lesson.json](../src/content/topics/bounds/lesson.json) | Supply the lesson, demonstration and quiz for Predict an empty slice panic. |
+| [src/content/topics/bounds/practice.json](../src/content/topics/bounds/practice.json) | Define writing tasks, inputs and expected results for Predict an empty slice panic. |
+| [src/content/topics/branching/lesson.json](../src/content/topics/branching/lesson.json) | Supply the lesson, demonstration and quiz for Branching. |
+| [src/content/topics/branching/practice.json](../src/content/topics/branching/practice.json) | Define writing tasks, inputs and expected results for Branching. |
+| [src/content/topics/caches/lesson.json](../src/content/topics/caches/lesson.json) | Supply the lesson, demonstration and quiz for Thread-safe cache and expiration. |
+| [src/content/topics/caches/practice.json](../src/content/topics/caches/practice.json) | Define writing tasks, inputs and expected results for Thread-safe cache and expiration. |
+| [src/content/topics/cancellation/lesson.json](../src/content/topics/cancellation/lesson.json) | Supply the lesson, demonstration and quiz for Cancellation. |
+| [src/content/topics/cancellation/practice.json](../src/content/topics/cancellation/practice.json) | Define writing tasks, inputs and expected results for Cancellation. |
+| [src/content/topics/channel-closure/lesson.json](../src/content/topics/channel-closure/lesson.json) | Supply the lesson, demonstration and quiz for Predict a closed channel panic. |
+| [src/content/topics/channel-closure/practice.json](../src/content/topics/channel-closure/practice.json) | Define writing tasks, inputs and expected results for Predict a closed channel panic. |
+| [src/content/topics/channels/lesson.json](../src/content/topics/channels/lesson.json) | Supply the lesson, demonstration and quiz for Channels. |
+| [src/content/topics/channels/practice.json](../src/content/topics/channels/practice.json) | Define writing tasks, inputs and expected results for Channels. |
+| [src/content/topics/cleanup/lesson.json](../src/content/topics/cleanup/lesson.json) | Supply the lesson, demonstration and quiz for Defer, resources and panic boundaries. |
+| [src/content/topics/cleanup/practice.json](../src/content/topics/cleanup/practice.json) | Define writing tasks, inputs and expected results for Defer, resources and panic boundaries. |
+| [src/content/topics/clearing/lesson.json](../src/content/topics/clearing/lesson.json) | Supply the lesson, demonstration and quiz for Drop references before shrinking. |
+| [src/content/topics/clearing/practice.json](../src/content/topics/clearing/practice.json) | Define writing tasks, inputs and expected results for Drop references before shrinking. |
+| [src/content/topics/configuration/lesson.json](../src/content/topics/configuration/lesson.json) | Supply the lesson, demonstration and quiz for Configuration and files. |
+| [src/content/topics/configuration/practice.json](../src/content/topics/configuration/practice.json) | Define writing tasks, inputs and expected results for Configuration and files. |
+| [src/content/topics/conversions/basics.js](../src/content/topics/conversions/basics.js) | Teach foundation questions for Number conversions. |
+| [src/content/topics/conversions/lesson.json](../src/content/topics/conversions/lesson.json) | Supply the lesson, demonstration and quiz for Number conversions. |
+| [src/content/topics/conversions/practice.json](../src/content/topics/conversions/practice.json) | Define writing tasks, inputs and expected results for Number conversions. |
+| [src/content/topics/dependency-injection/lesson.json](../src/content/topics/dependency-injection/lesson.json) | Supply the lesson, demonstration and quiz for Inject a storage dependency. |
+| [src/content/topics/dependency-injection/practice.json](../src/content/topics/dependency-injection/practice.json) | Define writing tasks, inputs and expected results for Inject a storage dependency. |
+| [src/content/topics/discounts/lesson.json](../src/content/topics/discounts/lesson.json) | Supply the lesson, demonstration and quiz for Invoice calculator. |
+| [src/content/topics/discounts/practice.json](../src/content/topics/discounts/practice.json) | Define writing tasks, inputs and expected results for Invoice calculator. |
+| [src/content/topics/dynamic-programming/lesson.json](../src/content/topics/dynamic-programming/lesson.json) | Supply the lesson, demonstration and quiz for Interview · dynamic programming. |
+| [src/content/topics/dynamic-programming/practice.json](../src/content/topics/dynamic-programming/practice.json) | Define writing tasks, inputs and expected results for Interview · dynamic programming. |
+| [src/content/topics/error-wrapping/lesson.json](../src/content/topics/error-wrapping/lesson.json) | Supply the lesson, demonstration and quiz for Error wrapping. |
+| [src/content/topics/error-wrapping/practice.json](../src/content/topics/error-wrapping/practice.json) | Define writing tasks, inputs and expected results for Error wrapping. |
+| [src/content/topics/escaping/lesson.json](../src/content/topics/escaping/lesson.json) | Supply the lesson, demonstration and quiz for Escape analysis and pointer ownership. |
+| [src/content/topics/escaping/practice.json](../src/content/topics/escaping/practice.json) | Define writing tasks, inputs and expected results for Escape analysis and pointer ownership. |
+| [src/content/topics/fan-in/lesson.json](../src/content/topics/fan-in/lesson.json) | Supply the lesson, demonstration and quiz for Fan-in and leak prevention. |
+| [src/content/topics/fan-in/practice.json](../src/content/topics/fan-in/practice.json) | Define writing tasks, inputs and expected results for Fan-in and leak prevention. |
+| [src/content/topics/flags/lesson.json](../src/content/topics/flags/lesson.json) | Supply the lesson, demonstration and quiz for Runnable CLI · flags and streams. |
+| [src/content/topics/flags/practice.json](../src/content/topics/flags/practice.json) | Define writing tasks, inputs and expected results for Runnable CLI · flags and streams. |
+| [src/content/topics/functions/lesson.json](../src/content/topics/functions/lesson.json) | Supply the lesson, demonstration and quiz for Functions. |
+| [src/content/topics/functions/practice.json](../src/content/topics/functions/practice.json) | Define writing tasks, inputs and expected results for Functions. |
+| [src/content/topics/generics/lesson.json](../src/content/topics/generics/lesson.json) | Supply the lesson, demonstration and quiz for Generics and constraints. |
+| [src/content/topics/generics/practice.json](../src/content/topics/generics/practice.json) | Define writing tasks, inputs and expected results for Generics and constraints. |
+| [src/content/topics/goroutines/lesson.json](../src/content/topics/goroutines/lesson.json) | Supply the lesson, demonstration and quiz for Goroutines. |
+| [src/content/topics/goroutines/practice.json](../src/content/topics/goroutines/practice.json) | Define writing tasks, inputs and expected results for Goroutines. |
+| [src/content/topics/http-clients/lesson.json](../src/content/topics/http-clients/lesson.json) | Supply the lesson, demonstration and quiz for HTTP client and JSON decoding. |
+| [src/content/topics/http-clients/practice.json](../src/content/topics/http-clients/practice.json) | Define writing tasks, inputs and expected results for HTTP client and JSON decoding. |
+| [src/content/topics/http-handlers/lesson.json](../src/content/topics/http-handlers/lesson.json) | Supply the lesson, demonstration and quiz for HTTP health check. |
+| [src/content/topics/http-handlers/practice.json](../src/content/topics/http-handlers/practice.json) | Define writing tasks, inputs and expected results for HTTP health check. |
+| [src/content/topics/idempotency/lesson.json](../src/content/topics/idempotency/lesson.json) | Supply the lesson, demonstration and quiz for Idempotent message processing. |
+| [src/content/topics/idempotency/practice.json](../src/content/topics/idempotency/practice.json) | Define writing tasks, inputs and expected results for Idempotent message processing. |
+| [src/content/topics/interfaces/lesson.json](../src/content/topics/interfaces/lesson.json) | Supply the lesson, demonstration and quiz for Interfaces. |
+| [src/content/topics/interfaces/practice.json](../src/content/topics/interfaces/practice.json) | Define writing tasks, inputs and expected results for Interfaces. |
+| [src/content/topics/json/lesson.json](../src/content/topics/json/lesson.json) | Supply the lesson, demonstration and quiz for JSON responses. |
+| [src/content/topics/json/practice.json](../src/content/topics/json/practice.json) | Define writing tasks, inputs and expected results for JSON responses. |
+| [src/content/topics/log-classification/audit.js](../src/content/topics/log-classification/audit.js) | Share grading and worked examples for Log classification. |
+| [src/content/topics/log-classification/basics.js](../src/content/topics/log-classification/basics.js) | Teach foundation questions for Log classification. |
+| [src/content/topics/log-classification/lesson.json](../src/content/topics/log-classification/lesson.json) | Supply the lesson, demonstration and quiz for Log classification. |
+| [src/content/topics/log-classification/practice.json](../src/content/topics/log-classification/practice.json) | Define writing tasks, inputs and expected results for Log classification. |
+| [src/content/topics/loops/basics.js](../src/content/topics/loops/basics.js) | Teach foundation questions for Loops. |
+| [src/content/topics/loops/lesson.json](../src/content/topics/loops/lesson.json) | Supply the lesson, demonstration and quiz for Loops. |
+| [src/content/topics/loops/practice.json](../src/content/topics/loops/practice.json) | Define writing tasks, inputs and expected results for Loops. |
+| [src/content/topics/lost-updates/lesson.json](../src/content/topics/lost-updates/lesson.json) | Supply the lesson, demonstration and quiz for Debug lost updates. |
+| [src/content/topics/lost-updates/practice.json](../src/content/topics/lost-updates/practice.json) | Define writing tasks, inputs and expected results for Debug lost updates. |
+| [src/content/topics/maps/basics.js](../src/content/topics/maps/basics.js) | Teach foundation questions for Maps. |
+| [src/content/topics/maps/lesson.json](../src/content/topics/maps/lesson.json) | Supply the lesson, demonstration and quiz for Maps. |
+| [src/content/topics/maps/practice.json](../src/content/topics/maps/practice.json) | Define writing tasks, inputs and expected results for Maps. |
+| [src/content/topics/methods/lesson.json](../src/content/topics/methods/lesson.json) | Supply the lesson, demonstration and quiz for Structs and methods. |
+| [src/content/topics/methods/practice.json](../src/content/topics/methods/practice.json) | Define writing tasks, inputs and expected results for Structs and methods. |
+| [src/content/topics/middleware/lesson.json](../src/content/topics/middleware/lesson.json) | Supply the lesson, demonstration and quiz for HTTP middleware and context. |
+| [src/content/topics/middleware/practice.json](../src/content/topics/middleware/practice.json) | Define writing tasks, inputs and expected results for HTTP middleware and context. |
+| [src/content/topics/multiple-returns/basics.js](../src/content/topics/multiple-returns/basics.js) | Teach foundation questions for Multiple returns. |
+| [src/content/topics/multiple-returns/lesson.json](../src/content/topics/multiple-returns/lesson.json) | Supply the lesson, demonstration and quiz for Multiple returns. |
+| [src/content/topics/multiple-returns/practice.json](../src/content/topics/multiple-returns/practice.json) | Define writing tasks, inputs and expected results for Multiple returns. |
+| [src/content/topics/nil-interfaces/lesson.json](../src/content/topics/nil-interfaces/lesson.json) | Supply the lesson, demonstration and quiz for Debug a nil interface. |
+| [src/content/topics/nil-interfaces/practice.json](../src/content/topics/nil-interfaces/practice.json) | Define writing tasks, inputs and expected results for Debug a nil interface. |
+| [src/content/topics/observability/lesson.json](../src/content/topics/observability/lesson.json) | Supply the lesson, demonstration and quiz for Structured logging and metrics. |
+| [src/content/topics/observability/practice.json](../src/content/topics/observability/practice.json) | Define writing tasks, inputs and expected results for Structured logging and metrics. |
+| [src/content/topics/pointer-receivers/lesson.json](../src/content/topics/pointer-receivers/lesson.json) | Supply the lesson, demonstration and quiz for Structs and pointer receivers. |
+| [src/content/topics/pointer-receivers/practice.json](../src/content/topics/pointer-receivers/practice.json) | Define writing tasks, inputs and expected results for Structs and pointer receivers. |
+| [src/content/topics/pointers/lesson.json](../src/content/topics/pointers/lesson.json) | Supply the lesson, demonstration and quiz for Pointers. |
+| [src/content/topics/pointers/practice.json](../src/content/topics/pointers/practice.json) | Define writing tasks, inputs and expected results for Pointers. |
+| [src/content/topics/printing/lesson.json](../src/content/topics/printing/lesson.json) | Supply the lesson, demonstration and quiz for Hello, Go!. |
+| [src/content/topics/printing/practice.json](../src/content/topics/printing/practice.json) | Define writing tasks, inputs and expected results for Hello, Go!. |
+| [src/content/topics/quorum/lesson.json](../src/content/topics/quorum/lesson.json) | Supply the lesson, demonstration and quiz for Reason about replica overlap. |
+| [src/content/topics/quorum/practice.json](../src/content/topics/quorum/practice.json) | Define writing tasks, inputs and expected results for Reason about replica overlap. |
+| [src/content/topics/rate-limits/lesson.json](../src/content/topics/rate-limits/lesson.json) | Supply the lesson, demonstration and quiz for Service design · backpressure. |
+| [src/content/topics/rate-limits/practice.json](../src/content/topics/rate-limits/practice.json) | Define writing tasks, inputs and expected results for Service design · backpressure. |
+| [src/content/topics/readers/lesson.json](../src/content/topics/readers/lesson.json) | Supply the lesson, demonstration and quiz for Streaming input and errors. |
+| [src/content/topics/readers/practice.json](../src/content/topics/readers/practice.json) | Define writing tasks, inputs and expected results for Streaming input and errors. |
+| [src/content/topics/readiness/lesson.json](../src/content/topics/readiness/lesson.json) | Supply the lesson, demonstration and quiz for Separate readiness from liveness. |
+| [src/content/topics/readiness/practice.json](../src/content/topics/readiness/practice.json) | Define writing tasks, inputs and expected results for Separate readiness from liveness. |
+| [src/content/topics/refactoring/lesson.json](../src/content/topics/refactoring/lesson.json) | Supply the lesson, demonstration and quiz for Read and refactor a parser. |
+| [src/content/topics/refactoring/practice.json](../src/content/topics/refactoring/practice.json) | Define writing tasks, inputs and expected results for Read and refactor a parser. |
+| [src/content/topics/reflection/lesson.json](../src/content/topics/reflection/lesson.json) | Supply the lesson, demonstration and quiz for Inspect a struct schema. |
+| [src/content/topics/reflection/practice.json](../src/content/topics/reflection/practice.json) | Define writing tasks, inputs and expected results for Inspect a struct schema. |
+| [src/content/topics/retention/lesson.json](../src/content/topics/retention/lesson.json) | Supply the lesson, demonstration and quiz for Release a large backing array. |
+| [src/content/topics/retention/practice.json](../src/content/topics/retention/practice.json) | Define writing tasks, inputs and expected results for Release a large backing array. |
+| [src/content/topics/retries/lesson.json](../src/content/topics/retries/lesson.json) | Supply the lesson, demonstration and quiz for Deadlines and retry policy. |
+| [src/content/topics/retries/practice.json](../src/content/topics/retries/practice.json) | Define writing tasks, inputs and expected results for Deadlines and retry policy. |
+| [src/content/topics/rune-boundaries/lesson.json](../src/content/topics/rune-boundaries/lesson.json) | Supply the lesson, demonstration and quiz for Unicode and boundaries. |
+| [src/content/topics/rune-boundaries/practice.json](../src/content/topics/rune-boundaries/practice.json) | Define writing tasks, inputs and expected results for Unicode and boundaries. |
+| [src/content/topics/scheduling/lesson.json](../src/content/topics/scheduling/lesson.json) | Supply the lesson, demonstration and quiz for Bound CPU parallelism. |
+| [src/content/topics/scheduling/practice.json](../src/content/topics/scheduling/practice.json) | Define writing tasks, inputs and expected results for Bound CPU parallelism. |
+| [src/content/topics/servers/lesson.json](../src/content/topics/servers/lesson.json) | Supply the lesson, demonstration and quiz for Capstone · concurrent HTTP service. |
+| [src/content/topics/servers/practice.json](../src/content/topics/servers/practice.json) | Define writing tasks, inputs and expected results for Capstone · concurrent HTTP service. |
+| [src/content/topics/shortest-paths/lesson.json](../src/content/topics/shortest-paths/lesson.json) | Supply the lesson, demonstration and quiz for Interview · shortest path. |
+| [src/content/topics/shortest-paths/practice.json](../src/content/topics/shortest-paths/practice.json) | Define writing tasks, inputs and expected results for Interview · shortest path. |
+| [src/content/topics/slice-aliasing/lesson.json](../src/content/topics/slice-aliasing/lesson.json) | Supply the lesson, demonstration and quiz for Slice aliasing. |
+| [src/content/topics/slice-aliasing/practice.json](../src/content/topics/slice-aliasing/practice.json) | Define writing tasks, inputs and expected results for Slice aliasing. |
+| [src/content/topics/slice-building/lesson.json](../src/content/topics/slice-building/lesson.json) | Supply the lesson, demonstration and quiz for Building slices. |
+| [src/content/topics/slice-building/practice.json](../src/content/topics/slice-building/practice.json) | Define writing tasks, inputs and expected results for Building slices. |
+| [src/content/topics/slice-ownership/lesson.json](../src/content/topics/slice-ownership/lesson.json) | Supply the lesson, demonstration and quiz for Slices and ownership. |
+| [src/content/topics/slice-ownership/practice.json](../src/content/topics/slice-ownership/practice.json) | Define writing tasks, inputs and expected results for Slices and ownership. |
+| [src/content/topics/slice-range/lesson.json](../src/content/topics/slice-range/lesson.json) | Supply the lesson, demonstration and quiz for Slices and range. |
+| [src/content/topics/slice-range/practice.json](../src/content/topics/slice-range/practice.json) | Define writing tasks, inputs and expected results for Slices and range. |
+| [src/content/topics/snapshots/lesson.json](../src/content/topics/snapshots/lesson.json) | Supply the lesson, demonstration and quiz for Debug a changing snapshot. |
+| [src/content/topics/snapshots/practice.json](../src/content/topics/snapshots/practice.json) | Define writing tasks, inputs and expected results for Debug a changing snapshot. |
+| [src/content/topics/sql/lesson.json](../src/content/topics/sql/lesson.json) | Supply the lesson, demonstration and quiz for Bind parameters in a SQL report. |
+| [src/content/topics/sql/practice.json](../src/content/topics/sql/practice.json) | Define writing tasks, inputs and expected results for Bind parameters in a SQL report. |
+| [src/content/topics/strings/basics.js](../src/content/topics/strings/basics.js) | Teach foundation questions for Unicode. |
+| [src/content/topics/strings/lesson.json](../src/content/topics/strings/lesson.json) | Supply the lesson, demonstration and quiz for Unicode. |
+| [src/content/topics/strings/practice.json](../src/content/topics/strings/practice.json) | Define writing tasks, inputs and expected results for Unicode. |
+| [src/content/topics/switch/basics.js](../src/content/topics/switch/basics.js) | Teach foundation questions for Switch and strings. |
+| [src/content/topics/switch/lesson.json](../src/content/topics/switch/lesson.json) | Supply the lesson, demonstration and quiz for Switch and strings. |
+| [src/content/topics/switch/practice.json](../src/content/topics/switch/practice.json) | Define writing tasks, inputs and expected results for Switch and strings. |
+| [src/content/topics/synchronization/lesson.json](../src/content/topics/synchronization/lesson.json) | Supply the lesson, demonstration and quiz for Shared state. |
+| [src/content/topics/synchronization/practice.json](../src/content/topics/synchronization/practice.json) | Define writing tasks, inputs and expected results for Shared state. |
+| [src/content/topics/table-tests/lesson.json](../src/content/topics/table-tests/lesson.json) | Supply the lesson, demonstration and quiz for Table-driven tests. |
+| [src/content/topics/table-tests/practice.json](../src/content/topics/table-tests/practice.json) | Define writing tasks, inputs and expected results for Table-driven tests. |
+| [src/content/topics/transactions/lesson.json](../src/content/topics/transactions/lesson.json) | Supply the lesson, demonstration and quiz for SQL transaction boundaries. |
+| [src/content/topics/transactions/practice.json](../src/content/topics/transactions/practice.json) | Define writing tasks, inputs and expected results for SQL transaction boundaries. |
+| [src/content/topics/transformations/lesson.json](../src/content/topics/transformations/lesson.json) | Supply the lesson, demonstration and quiz for Generic transformations. |
+| [src/content/topics/transformations/practice.json](../src/content/topics/transformations/practice.json) | Define writing tasks, inputs and expected results for Generic transformations. |
+| [src/content/topics/trees/lesson.json](../src/content/topics/trees/lesson.json) | Supply the lesson, demonstration and quiz for Interview · tree depth. |
+| [src/content/topics/trees/practice.json](../src/content/topics/trees/practice.json) | Define writing tasks, inputs and expected results for Interview · tree depth. |
+| [src/content/topics/two-sum/lesson.json](../src/content/topics/two-sum/lesson.json) | Supply the lesson, demonstration and quiz for Two sum. |
+| [src/content/topics/two-sum/practice.json](../src/content/topics/two-sum/practice.json) | Define writing tasks, inputs and expected results for Two sum. |
+| [src/content/topics/typed-errors/lesson.json](../src/content/topics/typed-errors/lesson.json) | Supply the lesson, demonstration and quiz for Debug a phantom failure. |
+| [src/content/topics/typed-errors/practice.json](../src/content/topics/typed-errors/practice.json) | Define writing tasks, inputs and expected results for Debug a phantom failure. |
+| [src/content/topics/variables/basics.js](../src/content/topics/variables/basics.js) | Teach foundation questions for Variables and constants. |
+| [src/content/topics/variables/lesson.json](../src/content/topics/variables/lesson.json) | Supply the lesson, demonstration and quiz for Variables and constants. |
+| [src/content/topics/variables/practice.json](../src/content/topics/variables/practice.json) | Define writing tasks, inputs and expected results for Variables and constants. |
+| [src/content/topics/water/lesson.json](../src/content/topics/water/lesson.json) | Supply the lesson, demonstration and quiz for Interview · trapping rain water. |
+| [src/content/topics/water/practice.json](../src/content/topics/water/practice.json) | Define writing tasks, inputs and expected results for Interview · trapping rain water. |
+| [src/content/topics/worker-pools/lesson.json](../src/content/topics/worker-pools/lesson.json) | Supply the lesson, demonstration and quiz for Bounded worker pool. |
+| [src/content/topics/worker-pools/practice.json](../src/content/topics/worker-pools/practice.json) | Define writing tasks, inputs and expected results for Bounded worker pool. |
+| [src/content/topics/writers/lesson.json](../src/content/topics/writers/lesson.json) | Supply the lesson, demonstration and quiz for Writers and tests. |
+| [src/content/topics/writers/practice.json](../src/content/topics/writers/practice.json) | Define writing tasks, inputs and expected results for Writers and tests. |
+| [src/lessons/learning/curriculum.js](../src/lessons/learning/curriculum.js) | Build recall, writing and trace questions and reserve inputs for the course test. |
+| [src/lessons/learning/writing.js](../src/lessons/learning/writing.js) | Prepare editable Go functions and grade submitted code in a temporary directory. |
+| [tests/curriculum.test.js](../tests/curriculum.test.js) | Check Go solutions and examples, validate the catalog and exercise scoring and resume. |

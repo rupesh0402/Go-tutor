@@ -1,0 +1,48 @@
+{
+  "id": "cache",
+  "exercise": {
+    "id": "cache",
+    "title": "Thread-safe cache and expiration",
+    "signature": "func newCache() *Cache",
+    "goal": "Implement Cache with Put(key,value string, expires time.Time) and Get(key string, now time.Time) (string,bool). Expire at or after expires. Support concurrent callers.",
+    "concept": "Inject time to keep tests deterministic. Protect the entire map lookup or update. Run go test -race when your toolchain supports it.",
+    "example": "type item struct { value string; until time.Time }",
+    "hints": [
+      "Do you protect reads as well as writes?",
+      "Initialize the map. Use sync.RWMutex and compare now.Before(expires)."
+    ],
+    "test": "now:=time.Unix(1,0);c:=newCache();if _,ok:=c.Get(\"a\",now);ok{t.Fatal(\"Missing key\")};c.Put(\"a\",\"x\",now.Add(time.Second));if v,ok:=c.Get(\"a\",now);!ok||v!=\"x\"{t.Fatal(\"Fresh entry lost\")};if _,ok:=c.Get(\"a\",now.Add(time.Second));ok{t.Fatal(\"Expired entry returned\")};var wg sync.WaitGroup;for i:=0;i<32;i++{wg.Add(1);go func(){defer wg.Done();c.Put(\"x\",\"v\",now);c.Get(\"x\",now)}()};wg.Wait()",
+    "imports": ["time", "sync"],
+    "support": ""
+  },
+  "answer": "package main\n\nimport (\n\t\"sync\"\n\t\"time\"\n)\n\ntype entry struct {\n\tvalue   string\n\texpires time.Time\n}\ntype Cache struct {\n\tmu    sync.RWMutex\n\titems map[string]entry\n}\n\nfunc newCache() *Cache { return &Cache{items: make(map[string]entry)} }\nfunc (c *Cache) Put(key, value string, expires time.Time) {\n\tc.mu.Lock()\n\tdefer c.mu.Unlock()\n\tc.items[key] = entry{value, expires}\n}\nfunc (c *Cache) Get(key string, now time.Time) (string, bool) {\n\tc.mu.RLock()\n\tdefer c.mu.RUnlock()\n\tv, ok := c.items[key]\n\tif !ok || !now.Before(v.expires) {\n\t\treturn \"\", false\n\t}\n\treturn v.value, true\n}\n",
+  "example": {
+    "purpose": "Test expiry at the exact boundary",
+    "syntax": "Before is strict. Passing a time into a test avoids sleeping and unpredictable timing.",
+    "detail": "Trace the effect of changing 9,0. Which later expressions depend on it?",
+    "body": "until := time.Unix(10,0)\nnow := time.Unix(9,0)\nfmt.Println(now.Before(until))",
+    "output": "true",
+    "change": "Replace 9,0 with 10,0. Predict the output, then run it and restore the original.",
+    "declarations": "import (\n    \"time\"\n)\n",
+    "edit": {
+      "before": "9,0",
+      "after": "10,0",
+      "changed": "false"
+    }
+  },
+  "quiz": {
+    "recall": "Which sync lock permits concurrent readers and exclusive writers?",
+    "answer": "RWMutex/sync.RWMutex",
+    "edge": "Can a goroutine safely delete a map entry while holding only a shared read lock?",
+    "result": "no/false",
+    "rubric": "Explain exclusive mutation and the exact expiration boundary."
+  },
+  "targets": [
+    [
+      "c:=newCache();t:=time.Unix(5,0);c.Put(\"k\",\"go\",t);_,ok:=c.Get(\"k\",t);fmt.Print(ok)",
+      "false",
+      "An item expires at the exact deadline.",
+      true
+    ]
+  ]
+}

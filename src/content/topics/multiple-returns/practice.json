@@ -1,0 +1,49 @@
+{
+  "lesson": "find",
+  "parameters": "m map[string]int",
+  "inputs": [
+    "map[string]int{\"a\":0}",
+    "nil",
+    "map[string]int{\"b\":4}",
+    "map[string]int{\"a\":-1,\"b\":2}",
+    "map[string]int{\"a\":3}"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "present",
+      "goal": "Use the second result of a lookup to detect key a.",
+      "imports": [],
+      "solution": "func solve(m map[string]int) bool { _, ok := m[\"a\"]; return ok }",
+      "expected": ["true", "false", "false", "true", "true"]
+    },
+    {
+      "id": "fallback",
+      "goal": "Return the value for a or 99 if absent.",
+      "imports": [],
+      "solution": "func solve(m map[string]int) int {\n\tif v, ok := m[\"a\"]; ok {\n\t\treturn v\n\t}\n\treturn 99\n}",
+      "expected": ["0", "99", "99", "-1", "3"]
+    },
+    {
+      "id": "prefer",
+      "goal": "Prefer a, even when zero. Otherwise read b.",
+      "imports": [],
+      "solution": "func solve(m map[string]int) int {\n\tif v, ok := m[\"a\"]; ok {\n\t\treturn v\n\t}\n\treturn m[\"b\"]\n}",
+      "expected": ["0", "0", "4", "-1", "3"]
+    },
+    {
+      "id": "both",
+      "goal": "Require both a and b to exist.",
+      "imports": [],
+      "solution": "func solve(m map[string]int) bool { _, a := m[\"a\"]; _, b := m[\"b\"]; return a && b }",
+      "expected": ["false", "false", "false", "true", "false"]
+    },
+    {
+      "id": "pair",
+      "goal": "Format the value of a and its presence flag separated by a space.",
+      "imports": ["fmt"],
+      "solution": "func solve(m map[string]int) string { v, ok := m[\"a\"]; return fmt.Sprint(v, ok) }",
+      "expected": ["0 true", "0 false", "0 false", "-1 true", "3 true"]
+    }
+  ]
+}

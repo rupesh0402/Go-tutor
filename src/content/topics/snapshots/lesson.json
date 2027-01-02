@@ -1,0 +1,58 @@
+{
+  "id": "snapshot",
+  "exercise": {
+    "id": "snapshot",
+    "title": "Debug a changing snapshot",
+    "signature": "func snapshot(src []int) []int",
+    "goal": "Preserve order and isolate both slices against later writes.",
+    "concept": "Reslicing preserves the backing array. Writes through either slice can affect the other.",
+    "example": "FAIL TestSnapshot — saved [3 8], wrote src[0]=9, read snapshot [9 8]",
+    "hints": [
+      "Which array does the result point at?",
+      "Allocate a destination with len(src) elements and use copy."
+    ],
+    "test": "src:=[]int{3,8}; saved:=snapshot(src)\nif len(saved)!=2 || saved[0]!=3 || saved[1]!=8 || len(snapshot(nil))!=0 {t.Fatal(\"Preserve the original values and length\")}\nsrc[0]=9\nif saved[0]!=3 {t.Fatalf(\"Changed src[0], snapshot[0] became %d, want 3\",saved[0])}\nsaved[1]=7\nif src[1]!=8 {t.Fatal(\"Writing the snapshot changed the input\")}",
+    "imports": [],
+    "support": "",
+    "incident": {
+      "log": "FAIL TestSnapshot — saved [3 8], wrote src[0]=9, read snapshot [9 8]",
+      "cause": "Shared backing array",
+      "choices": [
+        "Shared backing array",
+        "Integer overflow",
+        "Unordered iteration"
+      ]
+    },
+    "broken": "package main\n\nfunc snapshot(src []int) []int {\n\treturn src[:]\n}\n",
+    "repair": "package main\n\nfunc snapshot(src []int) []int {\n\tdst := make([]int, len(src))\n\tcopy(dst, src)\n\treturn dst\n}\n"
+  },
+  "example": {
+    "purpose": "Trace a shared view",
+    "syntax": "A full slice expression can still share storage. Copy the elements to isolate writes.",
+    "detail": "Trace the effect of changing a[:]. Which later expressions depend on it?",
+    "body": "a := []int{1,2}\nb := a[:]\nb[0]=8\nfmt.Println(a)",
+    "output": "[8 2]",
+    "change": "Replace a[:] with append([]int{},a...). Predict the output, then run it and restore the original.",
+    "declarations": "",
+    "edit": {
+      "before": "a[:]",
+      "after": "append([]int{},a...)",
+      "changed": "[1 2]"
+    }
+  },
+  "quiz": {
+    "recall": "Does assigning one slice to another duplicate the elements?",
+    "answer": "no/false",
+    "edge": "Will copying a slice of pointers also deep-copy their target objects?",
+    "result": "no/false",
+    "rubric": "Distinguish copying the slice header, the elements and objects they reference."
+  },
+  "targets": [
+    [
+      "src:=[]int{2,4};b:=snapshot(src);src[0]=7;fmt.Print(b)",
+      "[2 4]",
+      "A later edit leaves the snapshot unchanged.",
+      true
+    ]
+  ]
+}

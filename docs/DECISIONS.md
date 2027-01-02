@@ -1,5 +1,14 @@
 # Decision log
 
+## Organize all 75 lessons by concept and practise 1,000 problems
+
+- **Start** — Open [the curriculum map](CURRICULUM.md) or choose Practise this lesson in Guided mode. Use lesson 20 to try a full sequence from field counting to classification.
+- **Keep** — Preserve lesson IDs, learner progress, assignments, demos, answers and the 100 foundation questions. Load lesson.json and practice.json from each concept folder through src/content/catalog.js. Keep the optional long-form strings pilot separate.
+- **Grade** — Add 375 Go writing exercises, 375 related predictions and 150 recall checks. Run code on explicit request. Compare the signature and printed results for two visible inputs and one additional input. This checks behaviour on those inputs only. Equivalent printed values can pass, and the grader cannot guarantee use of a requested technique. Keep both resumable tests separate from practice points and course passes.
+- **Verify** — Compare serialized lesson, answer, demo, quiz and foundation data before and after migration. Pass 232 focused tests including 1,875 Go cases, test the VS Code host, run a grading example offline in Docker, verify 75 packaged practice files and check lint, offline builds and Pages links. Update the roadmap link after moving the debugging lessons.
+- **Stop** — Commit locally. Reserve the full check for push. No beginner observations are available. The manual Go by Example comparison finds 58 topics with practice, 10 partial and 17 gaps.
+- **Next** — Try log classification with a consenting beginner, note pauses and revisit with an unfamiliar input. Add fixed arrays and variadic functions first. Use [the topic guide](TOPICS.md) for optional long-form lessons.
+
 ## Teach the concepts behind log classification one at a time
 
 - **Start** — Open Guided lesson 20 and choose Build up to audit. The learner reported difficulty inferring the required output and seeing how a Boolean example related to a missing two-value return.

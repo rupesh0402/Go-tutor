@@ -1,0 +1,43 @@
+{
+  "lesson": "retry",
+  "parameters": "limit,failures int",
+  "inputs": ["3,1", "0,2", "4,0", "2,4", "5,4"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "allowed",
+      "goal": "Can at least one call run?",
+      "imports": [],
+      "solution": "func solve(limit, failures int) bool { return limit > 0 }",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "count",
+      "goal": "Count calls through the first success or exhaustion.",
+      "imports": [],
+      "solution": "func solve(limit, failures int) int { return min(limit, failures+1) }",
+      "expected": ["2", "0", "1", "2", "5"]
+    },
+    {
+      "id": "waits",
+      "goal": "Count waits between calls. Never wait after the final attempt.",
+      "imports": [],
+      "solution": "func solve(limit, failures int) int { return max(0, min(limit, failures+1)-1) }",
+      "expected": ["1", "0", "0", "1", "4"]
+    },
+    {
+      "id": "success",
+      "goal": "Can a successful call happen within the limit?",
+      "imports": [],
+      "solution": "func solve(limit, failures int) bool { return limit > failures }",
+      "expected": ["true", "false", "true", "false", "true"]
+    },
+    {
+      "id": "total",
+      "goal": "Sum delays of 10, 20, 40 milliseconds and so on, only between attempted calls.",
+      "imports": [],
+      "solution": "func solve(limit, failures int) int {\n\tn := 0\n\tfor i := 0; i < failures && i+1 < limit; i++ {\n\t\tn += 10 << i\n\t}\n\treturn n\n}",
+      "expected": ["10", "0", "0", "10", "150"]
+    }
+  ]
+}

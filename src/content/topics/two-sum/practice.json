@@ -1,0 +1,49 @@
+{
+  "lesson": "pair",
+  "parameters": "xs []int,target int",
+  "inputs": [
+    "[]int{2,7,11},9",
+    "nil,0",
+    "[]int{3,3},6",
+    "[]int{1,4,5},9",
+    "[]int{1,2},2"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "complements",
+      "goal": "For each element return the difference target minus element.",
+      "imports": [],
+      "solution": "func solve(xs []int, target int) []int {\n\tvar r []int\n\tfor _, v := range xs {\n\t\tr = append(r, target-v)\n\t}\n\treturn r\n}",
+      "expected": ["[7 2 -2]", "[]", "[3 3]", "[8 5 4]", "[1 0]"]
+    },
+    {
+      "id": "first",
+      "goal": "Does the complement of the first value occur later? Empty means false.",
+      "imports": ["slices"],
+      "solution": "func solve(xs []int, target int) bool { return len(xs) > 0 && slices.Contains(xs[1:], target-xs[0]) }",
+      "expected": ["true", "false", "true", "false", "false"]
+    },
+    {
+      "id": "pairs",
+      "goal": "Count index pairs i less than j whose values sum to target.",
+      "imports": [],
+      "solution": "func solve(xs []int, target int) int {\n\tn := 0\n\tfor i, x := range xs {\n\t\tfor _, y := range xs[i+1:] {\n\t\t\tif x+y == target {\n\t\t\t\tn++\n\t\t\t}\n\t\t}\n\t}\n\treturn n\n}",
+      "expected": ["1", "0", "1", "1", "0"]
+    },
+    {
+      "id": "end",
+      "goal": "Return the earliest second index of a match using a set. Return -1 if absent.",
+      "imports": [],
+      "solution": "func solve(xs []int, target int) int {\n\tm := map[int]bool{}\n\tfor j, x := range xs {\n\t\tif m[target-x] {\n\t\t\treturn j\n\t\t}\n\t\tm[x] = true\n\t}\n\treturn -1\n}",
+      "expected": ["1", "-1", "1", "2", "-1"]
+    },
+    {
+      "id": "indexes",
+      "goal": "Return the two indexes of the first match by second index then first. Return empty if absent.",
+      "imports": [],
+      "solution": "func solve(xs []int, target int) []int {\n\tm := map[int]int{}\n\tfor j, x := range xs {\n\t\tif i, ok := m[target-x]; ok {\n\t\t\treturn []int{i, j}\n\t\t}\n\t\tif _, ok := m[x]; !ok {\n\t\t\tm[x] = j\n\t\t}\n\t}\n\treturn nil\n}",
+      "expected": ["[0 1]", "[]", "[0 1]", "[1 2]", "[]"]
+    }
+  ]
+}

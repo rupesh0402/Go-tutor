@@ -1,0 +1,39 @@
+{
+  "id": "label",
+  "exercise": {
+    "id": "label",
+    "title": "Switch and strings",
+    "signature": "func label(code int) string",
+    "goal": "Use switch to map 200 to \"ok\", 404 to \"missing\", everything else to \"other\".",
+    "concept": "A string holds bytes. A switch chooses a matching case. Execution stops at the end of each case by default.",
+    "example": "switch n { case 0: return \"zero\"; default: return \"nonzero\" }",
+    "hints": [
+      "Which result is the default?",
+      "Switch on code. Return a quoted string in each case."
+    ],
+    "test": "for _,code:=range []int{200,404,500,201,0,-1,403,204} {want:=\"other\"; if code==200{want=\"ok\"}else if code==404{want=\"missing\"};if got:=label(code);got!=want{t.Fatalf(\"label(%d) got %q, want %q\",code,got,want)}}",
+    "imports": [],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc label(code int) string {\n\tswitch code {\n\tcase 200:\n\t\treturn \"ok\"\n\tcase 404:\n\t\treturn \"missing\"\n\t}\n\treturn \"other\"\n}\n",
+  "example": {
+    "purpose": "Select one of several outcomes",
+    "syntax": "switch compares a value against case values. A matching case normally ends the switch automatically. default covers unmatched values. A double-quoted string holds text.",
+    "detail": "Cases may share a body by listing values separated by commas. A switch with no expression chooses the first true condition.",
+    "body": "switch n := 2; n {\ncase 1, 2:\n    fmt.Println(\"small\")\ndefault:\n    fmt.Println(\"other\")\n}",
+    "output": "small",
+    "change": "Try 3 and then remove default. What happens when no case matches?",
+    "link": "strings.EqualFold"
+  },
+  "quiz": {
+    "recall": "Which switch clause handles unmatched values?",
+    "answer": "default",
+    "edge": "Which keyword explicitly continues into the following expression switch case?",
+    "result": "fallthrough",
+    "rubric": "Explain the default exit after a matching case and when control continues."
+  },
+  "targets": [
+    ["label(404)", "missing", "Return the label as a string."],
+    ["label(401)", "other", "Use the fallback for an unlisted code."]
+  ]
+}

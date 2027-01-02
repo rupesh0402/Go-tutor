@@ -1,0 +1,43 @@
+{
+  "lesson": "boundsLab",
+  "parameters": "xs []int",
+  "inputs": ["nil", "[]int{2}", "[]int{4,7,1}", "[]int{0,0}", "[]int{-1}"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "empty",
+      "goal": "Report whether indexing the first element would panic.",
+      "imports": [],
+      "solution": "func solve(xs []int) bool { return len(xs) == 0 }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "last",
+      "goal": "Read the last element or use -1 for empty input.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tif len(xs) == 0 {\n\t\treturn -1\n\t}\n\treturn xs[len(xs)-1]\n}",
+      "expected": ["-1", "2", "1", "0", "-1"]
+    },
+    {
+      "id": "previous",
+      "goal": "Return the second-to-last value or zero if unavailable.",
+      "imports": [],
+      "solution": "func solve(xs []int) int {\n\tif len(xs) < 2 {\n\t\treturn 0\n\t}\n\treturn xs[len(xs)-2]\n}",
+      "expected": ["0", "0", "7", "0", "0"]
+    },
+    {
+      "id": "trim",
+      "goal": "Remove the final item safely. Empty stays empty.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int { return xs[:max(0, len(xs)-1)] }",
+      "expected": ["[]", "[]", "[4 7]", "[0]", "[]"]
+    },
+    {
+      "id": "ends",
+      "goal": "Return the first and last elements without repeating a singleton.",
+      "imports": [],
+      "solution": "func solve(xs []int) []int {\n\tif len(xs) < 2 {\n\t\treturn xs\n\t}\n\treturn []int{xs[0], xs[len(xs)-1]}\n}",
+      "expected": ["[]", "[2]", "[4 1]", "[0 0]", "[-1]"]
+    }
+  ]
+}

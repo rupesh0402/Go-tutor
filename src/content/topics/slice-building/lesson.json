@@ -1,0 +1,42 @@
+{
+  "id": "filter",
+  "exercise": {
+    "id": "filter",
+    "title": "Building slices",
+    "signature": "func filter(nums []int) []int",
+    "goal": "Use append to collect even values in order without changing nums.",
+    "concept": "append returns the updated slice. Its backing array can change, so keep the returned value.",
+    "example": "var out []int; out = append(out, 7)",
+    "hints": [
+      "Where should each matching value go?",
+      "Range over nums and append each even value to a separate output slice."
+    ],
+    "test": "a:=[]int{1,4,-2,7,0}; if !slices.Equal(filter(a),[]int{4,-2,0})||!slices.Equal(a,[]int{1,4,-2,7,0})||len(filter(nil))!=0{t.Fatal(\"Preserve order and original input\")}",
+    "imports": ["slices"],
+    "support": ""
+  },
+  "answer": "package main\n\nfunc filter(nums []int) []int {\n\tvar evens []int\n\tfor _, n := range nums {\n\t\tif n%2 == 0 {\n\t\t\tevens = append(evens, n)\n\t\t}\n\t}\n\treturn evens\n}\n",
+  "example": {
+    "purpose": "Build a list of unknown size",
+    "syntax": "append returns a new slice description. Store the result because length changes and storage can move. A nil slice has length zero and accepts append.",
+    "detail": "make([]int, 0, 4) reserves four slots with zero elements. make([]int, 4) starts with four zero elements.",
+    "body": "out := make([]int, 0, 2)\nout = append(out, 7)\nfmt.Println(len(out), cap(out), out)",
+    "output": "1 2 [7]",
+    "change": "Start with length 2 instead of 0. Where do the leading zeros come from?",
+    "link": "slices.Grow"
+  },
+  "quiz": {
+    "recall": "Which built-in adds elements to a slice and returns the resulting slice?",
+    "answer": "append",
+    "edge": "Can appending beyond capacity keep using the same backing array?",
+    "result": "no/false",
+    "rubric": "Explain the returned length and allocation when capacity runs out."
+  },
+  "targets": [
+    [
+      "filter([]int{3, 4, 0, -2})",
+      "[4 0 -2]",
+      "Keep the even numbers in their original order."
+    ]
+  ]
+}
