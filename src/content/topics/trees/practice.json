@@ -15,7 +15,8 @@
       "goal": "Report whether root exists and has no children.",
       "imports": [],
       "solution": "func solve(root *Node) bool { return root != nil && root.Left == nil && root.Right == nil }",
-      "expected": ["false", "false", "true", "false", "false"]
+      "expected": ["false", "false", "true", "false", "true"],
+      "checkInput": "&Node{Left:nil,Right:nil}"
     },
     {
       "id": "children",

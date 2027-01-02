@@ -36,6 +36,10 @@ test('one folder per lesson, stable keys, complete teaching and grading cases', 
     practice.length + require('../src/content/basics').practice.length >= 1000,
   )
   assert.equal(final.length, lessons.length)
+  for (const c of practice.filter((c) => c.task)) {
+    const outputs = [0, 1, 4].map((i) => c.task.expected[i])
+    assert.ok(new Set(outputs).size > 1, c.key + ' accepts a constant answer')
+  }
   const cards = [...practice, ...final]
   assert.equal(new Set(cards.map((c) => c.key)).size, cards.length)
   for (const group of groups) {
@@ -196,10 +200,6 @@ test('optional packs cover the remaining index entries without shifting test pos
   for (const g of extras) {
     assert.ok(lessons.lookup(g.anchor))
     assert.equal(g.cards.filter((c) => c.task).length, 5)
-    for (const c of g.cards.filter((c) => c.task)) {
-      const outputs = [0, 1, 4].map((i) => c.task.expected[i])
-      assert.ok(new Set(outputs).size > 1, c.key + ' accepts a constant answer')
-    }
     assert.equal(g.cards.length, 12)
     assert.ok(g.cards.every((c) => c.rule && c.tip && c.question))
     s.handle({ action: 'concept', value: g.id })
@@ -211,4 +211,37 @@ test('optional packs cover the remaining index entries without shifting test pos
   }
   assert.equal(s.view().courseCount, 27)
   assert.equal(s.view().courseTotal, 1324)
+})
+
+test('Guided overview separates passed projects, topic completion and both tests', () => {
+  const { overview } = require('../src/commands/basics')
+  const [a, b] = require('../src/projects/project').catalog
+  const p = empty()
+  p.solved = [
+    ...extras[0].cards.map((c) => c.key),
+    extras[0].cards[0].key,
+    'unknown',
+  ]
+  p.results = [true, false]
+  p.final = final.map((_, i) => i > 0)
+  const info = overview(p, {
+    [a.id]: { independent: true, practice: true },
+    [b.id]: { practice: true },
+  })
+  assert.equal(info.projects, 2)
+  assert.equal(info.projectTotal, 15)
+  assert.equal(info.completed, 1)
+  assert.equal(info.topics, 102)
+  assert.equal(info.solved, 12)
+  assert.equal(info.total, 1324)
+  assert.deepEqual(info.foundations, {
+    answered: 2,
+    total: 50,
+    score: undefined,
+  })
+  assert.equal(info.course.score, 74)
+  assert.equal(
+    final.find((c) => c.lesson === 'blocked').key,
+    'blocked/fill/final',
+  )
 })

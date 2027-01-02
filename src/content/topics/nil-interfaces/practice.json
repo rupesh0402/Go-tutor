@@ -13,10 +13,10 @@
     },
     {
       "id": "boxed",
-      "goal": "Convert fault to error and test the interface itself for nil.",
+      "goal": "Keep a nil error for even n. For odd n assign fault(0) to the error. Report whether the interface itself is nil.",
       "imports": ["fmt"],
-      "solution": "func solve(n int) bool { var e error = fault(n); return e == nil }",
-      "expected": ["false", "false", "false", "false", "false"]
+      "solution": "func solve(n int) bool {\n\tvar e error\n\tif n%2 != 0 {\n\t\te = fault(0)\n\t}\n\treturn e == nil\n}",
+      "expected": ["true", "false", "true", "false", "true"]
     },
     {
       "id": "check",

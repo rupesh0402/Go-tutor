@@ -15,7 +15,8 @@
       "goal": "Register a string flag name and report whether parsing succeeds.",
       "imports": ["io", "flag"],
       "solution": "func solve(args []string) bool { f := options(); f.String(\"name\", \"\", \"\"); return f.Parse(args) == nil }",
-      "expected": ["true", "true", "true", "false", "true"]
+      "expected": ["true", "true", "true", "false", "false"],
+      "checkInput": "[]string{\"-name\"}"
     },
     {
       "id": "value",
@@ -29,7 +30,8 @@
       "goal": "Count positional arguments after parsing name. Return -1 on error.",
       "imports": ["io", "flag"],
       "solution": "func solve(args []string) int {\n\tf := options()\n\tf.String(\"name\", \"\", \"\")\n\tif f.Parse(args) != nil {\n\t\treturn -1\n\t}\n\treturn f.NArg()\n}",
-      "expected": ["0", "0", "1", "-1", "0"]
+      "expected": ["0", "0", "1", "-1", "2"],
+      "checkInput": "[]string{\"-name=\",\"first\",\"last\"}"
     },
     {
       "id": "explicit",

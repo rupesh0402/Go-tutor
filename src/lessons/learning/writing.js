@@ -21,7 +21,10 @@ function program(card, solved = false) {
 function suite(card, indices = [0, 1, 4]) {
   const { task, data } = card
   const checks = indices.map((i) => {
-    const input = data.inputs[i]
+    const input =
+      i === 4 && task.checkInput !== undefined
+        ? task.checkInput
+        : data.inputs[i]
     const expected = JSON.stringify(task.expected[i])
     return (
       'if got:=fmt.Sprint(solve(' +

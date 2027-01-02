@@ -36,7 +36,8 @@
       "goal": "Require both a and b to exist.",
       "imports": [],
       "solution": "func solve(m map[string]int) bool { _, a := m[\"a\"]; _, b := m[\"b\"]; return a && b }",
-      "expected": ["false", "false", "false", "true", "false"]
+      "expected": ["false", "false", "false", "true", "true"],
+      "checkInput": "map[string]int{\"a\":0,\"b\":0}"
     },
     {
       "id": "pair",

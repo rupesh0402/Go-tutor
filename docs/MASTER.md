@@ -84,7 +84,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [docs/TOPICS.md](../docs/TOPICS.md) | Add a topic from the metadata template and follow the pilot roadmap. |
 | [scripts/check-links.js](../scripts/check-links.js) | Check local builds against published links and reader routes. |
 | [src/app/topic-loop.js](../src/app/topic-loop.js) | Handle the prediction, optional check, saved debrief and Next. |
-| [src/commands/basics.js](../src/commands/basics.js) | Handle the practice panel, learner progress, review stack and resumable mixed test. |
+| [src/commands/basics.js](../src/commands/basics.js) | Handle practice, summarize lesson and activity progress for Guided, refresh it after answers, and manage review and the resumable mixed test. |
 | [src/content/targets.js](../src/content/targets.js) | Show checked inputs, outputs and explanations in all 75 guided lessons. |
 | [src/content/basics.js](../src/content/basics.js) | Generate practice questions and reserve a separate variation of every pattern for the test. |
 | [src/content/basics-scratch.js](../src/content/basics-scratch.js) | Make editable Go examples and a runnable audit starter with four tasks. |
@@ -106,14 +106,14 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [docs/improvements.md](improvements.md) | What is done and what is next. |
 | [src/extension.js](../src/extension.js) | Activate the extension and connect editor, course and assessment services. |
 | [src/app/state.js](../src/app/state.js) | Initialize shared state and workspace storage per activation. Check active sessions and pass validity. |
-| [src/app/editor.js](../src/app/editor.js) | Render feedback, manage hints and register mentor commands. |
+| [src/app/editor.js](../src/app/editor.js) | Render the Guided progress overview and feedback, manage hints and register mentor commands. |
 | [src/app/navigation.js](../src/app/navigation.js) | Open, start, resume and advance lessons. Register reference and terminal tools. |
 | [src/app/checks.js](../src/app/checks.js) | Run checks, handle failures and submit verified passes. |
 | [src/app/assessments.js](../src/app/assessments.js) | Coordinate mastery, predictions, interviews, profile switching and resets. |
 | [src/app/events.js](../src/app/events.js) | Restore the startup view, watch editor events and schedule automatic checks. |
 | [src/practice.js](../src/practice.js) | Generate standalone Go exercises and tests for interview questions and bug hunts. |
 | [src/commands/practice.js](../src/commands/practice.js) | Pick or reopen a question and open its practice terminal. |
-| [src/instructor.js](../src/instructor.js) | Keep the question in view, introduce Run and Submit once, show feedback and group optional tools. |
+| [src/instructor.js](../src/instructor.js) | Render lesson and practice progress, keep the question in view, show feedback and group optional tools. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |
 | [src/lesson.js](../src/lesson.js) | Register lesson IDs, validate order, group tracks and number all 75 exercises from Hello, Go!. |
 | [src/course.js](../src/course.js) | Recover missing Docker lessons at startup, select the next exercise, generate starters, create modules and upgrade existing folders without replacing work. |
@@ -186,7 +186,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | --- | --- |
 | [scripts/test-host.sh](../scripts/test-host.sh) | Launch isolated VS Code with the development extension. |
 | [tests/host-tests.js](../tests/host-tests.js) | Verify activation, command registration, rendered controls on startup and resume, and unrelated editor behavior. |
-| [tests/advanced.test.js](../tests/advanced.test.js) | Reproduce panics, test sidebar behavior and grade alternate solutions. |
+| [tests/advanced.test.js](../tests/advanced.test.js) | Reproduce panics, verify experiment patterns under Node, test sidebar behavior and grade alternate solutions. |
 | [tests/adaptive.test.js](../tests/adaptive.test.js) | Check diagnostic categories, review timing, predictions and alternate exercises. |
 | [tests/checkpoint.test.js](../tests/checkpoint.test.js) | Verify shared state and checkpoint path handling. |
 | [tests/course.test.js](../tests/course.test.js) | Test empty workspace recovery, progression, file preservation and solution fixtures. |
@@ -216,6 +216,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [AGENTS.md](../AGENTS.md) | Instruct future coding agents to read and update handoff notes. |
 | [GEMINI.md](../GEMINI.md) | Give Gemini CLI repository-specific development instructions. |
 | [docs/DECISIONS.md](DECISIONS.md) | Capture decisions, evidence, stopping points and next actions. |
+| [.nvmrc](../.nvmrc) | Pin the Node.js version used for local development and checks. |
 | [docs/ROADMAP.md](ROADMAP.md) | Track milestones, acceptance criteria and longer-term curriculum goals. |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Explain contribution workflow, lesson contracts and verification. |
 | [SECURITY.md](../SECURITY.md) | Define trust boundaries, supported deployment and reporting procedures. |
@@ -239,7 +240,7 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | File | Responsibility |
 | --- | --- |
 | [docs/CURRICULUM.md](CURRICULUM.md) | Map lessons to concept folders, identify gaps against Go by Example and explain how to add questions. |
-| [src/content/catalog.js](../src/content/catalog.js) | Load exercises, teaching examples, quiz items, answers and practice sets by stable ID. |
+| [src/content/catalog.js](../src/content/catalog.js) | Load exercises, teaching examples, quiz items, answers and practice sets by stable ID; validate and compile experiment patterns. |
 | [src/content/topics/allocations/lesson.json](../src/content/topics/allocations/lesson.json) | Supply the lesson, demonstration and quiz for Benchmark a hot path. |
 | [src/content/topics/allocations/practice.json](../src/content/topics/allocations/practice.json) | Define writing tasks, inputs and expected results for Benchmark a hot path. |
 | [src/content/topics/arguments/lesson.json](../src/content/topics/arguments/lesson.json) | Supply the lesson, demonstration and quiz for CLI arguments. |

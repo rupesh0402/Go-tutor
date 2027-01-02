@@ -1,5 +1,6 @@
 {
   "lesson": "blocked",
+  "finalTask": "fill",
   "parameters": "slots int",
   "inputs": ["0", "1", "4", "2", "3"],
   "support": "",
@@ -27,17 +28,17 @@
     },
     {
       "id": "cancel",
-      "goal": "Cancel a context. Select between its Done channel and a nil send channel. Return stopped or sent.",
+      "goal": "Cancel before selecting only when slots is zero. Select between Done and sending into an empty channel of capacity slots. Return stopped or sent.",
       "imports": ["context"],
-      "solution": "func solve(slots int) string {\n\tctx, cancel := context.WithCancel(context.Background())\n\tcancel()\n\tvar ch chan int\n\tselect {\n\tcase <-ctx.Done():\n\t\treturn \"stopped\"\n\tcase ch <- slots:\n\t\treturn \"sent\"\n\t}\n}",
-      "expected": ["stopped", "stopped", "stopped", "stopped", "stopped"]
+      "solution": "func solve(slots int) string {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdefer cancel()\n\tif slots == 0 {\n\t\tcancel()\n\t}\n\tch := make(chan int, slots)\n\tselect {\n\tcase <-ctx.Done():\n\t\treturn \"stopped\"\n\tcase ch <- slots:\n\t\treturn \"sent\"\n\t}\n}",
+      "expected": ["stopped", "sent", "sent", "sent", "sent"]
     },
     {
       "id": "relay",
-      "goal": "Start a receiver before sending 7. Use a second channel for its acknowledgment and return the received value.",
+      "goal": "Start a receiver before sending slots + 7. Use a second channel for its acknowledgment and return the received value.",
       "imports": [],
-      "solution": "func solve(slots int) int {\n\tc := make(chan int, slots)\n\tack := make(chan int)\n\tgo func() { ack <- <-c }()\n\tc <- 7\n\treturn <-ack\n}",
-      "expected": ["7", "7", "7", "7", "7"]
+      "solution": "func solve(slots int) int {\n\tc := make(chan int, slots)\n\tack := make(chan int)\n\tgo func() { ack <- <-c }()\n\tc <- slots + 7\n\treturn <-ack\n}",
+      "expected": ["7", "8", "11", "9", "10"]
     }
   ]
 }

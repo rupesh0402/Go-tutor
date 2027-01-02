@@ -24,6 +24,15 @@ for (const folder of fs.readdirSync(root, { withFileTypes: true })) {
   const data = require(path.join(dir, 'lesson.json'))
   const { id, example: e } = data
   let exercise = data.exercise
+  if (exercise?.experiment) {
+    const { pattern } = exercise.experiment
+    if (typeof pattern !== 'string' || !pattern.trim())
+      throw Error('Missing panic pattern in ' + dir)
+    exercise = {
+      ...exercise,
+      experiment: { ...exercise.experiment, pattern: new RegExp(pattern) },
+    }
+  }
   if (id === 'letters') {
     const {
       solution,

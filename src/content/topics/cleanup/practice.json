@@ -37,7 +37,8 @@
       "goal": "Inside a nested function panic only for negatives. Report whether a deferred recover caught a panic.",
       "imports": [],
       "solution": "func solve(n int) bool {\n\tcaught := false\n\tfunc() {\n\t\tdefer func() { caught = recover() != nil }()\n\t\tif n < 0 {\n\t\t\tpanic(n)\n\t\t}\n\t}()\n\treturn caught\n}",
-      "expected": ["false", "false", "false", "true", "false"]
+      "expected": ["false", "false", "false", "true", "true"],
+      "checkInput": "-8"
     }
   ]
 }

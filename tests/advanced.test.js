@@ -9,6 +9,7 @@ const instructor = require('../src/instructor')
 const experiments = lessons.filter((l) => l.experiment)
 test('two deliberate failures across the full course', () => {
   assert.equal(experiments.length, 2)
+  for (const l of experiments) assert.ok(l.experiment.pattern instanceof RegExp)
   assert.ok(lessons.length >= 57)
 })
 for (const l of experiments)

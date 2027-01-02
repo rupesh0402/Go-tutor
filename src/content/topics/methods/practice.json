@@ -30,7 +30,8 @@
       "goal": "Use the fields to check whether width equals height.",
       "imports": [],
       "solution": "func solve(w, h int) bool { r := Rect{w, h}; return r.W == r.H }",
-      "expected": ["false", "false", "true", "false", "false"]
+      "expected": ["false", "false", "true", "false", "true"],
+      "checkInput": "6,6"
     },
     {
       "id": "scale",

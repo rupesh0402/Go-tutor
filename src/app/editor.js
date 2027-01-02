@@ -108,6 +108,18 @@ module.exports = function registerEditor({
     )
     if (editing && state.previousSolution?.run === state.session)
       view.lastReference = state.previousSolution.example
+    if (
+      state.session?.mode === 'Guided' &&
+      !state.session.assessment &&
+      !other
+    ) {
+      const practice = require('../commands/basics')
+      const key = 'basics.v1:' + view.mastery.learner
+      view.overview = practice.overview(
+        store.get(key, practice.empty()),
+        skills().projects,
+      )
+    }
     state.currentDiagnostic = view.diagnosis
     if (
       view.discussion &&

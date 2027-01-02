@@ -1,7 +1,7 @@
 {
   "name": "go-drill-coach",
   "displayName": "Go Drill Coach",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "publisher": "localcoach",
   "engines": {
     "vscode": "^1.85.0"

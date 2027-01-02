@@ -15,7 +15,8 @@
       "goal": "Report whether the input is syntactically valid JSON.",
       "imports": ["encoding/json"],
       "solution": "func solve(raw string) bool { return json.Valid([]byte(raw)) }",
-      "expected": ["true", "true", "true", "false", "true"]
+      "expected": ["true", "true", "true", "false", "false"],
+      "checkInput": "\"{\""
     },
     {
       "id": "found",

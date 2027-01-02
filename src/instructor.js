@@ -310,12 +310,22 @@ function markup() {
  #font{flex:none;background:transparent;color:inherit;padding:2px 5px}
  #level,#stage{display:block}
  #topicFlow button,#topicRecap button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #totals{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:8px 0}
+ #totals dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+ #progressSummary{color:var(--vscode-textLink-foreground);cursor:pointer}
+ #openPractice{display:block;margin-top:6px}
  #topicFlow p{white-space:pre-line}
  #topicFlow summary:focus-visible{outline:2px solid var(--vscode-focusBorder)}
  @media(max-height:420px),(max-width:260px){#brief{position:static}#prompt{max-height:none}}
  @media(forced-colors:active){button,select{border:1px solid ButtonText}#picture .changed{outline:1px solid Highlight}}
  </style></head><body>
  <header><span id="mode"></span><span id="count"></span><button id="font" aria-label="Cycle text size">Aa</button></header>
+ <details id="overview" hidden>
+ <summary id="progressSummary"></summary>
+ <dl id="totals"></dl>
+ <small>A topic is complete when you solve every exercise in its pack. Test scores appear after the last answer.</small>
+ <button id="openPractice">Continue practice →</button>
+ </details>
  <div id="brief">
  <h1 id="title" aria-live="polite"></h1>
  <div id="prompt"><code id="signature"></code><p id="task"></p></div>
@@ -403,6 +413,7 @@ function markup() {
    el('forward').disabled=index===frames.length-1
  }
  el('journal').onclick=()=>api.postMessage('journal')
+ el('openPractice').onclick=()=>api.postMessage('overviewPractice')
  el('basics').onclick=()=>api.postMessage('basics')
  el('openTopic').onclick=()=>api.postMessage('topic')
  el('book').onclick=()=>api.postMessage('handbook')
@@ -512,7 +523,19 @@ function markup() {
   if(traceTitle!==m.title||index>=frames.length)index=0
   traceTitle=m.title
   renderTrace()
-  el('count').textContent=m.count+' / '+m.total+' passed'
+  el('count').textContent=m.count+' / '+m.total+' lessons passed'
+  const stats=m.overview
+  el('overview').hidden=!stats
+  if(stats){
+    const ratio=(value,total)=>value+' / '+total
+    const testResult=t=>t.score===undefined?ratio(t.answered,t.total)+' answered':ratio(t.score,t.total)+' correct'
+    el('progressSummary').textContent='Practice · '+ratio(stats.solved,stats.total)+' solved · All progress'
+    const rows=[['Guided lessons',ratio(m.count,m.total)],['Practice problems',ratio(stats.solved,stats.total)],['Topics completed',ratio(stats.completed,stats.topics)],['Foundations test',testResult(stats.foundations)],['Course test',testResult(stats.course)],['Projects passed',ratio(stats.projects,stats.projectTotal)]]
+    el('totals').replaceChildren(...rows.flatMap(([label,value])=>{
+      const dt=document.createElement('dt'),dd=document.createElement('dd')
+      dt.textContent=label;dd.textContent=value;return [dt,dd]
+    }))
+  }
   el('level').textContent=m.mastery?.label||''
   discuss(m)
   const progress=document.querySelector('progress')
@@ -616,7 +639,10 @@ function register(vscode, context, onRender = () => {}) {
               action.topicKey,
               action.answer,
             )
-          else if (action === 'basics' && state?.basics)
+          else if (
+            (action === 'basics' && state?.basics) ||
+            (action === 'overviewPractice' && state?.overview)
+          )
             vscode.commands.executeCommand('goDrill.basics')
           else if (action === 'journal' && state?.diagnosis)
             vscode.commands.executeCommand('goDrill.journal')

@@ -15,7 +15,8 @@
       "goal": "Recognize exactly the two known paths /ready and /live.",
       "imports": [],
       "solution": "func solve(path string, ready bool) bool { return path == \"/ready\" || path == \"/live\" }",
-      "expected": ["true", "true", "true", "false", "true"]
+      "expected": ["true", "true", "true", "false", "false"],
+      "checkInput": "\"/unknown\",true"
     },
     {
       "id": "status",

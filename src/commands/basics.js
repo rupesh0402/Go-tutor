@@ -210,6 +210,34 @@ function session(progress, start) {
   return { view, handle, editorTask }
 }
 
+function overview(progress, projects = {}) {
+  const solved = new Set(progress.solved)
+  const catalog = require('../projects/project').catalog
+  function assessment(results, bank) {
+    return {
+      answered: results.length,
+      total: bank.length,
+      score:
+        results.length === bank.length
+          ? results.filter(Boolean).length
+          : undefined,
+    }
+  }
+  return {
+    solved: questions.filter((c) => solved.has(c.key)).length,
+    total: questions.length,
+    completed: course.library.filter((g) =>
+      g.cards.every((c) => solved.has(c.key)),
+    ).length,
+    topics: course.library.length,
+    foundations: assessment(progress.results, test),
+    course: assessment(progress.final || [], course.final),
+    projects: catalog.filter(
+      ({ id }) => projects[id]?.independent || projects[id]?.practice,
+    ).length,
+    projectTotal: catalog.length,
+  }
+}
 function register({
   vscode,
   context,
@@ -218,6 +246,7 @@ function register({
   state,
   ui,
   experiments,
+  refresh,
   lesson,
 }) {
   let panel
@@ -289,6 +318,7 @@ function register({
                 return false
               try {
                 await store.update(key, progress)
+                refresh?.()
               } catch {
                 ui.showWarningMessage(
                   'Could not save the exercise result. Keep this tab open.',
@@ -301,7 +331,10 @@ function register({
           if (task) await experiments.openPractice(task, origin)
           return
         }
-        if (run.handle(message)) await store.update(key, progress)
+        if (run.handle(message)) {
+          await store.update(key, progress)
+          refresh?.()
+        }
       } catch {
         if (['editor', 'starter'].includes(message.action))
           return ui.showWarningMessage(
@@ -318,4 +351,4 @@ function register({
     current.webview.html = require('../lessons/views/basics')()
   })
 }
-module.exports = Object.assign(register, { empty, record, session })
+module.exports = Object.assign(register, { empty, record, session, overview })

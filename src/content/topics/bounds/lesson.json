@@ -16,7 +16,7 @@
     "support": "",
     "repair": "package main\n\nfunc last(s []int) (int, bool) {\n\tif len(s) == 0 {\n\t\treturn 0, false\n\t}\n\treturn s[len(s)-1], true\n}\n",
     "experiment": {
-      "pattern": {},
+      "pattern": "panic: runtime error: index out of range",
       "repair": "An empty slice makes len(s)-1 equal -1. Guard empty input before indexing."
     }
   },

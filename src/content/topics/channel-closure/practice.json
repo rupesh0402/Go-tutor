@@ -13,24 +13,24 @@
     },
     {
       "id": "first",
-      "goal": "Report the success flag on the first receive.",
+      "goal": "Start with once(n). For zero, drain the queued value first. Return the success flag of the next receive.",
       "imports": [],
-      "solution": "func solve(n int) bool { _, ok := <-once(n); return ok }",
-      "expected": ["true", "true", "true", "true", "true"]
+      "solution": "func solve(n int) bool {\n\tc := once(n)\n\tif n == 0 {\n\t\t<-c\n\t}\n\t_, ok := <-c\n\treturn ok\n}",
+      "expected": ["true", "false", "true", "true", "true"]
     },
     {
       "id": "second",
-      "goal": "Report the success flag on the second receive.",
+      "goal": "Receive twice from once(n). Return the first value if the second receive failed, or -1 otherwise.",
       "imports": [],
-      "solution": "func solve(n int) bool { c := once(n); <-c; _, ok := <-c; return ok }",
-      "expected": ["false", "false", "false", "false", "false"]
+      "solution": "func solve(n int) int {\n\tc := once(n)\n\tv := <-c\n\t_, ok := <-c\n\tif !ok {\n\t\treturn v\n\t}\n\treturn -1\n}",
+      "expected": ["4", "0", "-1", "7", "2"]
     },
     {
       "id": "zero",
-      "goal": "Drain once and return the next value even though the channel is closed.",
+      "goal": "Receive twice from once(n). Return both received values in order as a two-element slice.",
       "imports": [],
-      "solution": "func solve(n int) int { c := once(n); <-c; return <-c }",
-      "expected": ["0", "0", "0", "0", "0"]
+      "solution": "func solve(n int) []int { c := once(n); return []int{<-c, <-c} }",
+      "expected": ["[4 0]", "[0 0]", "[-1 0]", "[7 0]", "[2 0]"]
     },
     {
       "id": "relay",

@@ -29,7 +29,8 @@
       "goal": "Count rejections with a two-request budget per second.",
       "imports": [],
       "solution": "func solve(times []int64) int {\n\tm := map[int64]int{}\n\tn := 0\n\tfor _, t := range times {\n\t\tm[t]++\n\t\tif m[t] > 2 {\n\t\t\tn++\n\t\t}\n\t}\n\treturn n\n}",
-      "expected": ["0", "0", "1", "0", "0"]
+      "expected": ["0", "0", "1", "0", "2"],
+      "checkInput": "[]int64{0,0,0,0}"
     },
     {
       "id": "left",

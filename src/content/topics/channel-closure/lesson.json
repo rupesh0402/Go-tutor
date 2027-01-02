@@ -16,7 +16,7 @@
     "support": "",
     "repair": "package main\n\nfunc publish(v int) <-chan int {\n\tch := make(chan int, 1)\n\tch <- v\n\tclose(ch)\n\treturn ch\n}\n",
     "experiment": {
-      "pattern": {},
+      "pattern": "panic: send on closed channel",
       "repair": "Closing announces there are no more sends. Buffer the value before closing and let the reader drain it."
     }
   },

@@ -1,5 +1,15 @@
 # Decision log
 
+## Surface Guided progress and strengthen practice grading
+
+- **Start** — Keep the 75 numbered Guided passes distinct from optional practice; make the additional learning available and its progress visible.
+- **Show** — Display progress for 75 lessons, 1,324 practice problems, 102 concepts, foundation and course assessments, and 15 projects. Refresh the overview after practice answers without replacing Guided pass counts.
+- **Fix** — Give 23 formerly constant-output exercises distinguishing grader cases. Validate serialized experiment patterns as strings and compile them before testing, so Node 26 does not receive an empty expected-error object.
+- **Diagnose** — Checks run #45 failed in the two experiment tests under Node 26. Pages run #12 was skipped by the deliberate successful-Checks gate; it was not a Pages build failure. Keep that gate.
+- **Verify** — `npm run check` passes on Node 26.15.1 and Go 1.27.5. The Node 26 experiment regression test passes 10/10. `npm outdated --json` is empty; Yaegi 0.16.3 and the pinned GitHub Actions are current.
+- **Stop** — The desktop app and Docker Desktop are current, but the installed desktop extension is still 0.8.0 and Docker is stopped. Do not clear VS Code storage or Docker volumes; learner history was not inspected.
+- **Next** — Install the built extension while preserving global storage. Start Docker only to inspect existing volume metadata, then rebuild/recreate the tutor without removing volumes. Push the verified code and confirm Checks and Pages.
+
 ## Extend practice to the remaining 27 Go by Example topics
 
 - **Start** — Run Go Drill Coach: Practise the Basics. Expand Go by Example or use the related packs below an active guided lesson. See [the coverage map](CURRICULUM.md#compare-with-go-by-example).

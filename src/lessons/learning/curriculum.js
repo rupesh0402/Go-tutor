@@ -82,9 +82,12 @@ function build(l, data) {
     track: l.track,
     cards,
     final:
+      (data.finalTask &&
+        predictions[data.tasks.findIndex((t) => t.id === data.finalTask)]) ||
       predictions.findLast(
         (_, i) => data.tasks[i].expected[2] !== data.tasks[i].expected[3],
-      ) || predictions[0],
+      ) ||
+      predictions[0],
   }
 }
 const groups = lessons.map((l) =>

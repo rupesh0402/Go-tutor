@@ -30,7 +30,8 @@
       "goal": "Reject values outside 1 through 99 by returning true.",
       "imports": [],
       "solution": "func solve(n int) bool { return n < 1 || n > 99 }",
-      "expected": ["true", "true", "false", "true", "true"]
+      "expected": ["true", "true", "false", "true", "false"],
+      "checkInput": "99"
     },
     {
       "id": "wrap",

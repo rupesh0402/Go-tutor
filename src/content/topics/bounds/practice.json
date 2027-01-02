@@ -23,14 +23,16 @@
       "goal": "Return the second-to-last value or zero if unavailable.",
       "imports": [],
       "solution": "func solve(xs []int) int {\n\tif len(xs) < 2 {\n\t\treturn 0\n\t}\n\treturn xs[len(xs)-2]\n}",
-      "expected": ["0", "0", "7", "0", "0"]
+      "expected": ["0", "0", "7", "0", "-1"],
+      "checkInput": "[]int{-1,4}"
     },
     {
       "id": "trim",
       "goal": "Remove the final item safely. Empty stays empty.",
       "imports": [],
       "solution": "func solve(xs []int) []int { return xs[:max(0, len(xs)-1)] }",
-      "expected": ["[]", "[]", "[4 7]", "[0]", "[]"]
+      "expected": ["[]", "[]", "[4 7]", "[0]", "[-1]"],
+      "checkInput": "[]int{-1,4}"
     },
     {
       "id": "ends",

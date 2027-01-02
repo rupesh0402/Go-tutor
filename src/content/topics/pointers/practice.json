@@ -20,17 +20,17 @@
     },
     {
       "id": "separate",
-      "goal": "Copy n to a second variable, increment the copy through a pointer and return original minus copy.",
+      "goal": "Copy n, increment the copy through a pointer and return the sum of original and copy.",
       "imports": [],
-      "solution": "func solve(n int) int { x := n; p := &x; (*p)++; return n - x }",
-      "expected": ["-1", "-1", "-1", "-1", "-1"]
+      "solution": "func solve(n int) int { x := n; p := &x; (*p)++; return n + x }",
+      "expected": ["9", "1", "-5", "15", "3"]
     },
     {
       "id": "same",
-      "goal": "Compare the addresses of n and a separate copy.",
+      "goal": "Point to n for zero and to a separate copy otherwise. Does the pointer equal &n?",
       "imports": [],
-      "solution": "func solve(n int) bool { x := n; return &x == &n }",
-      "expected": ["false", "false", "false", "false", "false"]
+      "solution": "func solve(n int) bool {\n\tx := n\n\tp := &x\n\tif n == 0 {\n\t\tp = &n\n\t}\n\treturn p == &n\n}",
+      "expected": ["false", "true", "false", "false", "false"]
     },
     {
       "id": "optional",

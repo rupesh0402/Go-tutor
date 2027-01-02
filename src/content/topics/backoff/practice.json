@@ -16,7 +16,8 @@
       "goal": "Is the attempt in the range 0 through 3?",
       "imports": [],
       "solution": "func solve(status, attempt int) bool { return attempt >= 0 && attempt <= 3 }",
-      "expected": ["true", "true", "true", "false", "true"]
+      "expected": ["true", "true", "true", "false", "false"],
+      "checkInput": "500,-1"
     },
     {
       "id": "double",
