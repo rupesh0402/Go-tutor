@@ -1,5 +1,12 @@
 # Decision log
 
+## Keep the Go editor active when opening a topic
+
+- **Start** — Open Unicode in the isolated VS Code host. Linux CI caught the default preview command taking focus after c271c00.
+- **Fix** — Open the Markdown preview beside the exercise with explicit focus preservation in `src/commands/topic.js`. Keep the original host assertion and check the options in `tests/topics.test.js`.
+- **Verify** — Pass both focused preview tests and the macOS host. The first push passed all 449 local tests. Use the follow-up push to verify the full workflow on Linux.
+- **Stop** — Leave the live tutor unchanged. **Next** — Confirm Checks and Pages on the corrected revision.
+
 ## Recognize progress and check before pushing
 
 - **Start** — Correct a failed Guided exercise and submit. Look for the completed lesson and course count beside the next task.

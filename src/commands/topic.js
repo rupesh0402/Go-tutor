@@ -27,10 +27,16 @@ module.exports = function registerTopic({
 }) {
   const open = (name) =>
     vscode.commands.executeCommand(
-      'markdown.showPreviewToSide',
+      'vscode.openWith',
       vscode.Uri.file(
         path.join(__dirname, '..', 'content', 'topics', name + '.md'),
       ),
+      'vscode.markdown.preview.editor',
+      {
+        viewColumn: vscode.ViewColumn.Beside,
+        preserveFocus: true,
+        preview: false,
+      },
     )
   command('topic', () => {
     const name = state.session && topicFor(state.session.id)?.name

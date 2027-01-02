@@ -34,6 +34,7 @@ test('a topic lesson opens once, and a failure never blocks', async () => {
   let fail = true
   const show = require('../src/commands/topic')({
     vscode: {
+      ViewColumn: { Beside: -2 },
       Uri: { file: (f) => f },
       commands: {
         executeCommand: async (_, file) => {
@@ -125,8 +126,9 @@ test('guided text visits keep a recap and allow reopening the lesson without exp
   const opened = []
   const show = require('../src/commands/topic')({
     vscode: {
+      ViewColumn: { Beside: -2 },
       Uri: { file: (f) => f },
-      commands: { executeCommand: (id, file) => opened.push([id, file]) },
+      commands: { executeCommand: (...args) => opened.push(args) },
     },
     ui: { showInformationMessage() {} },
     command: (name, fn) => {
@@ -144,7 +146,13 @@ test('guided text visits keep a recap and allow reopening the lesson without exp
   assert.match(model(state.session, {}, true).topic.recap, /bytes/)
   await reopen()
   assert.equal(opened.length, 2)
-  assert.equal(opened[1][0], 'markdown.showPreviewToSide')
+  assert.equal(opened[1][0], 'vscode.openWith')
+  assert.equal(opened[1][2], 'vscode.markdown.preview.editor')
+  assert.deepEqual(opened[1][3], {
+    viewColumn: -2,
+    preserveFocus: true,
+    preview: false,
+  })
   assert.equal(opened[1][1], path.join(folder, 'strings.md'))
   saved.learner = 'New learner'
   await show('audit')
