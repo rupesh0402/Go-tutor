@@ -60,10 +60,16 @@ function render(api) {
       if (current) {
         add('h2', 'Practise your lesson')
         lessonButton(current)
+        for (const g of m.groups.filter((g) => g.anchor === current.id))
+          lessonButton(g)
       }
       if (m.review) button('Review missed questions · ' + m.review, 'review')
+      const extra = add('details')
+      const packs = m.groups.filter((g) => g.anchor)
+      add('summary', 'Go by Example · ' + packs.length + ' extra topics', extra)
+      for (const g of packs) lessonButton(g, extra)
       const library = add('details')
-      add('summary', 'Browse all ' + m.groups.length + ' lessons', library)
+      add('summary', 'Browse all ' + m.groups.length + ' topics', library)
       const search = add('input', undefined, library)
       search.placeholder = 'Find a lesson by name or number'
       search.setAttribute('aria-label', search.placeholder)

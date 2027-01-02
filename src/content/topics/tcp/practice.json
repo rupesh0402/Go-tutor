@@ -1,0 +1,66 @@
+{
+  "lesson": "extra-tcp",
+  "extension": {
+    "index": 80,
+    "title": "TCP servers",
+    "anchor": "server",
+    "concept": "Listen only on 127.0.0.1 with port zero so the OS picks a free port. Accept returns a stream. Close both connections and the listener. Use deadlines to bound reads.",
+    "quiz": {
+      "recall": "Which listener method returns a connection?",
+      "answer": "Accept",
+      "edge": "Does one TCP read always contain a whole message?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "address",
+      "goal": "Build the loopback address for port n as text. Do not bind it.",
+      "hint": "JoinHostPort expects a port string.",
+      "imports": ["net", "strconv"],
+      "solution": "func solve(n int) string { return net.JoinHostPort(\"127.0.0.1\", strconv.Itoa(n)) }",
+      "expected": [
+        "127.0.0.1:2",
+        "127.0.0.1:0",
+        "127.0.0.1:3",
+        "127.0.0.1:1",
+        "127.0.0.1:4"
+      ]
+    },
+    {
+      "id": "listen",
+      "goal": "When n is zero skip listening and return 0. Otherwise bind an ephemeral IPv4 loopback port and return 1 if assigned or -1 on failure.",
+      "hint": "Inspect the bound TCPAddr.",
+      "imports": ["net"],
+      "solution": "func solve(n int) int {\n\tif n == 0 {\n\t\treturn 0\n\t}\n\tl, e := net.Listen(\"tcp4\", \"127.0.0.1:0\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer l.Close()\n\tif l.Addr().(*net.TCPAddr).Port > 0 {\n\t\treturn 1\n\t}\n\treturn -1\n}",
+      "expected": ["1", "0", "1", "1", "1"]
+    },
+    {
+      "id": "send",
+      "goal": "Send byte n from client to server and return the received value. Return -1 on failure.",
+      "hint": "Listen on 127.0.0.1:0, dial that address and accept. Read exactly one byte with io.ReadFull.",
+      "imports": ["net", "time", "io"],
+      "solution": "func solve(n int) int {\n\tl, e := net.Listen(\"tcp4\", \"127.0.0.1:0\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer l.Close()\n\tc, e := net.DialTimeout(\"tcp4\", l.Addr().String(), time.Second)\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer c.Close()\n\tend := time.Now().Add(time.Second)\n\tl.(*net.TCPListener).SetDeadline(end)\n\ts, e := l.Accept()\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer s.Close()\n\ts.SetDeadline(end)\n\tc.SetDeadline(end)\n\tif _, e = c.Write([]byte{byte(n)}); e != nil {\n\t\treturn -1\n\t}\n\ta := make([]byte, 1)\n\tif _, e = io.ReadFull(s, a); e != nil {\n\t\treturn -1\n\t}\n\treturn int(a[0])\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "frame",
+      "goal": "Send n zero bytes from the client. Return the number the server reads. Return -1 on failure.",
+      "hint": "Listen on 127.0.0.1:0, dial that address and accept. Use a buffer of the agreed length, even for zero.",
+      "imports": ["net", "time", "io"],
+      "solution": "func solve(n int) int {\n\tl, e := net.Listen(\"tcp4\", \"127.0.0.1:0\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer l.Close()\n\tc, e := net.DialTimeout(\"tcp4\", l.Addr().String(), time.Second)\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer c.Close()\n\tend := time.Now().Add(time.Second)\n\tl.(*net.TCPListener).SetDeadline(end)\n\ts, e := l.Accept()\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer s.Close()\n\ts.SetDeadline(end)\n\tc.SetDeadline(end)\n\tif _, e = c.Write(make([]byte, n)); e != nil {\n\t\treturn -1\n\t}\n\tk, e := io.ReadFull(s, make([]byte, n))\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn k\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "reply",
+      "goal": "Send byte n, increment it at the server and return the byte the client receives. Return -1 on failure.",
+      "hint": "Listen on 127.0.0.1:0, dial that address and accept. Complete one read in each direction.",
+      "imports": ["net", "time", "io"],
+      "solution": "func solve(n int) int {\n\tl, e := net.Listen(\"tcp4\", \"127.0.0.1:0\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer l.Close()\n\tc, e := net.DialTimeout(\"tcp4\", l.Addr().String(), time.Second)\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer c.Close()\n\tend := time.Now().Add(time.Second)\n\tl.(*net.TCPListener).SetDeadline(end)\n\ts, e := l.Accept()\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer s.Close()\n\ts.SetDeadline(end)\n\tc.SetDeadline(end)\n\tb := make([]byte, 1)\n\tif _, e = c.Write([]byte{byte(n)}); e != nil {\n\t\treturn -1\n\t}\n\tif _, e = io.ReadFull(s, b); e != nil {\n\t\treturn -1\n\t}\n\tb[0]++\n\tif _, e = s.Write(b); e != nil {\n\t\treturn -1\n\t}\n\tif _, e = io.ReadFull(c, b); e != nil {\n\t\treturn -1\n\t}\n\treturn int(b[0])\n}",
+      "expected": ["3", "1", "4", "2", "5"]
+    }
+  ]
+}

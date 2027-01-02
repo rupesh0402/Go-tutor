@@ -1,0 +1,66 @@
+{
+  "lesson": "extra-subcommands",
+  "extension": {
+    "index": 75,
+    "title": "CLI subcommands",
+    "anchor": "flags",
+    "concept": "The first argument selects a command. Parse the remaining arguments with its own FlagSet. ContinueOnError lets the caller choose how to handle mistakes.",
+    "quiz": {
+      "recall": "Which FlagSet mode returns parsing errors instead of exiting?",
+      "answer": "ContinueOnError/flag.ContinueOnError",
+      "edge": "Should the command name be passed to its own flag parser?",
+      "result": "no"
+    }
+  },
+  "parameters": "args []string",
+  "inputs": [
+    "[]string{\"add\",\"-n\",\"2\",\"tea\"}",
+    "nil",
+    "[]string{\"list\"}",
+    "[]string{\"add\",\"-bad\"}",
+    "[]string{\"add\",\"milk\"}"
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "command",
+      "goal": "Return the command or help when absent.",
+      "hint": "Check length before indexing.",
+      "imports": [],
+      "solution": "func solve(args []string) string {\n\tif len(args) == 0 {\n\t\treturn \"help\"\n\t}\n\treturn args[0]\n}",
+      "expected": ["add", "help", "list", "add", "add"]
+    },
+    {
+      "id": "dispatch",
+      "goal": "Recognize only add and list.",
+      "hint": "Guard the first argument then switch.",
+      "imports": [],
+      "solution": "func solve(args []string) bool {\n\tif len(args) > 0 {\n\t\tswitch args[0] {\n\t\tcase \"list\", \"add\":\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "rest",
+      "goal": "Return arguments after add or an empty slice for other commands.",
+      "hint": "A slice can start at its length.",
+      "imports": [],
+      "solution": "func solve(args []string) []string {\n\tif len(args) == 0 || args[0] != \"add\" {\n\t\treturn nil\n\t}\n\treturn args[1:]\n}",
+      "expected": ["[-n 2 tea]", "[]", "[]", "[-bad]", "[milk]"]
+    },
+    {
+      "id": "quantity",
+      "goal": "Parse add -n as an integer defaulting to 1. Return 0 for other commands and -1 for parse errors.",
+      "hint": "Parse only the tail.",
+      "imports": ["flag", "io"],
+      "solution": "func solve(args []string) int {\n\tif len(args) == 0 || args[0] != \"add\" {\n\t\treturn 0\n\t}\n\tx := flag.NewFlagSet(\"add\", flag.ContinueOnError)\n\tx.SetOutput(io.Discard)\n\tn := x.Int(\"n\", 1, \"count\")\n\tif x.Parse(args[1:]) != nil {\n\t\treturn -1\n\t}\n\treturn *n\n}",
+      "expected": ["2", "0", "0", "-1", "1"]
+    },
+    {
+      "id": "summary",
+      "goal": "Format add as count followed by x and the item. Require exactly one item. Use invalid for errors or help for other commands.",
+      "hint": "Inspect NArg after parsing.",
+      "imports": ["flag", "io", "fmt"],
+      "solution": "func solve(args []string) string {\n\tif len(args) == 0 || args[0] != \"add\" {\n\t\treturn \"help\"\n\t}\n\tx := flag.NewFlagSet(\"add\", flag.ContinueOnError)\n\tx.SetOutput(io.Discard)\n\tn := x.Int(\"n\", 1, \"count\")\n\tif x.Parse(args[1:]) != nil || x.NArg() != 1 {\n\t\treturn \"invalid\"\n\t}\n\treturn fmt.Sprintf(\"%dx%s\", *n, x.Arg(0))\n}",
+      "expected": ["2xtea", "help", "help", "invalid", "1xmilk"]
+    }
+  ]
+}

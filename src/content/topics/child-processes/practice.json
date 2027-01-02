@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-child-processes",
+  "extension": {
+    "index": 82,
+    "title": "Starting child processes",
+    "anchor": "flags",
+    "concept": "exec.Command builds a request without a shell. Run or Output starts the program and waits. The fixture launches a copy of this test binary that echoes its argument and fails only for -1.",
+    "quiz": {
+      "recall": "Which method waits after Start?",
+      "answer": "Wait",
+      "edge": "Does exec.Command expand shell wildcards by default?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func init() {\n\tif len(os.Args) == 3 && os.Args[1] == \"--tutor-echo\" {\n\t\tos.Stdout.WriteString(os.Args[2])\n\t\tif os.Args[2]==\"-1\"{os.Exit(1)};os.Exit(0)\n\t}\n}\nfunc child(n int) *exec.Cmd { return exec.Command(os.Args[0], \"--tutor-echo\", strconv.Itoa(n)) }",
+  "tasks": [
+    {
+      "id": "args",
+      "goal": "Inspect child(n) without running it. Return its final argument.",
+      "hint": "Cmd.Args includes the executable.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) string { c := child(n); return c.Args[len(c.Args)-1] }",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "run",
+      "goal": "Run child(n-1) and report success.",
+      "hint": "Run waits for completion.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) bool { return child(n-1).Run() == nil }",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "output",
+      "goal": "Capture stdout as text or return error.",
+      "hint": "Output returns bytes and an error.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) string {\n\tb, e := child(n).Output()\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\treturn string(b)\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "wait",
+      "goal": "Start child(n-1), wait and return its exit status or -1 if it never started.",
+      "hint": "Wait populates ProcessState.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) int {\n\tc := child(n - 1)\n\tif c.Start() != nil {\n\t\treturn -1\n\t}\n\tc.Wait()\n\tif c.ProcessState == nil {\n\t\treturn -1\n\t}\n\treturn c.ProcessState.ExitCode()\n}",
+      "expected": ["0", "1", "0", "0", "0"]
+    },
+    {
+      "id": "buffer",
+      "goal": "Direct child stdout into a buffer. Parse the result and return twice its value or -1.",
+      "hint": "Set Stdout before Run.",
+      "imports": ["os", "os/exec", "strconv", "bytes"],
+      "solution": "func solve(n int) int {\n\tvar b bytes.Buffer\n\tc := child(n)\n\tc.Stdout = &b\n\tif c.Run() != nil {\n\t\treturn -1\n\t}\n\tx, e := strconv.Atoi(b.String())\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn 2 * x\n}",
+      "expected": ["4", "0", "6", "2", "8"]
+    }
+  ]
+}

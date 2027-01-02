@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-timers",
+  "extension": {
+    "index": 38,
+    "title": "One-shot timers",
+    "anchor": "retry",
+    "concept": "A timer delivers once on C. Stop cancels a pending timer. Reset schedules a new deadline. Use zero for immediate delivery and an hour for a pending timer.",
+    "quiz": {
+      "recall": "Which Timer field receives the event?",
+      "answer": "C",
+      "edge": "Does a timer repeat automatically?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "duration",
+      "goal": "Convert n milliseconds to microseconds.",
+      "hint": "Multiply by time.Millisecond before converting.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int64 { return (time.Duration(n) * time.Millisecond).Microseconds() }",
+      "expected": ["2000", "0", "3000", "1000", "4000"]
+    },
+    {
+      "id": "fire",
+      "goal": "Wait for an immediate timer then return n.",
+      "hint": "Read from C once.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int { x := time.NewTimer(0); <-x.C; return n }",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "stop",
+      "goal": "Start a one-hour timer. Stop it n times. Count successful stops.",
+      "hint": "Always defer cleanup even for zero attempts.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int {\n\tx := time.NewTimer(time.Hour)\n\tdefer x.Stop()\n\ts := 0\n\tfor range n {\n\t\tif x.Stop() {\n\t\t\ts++\n\t\t}\n\t}\n\treturn s\n}",
+      "expected": ["1", "0", "1", "1", "1"]
+    },
+    {
+      "id": "reset",
+      "goal": "Start a pending hour timer, reset to zero and count n deliveries, resetting between reads.",
+      "hint": "Reset before each receive. Stop on return.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int {\n\tx := time.NewTimer(time.Hour)\n\tdefer x.Stop()\n\ts := 0\n\tfor range n {\n\t\tx.Reset(0)\n\t\t<-x.C\n\t\ts++\n\t}\n\treturn s\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "race",
+      "goal": "For positive n queue n before selecting against an hour timer. For zero use an empty queue and immediate timeout. Return -1 on timeout.",
+      "hint": "Arrange exactly one ready case.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int {\n\tc := make(chan int, 1)\n\td := time.Duration(0)\n\tif n > 0 {\n\t\tc <- n\n\t\td = time.Hour\n\t}\n\tx := time.NewTimer(d)\n\tdefer x.Stop()\n\tselect {\n\tcase v := <-c:\n\t\treturn v\n\tcase <-x.C:\n\t\treturn -1\n\t}\n}",
+      "expected": ["2", "-1", "3", "1", "4"]
+    }
+  ]
+}

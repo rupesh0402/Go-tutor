@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-exit-status",
+  "extension": {
+    "index": 85,
+    "title": "Exit status",
+    "anchor": "flags",
+    "concept": "A zero exit status means success. os.Exit ends the process immediately and skips deferred functions. Only the fixture child exits here. Return a code from solve.",
+    "quiz": {
+      "recall": "Which status conventionally means success?",
+      "answer": "0/zero",
+      "edge": "Will os.Exit run deferred cleanup?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func init() {\n\tif len(os.Args) == 3 && os.Args[1] == \"--tutor-exit\" {\n\t\tn, e := strconv.Atoi(os.Args[2])\n\t\tif e != nil {\n\t\t\tos.Exit(9)\n\t\t}\n\t\tdefer os.Stdout.WriteString(\"cleanup\")\n\t\tif n==0{os.Stdout.WriteString(\"ok\")};os.Exit(n)\n\t}\n}\nfunc child(n int) *exec.Cmd { return exec.Command(os.Args[0], \"--tutor-exit\", strconv.Itoa(n)) }",
+  "tasks": [
+    {
+      "id": "policy",
+      "goal": "Return 0 when n counts zero errors, otherwise return 1.",
+      "hint": "Keep exit policy separate from os.Exit.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) int {\n\tif n == 0 {\n\t\treturn 0\n\t}\n\treturn 1\n}",
+      "expected": ["1", "0", "1", "1", "1"]
+    },
+    {
+      "id": "success",
+      "goal": "Report whether child(n) succeeds.",
+      "hint": "Run returns an error for a nonzero exit.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) bool { return child(n).Run() == nil }",
+      "expected": ["false", "true", "false", "false", "false"]
+    },
+    {
+      "id": "code",
+      "goal": "Run child(n) and read its actual status. Use -1 if it never started.",
+      "hint": "Inspect ProcessState even on nonzero exits.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) int {\n\tc := child(n)\n\tc.Run()\n\tif c.ProcessState == nil {\n\t\treturn -1\n\t}\n\treturn c.ProcessState.ExitCode()\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "classify",
+      "goal": "Return ok for success, exit for an ExitError and start for other errors.",
+      "hint": "Use errors.As with a pointer to *exec.ExitError.",
+      "imports": ["os", "os/exec", "strconv", "errors"],
+      "solution": "func solve(n int) string {\n\te := child(n).Run()\n\tif e == nil {\n\t\treturn \"ok\"\n\t}\n\tvar x *exec.ExitError\n\tif errors.As(e, &x) {\n\t\treturn \"exit\"\n\t}\n\treturn \"start\"\n}",
+      "expected": ["exit", "ok", "exit", "exit", "exit"]
+    },
+    {
+      "id": "cleanup",
+      "goal": "Capture combined output. Return ok if the child printed ok, cleanup if the deferred write ran or empty if nothing printed.",
+      "hint": "Look at the bytes even when the exit code is nonzero.",
+      "imports": ["os", "os/exec", "strconv"],
+      "solution": "func solve(n int) string {\n\tb, _ := child(n).CombinedOutput()\n\tif len(b) == 0 {\n\t\treturn \"empty\"\n\t}\n\treturn string(b)\n}",
+      "expected": ["empty", "ok", "empty", "empty", "empty"]
+    }
+  ]
+}

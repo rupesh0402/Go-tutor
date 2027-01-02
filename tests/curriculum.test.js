@@ -8,9 +8,15 @@ const {
   practice,
   final,
   groups,
+  extras,
   validate,
 } = require('../src/lessons/learning/curriculum')
-const { program, suite, grade } = require('../src/lessons/learning/writing')
+const {
+  fixtures,
+  program,
+  suite,
+  grade,
+} = require('../src/lessons/learning/writing')
 const { entries, answers, targets } = require('../src/content/catalog')
 
 function workspace(t) {
@@ -18,7 +24,7 @@ function workspace(t) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   fs.writeFileSync(
     path.join(dir, 'go.mod'),
-    'module example.org/practice\n\ngo 1.22\n',
+    'module example.org/practice\n\ngo 1.23\n',
   )
   return dir
 }
@@ -54,6 +60,7 @@ test('compile all reference functions and verify all writing, prediction and fin
   for (const c of practice.filter((c) => c.task)) {
     const dir = path.join(root, c.lesson, c.task.id)
     fs.mkdirSync(dir, { recursive: true })
+    await fixtures(c, dir)
     fs.writeFileSync(path.join(dir, 'main.go'), program(c, true))
     fs.writeFileSync(
       path.join(dir, 'practice_test.go'),
@@ -170,4 +177,38 @@ test('old progress resumes a separate course test and queues misses after scorin
   assert.deepEqual(p.review, [final[0].key])
   assert.deepEqual(p.results, [true])
   assert.equal(s.view().courseCount, 0)
+})
+
+test('optional packs cover the remaining index entries without shifting test positions', () => {
+  assert.deepEqual(
+    extras.map((g) => g.index),
+    [
+      8, 13, 22, 23, 25, 32, 38, 39, 45, 53, 54, 56, 59, 60, 63, 64, 68, 69, 70,
+      71, 75, 76, 80, 82, 83, 84, 85,
+    ],
+  )
+  assert.deepEqual(
+    final.map((q) => q.lesson),
+    lessons.map((l) => l.id),
+  )
+  const p = empty(),
+    s = session(p, 'hello')
+  for (const g of extras) {
+    assert.ok(lessons.lookup(g.anchor))
+    assert.equal(g.cards.filter((c) => c.task).length, 5)
+    for (const c of g.cards.filter((c) => c.task)) {
+      const outputs = [0, 1, 4].map((i) => c.task.expected[i])
+      assert.ok(new Set(outputs).size > 1, c.key + ' accepts a constant answer')
+    }
+    assert.equal(g.cards.length, 12)
+    assert.ok(g.cards.every((c) => c.rule && c.tip && c.question))
+    s.handle({ action: 'concept', value: g.id })
+    assert.equal(s.view().title, g.title)
+    s.handle({ action: 'answer', value: g.cards[0].answer.split('/')[0] })
+    s.handle({ action: 'next' })
+    assert.ok(s.editorTask().start.includes('func solve('))
+    s.handle({ action: 'menu' })
+  }
+  assert.equal(s.view().courseCount, 27)
+  assert.equal(s.view().courseTotal, 1324)
 })

@@ -1,0 +1,72 @@
+{
+  "lesson": "extra-sha256",
+  "extension": {
+    "index": 63,
+    "title": "SHA-256 checksums",
+    "anchor": "config",
+    "concept": "sha256.Sum256 returns a 32-byte array. Hex encoding uses two digits per byte. Hash exact bytes, including any newline. A checksum alone does not authenticate a sender.",
+    "quiz": {
+      "recall": "How many bytes does Sum256 return?",
+      "answer": "32",
+      "edge": "Does writing a newline change the digest of Go?",
+      "result": "yes"
+    }
+  },
+  "parameters": "s string",
+  "inputs": ["\"Go\"", "\"\"", "\"\\u732b\"", "\"cat\"", "\"abc\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "size",
+      "goal": "Report how many bytes longer the digest is than the input.",
+      "hint": "Use len on the array.",
+      "imports": ["crypto/sha256"],
+      "solution": "func solve(s string) int { return len(sha256.Sum256([]byte(s))) - len(s) }",
+      "expected": ["30", "32", "29", "29", "29"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the first digest byte as a decimal value.",
+      "hint": "Index the array at zero.",
+      "imports": ["crypto/sha256"],
+      "solution": "func solve(s string) byte { return sha256.Sum256([]byte(s))[0] }",
+      "expected": ["108", "227", "168", "119", "186"]
+    },
+    {
+      "id": "hex",
+      "goal": "Return the full lowercase hex checksum.",
+      "hint": "Save the array before slicing it.",
+      "imports": ["crypto/sha256", "encoding/hex"],
+      "solution": "func solve(s string) string { a := sha256.Sum256([]byte(s)); return hex.EncodeToString(a[:]) }",
+      "expected": [
+        "6cc8519b91584e8bd435d63341e0838a99721948718b1c9c1e9c358c64ba992a",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "a810bf845a307382118e6e6aef21a79f6a26b1b3ad2225fe97b7ee4c125e3380",
+        "77af778b51abd4a3c51c5ddd97204a9c3ae614ebccb75a606c3b6865aed6744e",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ]
+    },
+    {
+      "id": "stream",
+      "goal": "Hash s followed by a newline in two writes. Return lowercase hex.",
+      "hint": "Sum(nil) appends the digest to an empty slice.",
+      "imports": ["crypto/sha256", "encoding/hex"],
+      "solution": "func solve(s string) string {\n\th := sha256.New()\n\th.Write([]byte(s))\n\th.Write([]byte{10})\n\treturn hex.EncodeToString(h.Sum(nil))\n}",
+      "expected": [
+        "c7c9491c8d8def8c6ab7d2b591377ea585243a65413444f9caf942519af25490",
+        "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "0996d9bfc4a8bdb1f6b7e744b3ba3acaa9e18882ae08096a41ebe9c7356f325a",
+        "175cc6f362b2f75acd08a373e000144fdb8d14a833d4b70fd743f16a7039103f",
+        "edeaaff3f1774ad2888673770c6d64097e391bc362d7d6fb34982ddf0efd18cb"
+      ]
+    },
+    {
+      "id": "match",
+      "goal": "Compare the checksum with the checksum of abc.",
+      "hint": "Two arrays of the same type support ==.",
+      "imports": ["crypto/sha256"],
+      "solution": "func solve(s string) bool { return sha256.Sum256([]byte(s)) == sha256.Sum256([]byte(\"abc\")) }",
+      "expected": ["false", "false", "false", "false", "true"]
+    }
+  ]
+}

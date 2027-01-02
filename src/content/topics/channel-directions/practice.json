@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-channel-directions",
+  "extension": {
+    "index": 32,
+    "title": "Channel directions",
+    "anchor": "receive",
+    "concept": "chan<- int only sends and <-chan int only receives. Pass the narrowest capability a helper needs. These examples use a buffer so a send can finish before a receive.",
+    "quiz": {
+      "recall": "Which arrow marks a send-only channel type after chan?",
+      "answer": "<-",
+      "edge": "Can a receive-only parameter close its channel?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func put(c chan<- int, n int) { c <- n }\nfunc take(c <-chan int) int   { return <-c }",
+  "tasks": [
+    {
+      "id": "send",
+      "goal": "Queue n messages with put and return the queued count.",
+      "hint": "Allocate enough buffer slots before sending.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tc := make(chan int, n)\n\tfor i := range n {\n\t\tput(c, i)\n\t}\n\treturn len(c)\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "read",
+      "goal": "Send n directly and read it using take.",
+      "hint": "A bidirectional channel fits either helper.",
+      "imports": [],
+      "solution": "func solve(n int) int { c := make(chan int, 1); c <- n; return take(c) }",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "twice",
+      "goal": "Use put twice for n and n+1. Add the two reads.",
+      "hint": "Reserve two slots.",
+      "imports": [],
+      "solution": "func solve(n int) int { c := make(chan int, 2); put(c, n); put(c, n+1); return take(c) + take(c) }",
+      "expected": ["5", "1", "7", "3", "9"]
+    },
+    {
+      "id": "close",
+      "goal": "Through a send-only alias send n only if positive, then close. Report whether a receive succeeds.",
+      "hint": "Closing preserves queued values.",
+      "imports": [],
+      "solution": "func solve(n int) bool {\n\tc := make(chan int, 1)\n\tvar out chan<- int = c\n\tif n > 0 {\n\t\tout <- n\n\t}\n\tclose(out)\n\t_, ok := <-c\n\treturn ok\n}",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "drain",
+      "goal": "Queue 1 through n, close and sum through a receive-only alias.",
+      "hint": "Range ends when a closed buffer empties.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tc := make(chan int, n)\n\tfor i := 1; i <= n; i++ {\n\t\tput(c, i)\n\t}\n\tclose(c)\n\tvar in <-chan int = c\n\ts := 0\n\tfor v := range in {\n\t\ts += v\n\t}\n\treturn s\n}",
+      "expected": ["3", "0", "6", "1", "10"]
+    }
+  ]
+}

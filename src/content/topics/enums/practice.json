@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-enums",
+  "extension": {
+    "index": 22,
+    "title": "Enums with iota",
+    "anchor": "label",
+    "concept": "A named integer type can group related constants. iota starts at zero in each const block. A conversion alone cannot reject unknown values.",
+    "quiz": {
+      "recall": "Which identifier counts const lines?",
+      "answer": "iota",
+      "edge": "Does a named integer type reject unknown values automatically?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "type Stage int\n\nconst (\n\tDraft Stage = iota\n\tReview\n\tLive\n)",
+  "tasks": [
+    {
+      "id": "convert",
+      "goal": "Convert n to Stage.",
+      "hint": "Use a type conversion.",
+      "imports": [],
+      "solution": "func solve(n int) Stage { return Stage(n) }",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "ready",
+      "goal": "Report whether n is Live.",
+      "hint": "Compare values of the same type.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return Stage(n) == Live }",
+      "expected": ["true", "false", "false", "false", "false"]
+    },
+    {
+      "id": "known",
+      "goal": "Reject values outside Draft through Live. Return true for known stages.",
+      "hint": "Check both bounds.",
+      "imports": [],
+      "solution": "func solve(n int) bool { s := Stage(n); return s >= Draft && s <= Live }",
+      "expected": ["true", "true", "false", "true", "false"]
+    },
+    {
+      "id": "name",
+      "goal": "Label stages draft, review or live. Use unknown otherwise.",
+      "hint": "Switch on Stage(n).",
+      "imports": [],
+      "solution": "func solve(n int) string {\n\tswitch Stage(n) {\n\tcase Draft:\n\t\treturn \"draft\"\n\tcase Review:\n\t\treturn \"review\"\n\tcase Live:\n\t\treturn \"live\"\n\t}\n\treturn \"unknown\"\n}",
+      "expected": ["live", "draft", "unknown", "review", "unknown"]
+    },
+    {
+      "id": "advance",
+      "goal": "Advance draft and review once. Keep live unchanged. Reset unknowns to Draft.",
+      "hint": "Give terminal and invalid stages separate branches.",
+      "imports": [],
+      "solution": "func solve(n int) Stage {\n\tswitch Stage(n) {\n\tcase Draft, Review:\n\t\treturn Stage(n + 1)\n\tcase Live:\n\t\treturn Live\n\t}\n\treturn Draft\n}",
+      "expected": ["2", "1", "0", "2", "0"]
+    }
+  ]
+}

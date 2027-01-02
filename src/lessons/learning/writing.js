@@ -43,9 +43,19 @@ function suite(card, indices = [0, 1, 4]) {
     '\n}\n'
   )
 }
+async function fixtures(card, dir) {
+  if (!card.data.assets) return
+  const folder = path.join(dir, 'assets')
+  await fs.mkdir(folder)
+  for (const [name, contents] of Object.entries(card.data.assets)) {
+    if (!/^[a-z]+[.]txt$/.test(name)) throw Error('Invalid embedded file')
+    await fs.writeFile(path.join(folder, name), contents)
+  }
+}
 async function grade(card, source) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tutor-write-'))
   try {
+    await fixtures(card, dir)
     await fs.writeFile(path.join(dir, 'main.go'), source)
     await fs.writeFile(path.join(dir, 'practice_test.go'), suite(card))
     await go(
@@ -68,4 +78,4 @@ function draft(card, report) {
     report,
   }
 }
-module.exports = { program, suite, grade, draft }
+module.exports = { fixtures, program, suite, grade, draft }

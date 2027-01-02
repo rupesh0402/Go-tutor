@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-state-owners",
+  "extension": {
+    "index": 45,
+    "title": "Stateful goroutines",
+    "anchor": "lostwrites",
+    "concept": "One goroutine owns a counter. Send requests to it and wait for replies. Closing the request stream ends the owner loop.",
+    "quiz": {
+      "recall": "Which keyword starts the owner concurrently?",
+      "answer": "go",
+      "edge": "Should clients mutate the private counter directly?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func owner(in <-chan int, out chan<- int) {\n\tdefer close(out)\n\ttotal := 0\n\tfor delta := range in {\n\t\ttotal += delta\n\t\tout <- total\n\t}\n}",
+  "tasks": [
+    {
+      "id": "one",
+      "goal": "Send n and return the reply. Close input.",
+      "hint": "Pair each send with a read.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tin, out := make(chan int), make(chan int)\n\tgo owner(in, out)\n\tin <- n\n\tclose(in)\n\treturn <-out\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "refund",
+      "goal": "Deposit n then subtract 1. Return the second balance.",
+      "hint": "Consume the first reply before sending again.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tin, out := make(chan int), make(chan int)\n\tgo owner(in, out)\n\tdefer close(in)\n\tin <- n\n\t<-out\n\tin <- -1\n\treturn <-out\n}",
+      "expected": ["1", "-1", "2", "0", "3"]
+    },
+    {
+      "id": "history",
+      "goal": "Send +2 n times. Collect all balances.",
+      "hint": "Append each reply before the next send.",
+      "imports": [],
+      "solution": "func solve(n int) []int {\n\tin, out := make(chan int), make(chan int)\n\tgo owner(in, out)\n\tdefer close(in)\n\tvar a []int\n\tfor range n {\n\t\tin <- 2\n\t\ta = append(a, <-out)\n\t}\n\treturn a\n}",
+      "expected": ["[2 4]", "[]", "[2 4 6]", "[2]", "[2 4 6 8]"]
+    },
+    {
+      "id": "end",
+      "goal": "Send n only if positive. Close input and count replies by draining output.",
+      "hint": "Only the owner closes out.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tin, out := make(chan int), make(chan int)\n\tgo owner(in, out)\n\tif n > 0 {\n\t\tin <- n\n\t}\n\tclose(in)\n\ts := 0\n\tfor range out {\n\t\ts++\n\t}\n\treturn s\n}",
+      "expected": ["1", "0", "1", "1", "1"]
+    },
+    {
+      "id": "batch",
+      "goal": "Send 1 through n from a producer goroutine. Drain output and return the last balance or zero.",
+      "hint": "Let the producer close input when finished.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tin, out := make(chan int), make(chan int)\n\tgo owner(in, out)\n\tgo func() {\n\t\tdefer close(in)\n\t\tfor i := 1; i <= n; i++ {\n\t\t\tin <- i\n\t\t}\n\t}()\n\ts := 0\n\tfor v := range out {\n\t\ts = v\n\t}\n\treturn s\n}",
+      "expected": ["3", "0", "6", "1", "10"]
+    }
+  ]
+}

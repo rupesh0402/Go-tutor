@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-embedding",
+  "extension": {
+    "index": 23,
+    "title": "Struct embedding",
+    "anchor": "area",
+    "concept": "An embedded type contributes its fields and methods to the outer selector. A closer field wins. Qualify the inner field to reach it explicitly.",
+    "quiz": {
+      "recall": "What is making an embedded method available on the outer type called?",
+      "answer": "promotion",
+      "edge": "Does a direct field hide a promoted field with the same name?",
+      "result": "yes"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "type Base struct{ Size int }\n\nfunc (b Base) Double() int { return 2 * b.Size }\n\ntype Box struct{ Base }\ntype Label struct {\n\tBox\n\tSize int\n}",
+  "tasks": [
+    {
+      "id": "build",
+      "goal": "Return a Box containing a Base of size n.",
+      "hint": "Initialize the embedded Base explicitly.",
+      "imports": [],
+      "solution": "func solve(n int) Box { return Box{Base: Base{Size: n}} }",
+      "expected": ["{{2}}", "{{0}}", "{{3}}", "{{1}}", "{{4}}"]
+    },
+    {
+      "id": "promote",
+      "goal": "Create the box of size n and increment its promoted Size. Return the inner size.",
+      "hint": "b.Size refers to b.Base.Size.",
+      "imports": [],
+      "solution": "func solve(n int) int { b := Box{Base{n}}; b.Size++; return b.Base.Size }",
+      "expected": ["3", "1", "4", "2", "5"]
+    },
+    {
+      "id": "call",
+      "goal": "Call Double through a Box of size n.",
+      "hint": "Use a promoted method.",
+      "imports": [],
+      "solution": "func solve(n int) int { return Box{Base{n}}.Double() }",
+      "expected": ["4", "0", "6", "2", "8"]
+    },
+    {
+      "id": "shadow",
+      "goal": "Build a Label of size 10 with inner size n. Return outer minus inner.",
+      "hint": "Use the Box selector to bypass shadowing.",
+      "imports": [],
+      "solution": "func solve(n int) int { x := Label{Box{Base{n}}, 10}; return x.Size - x.Box.Size }",
+      "expected": ["8", "10", "7", "9", "6"]
+    },
+    {
+      "id": "interface",
+      "goal": "Pass a Label with outer size 10 and inner size n to an interface requiring Double. Return Double plus the outer size.",
+      "hint": "The promoted method still receives Base.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\tx := Label{Box{Base{n}}, 10}\n\tvar d interface{ Double() int } = x\n\treturn d.Double() + x.Size\n}",
+      "expected": ["14", "10", "16", "12", "18"]
+    }
+  ]
+}

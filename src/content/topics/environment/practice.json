@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-environment",
+  "extension": {
+    "index": 76,
+    "title": "Environment variables",
+    "anchor": "cli",
+    "concept": "LookupEnv distinguishes an absent key from an empty value. Set only the exercise key in the temporary test process and restore it on return. The fixture treats - as absent.",
+    "quiz": {
+      "recall": "Which os function reports whether a key exists?",
+      "answer": "LookupEnv/os.LookupEnv",
+      "edge": "Does Getenv distinguish empty from absent?",
+      "result": "no"
+    }
+  },
+  "parameters": "s string",
+  "inputs": ["\"-\"", "\"\"", "\"Go\"", "\"false\"", "\"42\""],
+  "support": "const key = \"TUTOR_PRACTICE_VALUE\"\n\nfunc setup(s string) func() {\n\tv, ok := os.LookupEnv(key)\n\tif s == \"-\" {\n\t\tos.Unsetenv(key)\n\t} else {\n\t\tos.Setenv(key, s)\n\t}\n\treturn func() {\n\t\tif ok {\n\t\t\tos.Setenv(key, v)\n\t\t} else {\n\t\t\tos.Unsetenv(key)\n\t\t}\n\t}\n}",
+  "tasks": [
+    {
+      "id": "read",
+      "goal": "Set up the fixture and read key.",
+      "hint": "defer setup(s)() installs now and restores later.",
+      "imports": ["os"],
+      "solution": "func solve(s string) string { defer setup(s)(); return os.Getenv(key) }",
+      "expected": ["", "", "Go", "false", "42"]
+    },
+    {
+      "id": "exists",
+      "goal": "Use setup and report whether key exists.",
+      "hint": "Read the second result of LookupEnv.",
+      "imports": ["os"],
+      "solution": "func solve(s string) bool { defer setup(s)(); _, ok := os.LookupEnv(key); return ok }",
+      "expected": ["false", "true", "true", "true", "true"]
+    },
+    {
+      "id": "default",
+      "goal": "Use setup and return guest only if absent.",
+      "hint": "Keep explicitly empty values.",
+      "imports": ["os"],
+      "solution": "func solve(s string) string {\n\tdefer setup(s)()\n\tx, ok := os.LookupEnv(key)\n\tif !ok {\n\t\treturn \"guest\"\n\t}\n\treturn x\n}",
+      "expected": ["guest", "", "Go", "false", "42"]
+    },
+    {
+      "id": "expand",
+      "goal": "Use setup then expand the exercise key inside brackets.",
+      "hint": "Use os.ExpandEnv with a dollar reference.",
+      "imports": ["os"],
+      "solution": "func solve(s string) string { defer setup(s)(); return os.ExpandEnv(\"[$TUTOR_PRACTICE_VALUE]\") }",
+      "expected": ["[]", "[]", "[Go]", "[false]", "[42]"]
+    },
+    {
+      "id": "integer",
+      "goal": "Use setup and read the key as a decimal integer or -1.",
+      "hint": "Check Atoi errors.",
+      "imports": ["os", "strconv"],
+      "solution": "func solve(s string) int {\n\tdefer setup(s)()\n\tn, e := strconv.Atoi(os.Getenv(key))\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn n\n}",
+      "expected": ["-1", "-1", "-1", "-1", "42"]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-variadic",
+  "extension": {
+    "index": 13,
+    "title": "Variadic functions",
+    "anchor": "add",
+    "concept": "A final ...int parameter collects arguments into a slice. Pass an existing slice with xs... to expand it.",
+    "quiz": {
+      "recall": "Which punctuation expands a slice into arguments?",
+      "answer": "...",
+      "edge": "Is the variadic slice nil when called with no arguments?",
+      "result": "yes"
+    }
+  },
+  "parameters": "xs ...int",
+  "inputs": ["2,3", "", "-1,4,2", "1", "0,0,-2"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "count",
+      "goal": "Count arguments.",
+      "hint": "Use len on the collected slice.",
+      "imports": [],
+      "solution": "func solve(xs ...int) int { return len(xs) }",
+      "expected": ["2", "0", "3", "1", "3"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the first value or 99 if absent.",
+      "hint": "Guard the index.",
+      "imports": [],
+      "solution": "func solve(xs ...int) int {\n\tif len(xs) == 0 {\n\t\treturn 99\n\t}\n\treturn xs[0]\n}",
+      "expected": ["2", "99", "-1", "1", "0"]
+    },
+    {
+      "id": "sum",
+      "goal": "Sum all arguments.",
+      "hint": "Start at zero and range over xs.",
+      "imports": [],
+      "solution": "func solve(xs ...int) int {\n\ts := 0\n\tfor _, x := range xs {\n\t\ts += x\n\t}\n\treturn s\n}",
+      "expected": ["5", "0", "5", "1", "-2"]
+    },
+    {
+      "id": "forward",
+      "goal": "Forward all values to fmt.Sprint as separate arguments.",
+      "hint": "Expand xs into a variadic helper that converts ints to []any before printing. Alternatively join their decimal forms with spaces.",
+      "imports": ["fmt"],
+      "solution": "func solve(xs ...int) string {\n\ta := make([]any, len(xs))\n\tfor i, v := range xs {\n\t\ta[i] = v\n\t}\n\treturn fmt.Sprint(a...)\n}",
+      "expected": ["2 3", "", "-1 4 2", "1", "0 0 -2"]
+    },
+    {
+      "id": "tail",
+      "goal": "Sum all but the first argument recursively.",
+      "hint": "Handle an empty tail. Expand the remaining slice in each recursive call.",
+      "imports": [],
+      "solution": "func solve(xs ...int) int {\n\tif len(xs) < 2 {\n\t\treturn 0\n\t}\n\treturn xs[1] + solve(xs[1:]...)\n}",
+      "expected": ["3", "0", "6", "0", "-2"]
+    }
+  ]
+}

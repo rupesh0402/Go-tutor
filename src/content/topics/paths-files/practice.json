@@ -1,0 +1,72 @@
+{
+  "lesson": "extra-paths-files",
+  "extension": {
+    "index": 68,
+    "title": "File paths",
+    "anchor": "config",
+    "concept": "Use path/filepath for native paths. Clean removes redundant segments lexically. Normalize separators with ToSlash for display. IsLocal does not resolve symlinks.",
+    "quiz": {
+      "recall": "Which function joins native path elements?",
+      "answer": "Join/filepath.Join",
+      "edge": "Does Clean follow symbolic links?",
+      "result": "no"
+    }
+  },
+  "parameters": "s string",
+  "inputs": [
+    "\"logs/a.txt\"",
+    "\"\"",
+    "\"dir/../b.go\"",
+    "\"../out\"",
+    "\"a.tar.gz\""
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "base",
+      "goal": "Return the final component.",
+      "hint": "Base returns a dot for an empty path.",
+      "imports": ["path/filepath"],
+      "solution": "func solve(s string) string { return filepath.Base(s) }",
+      "expected": ["a.txt", ".", "b.go", "out", "a.tar.gz"]
+    },
+    {
+      "id": "suffix",
+      "goal": "Extract the last extension including its dot.",
+      "hint": "Ext looks only at the final component.",
+      "imports": ["path/filepath"],
+      "solution": "func solve(s string) string { return filepath.Ext(s) }",
+      "expected": [".txt", "", ".go", "", ".gz"]
+    },
+    {
+      "id": "clean",
+      "goal": "Clean the path and display forward slashes.",
+      "hint": "Call ToSlash after Clean.",
+      "imports": ["path/filepath"],
+      "solution": "func solve(s string) string { return filepath.ToSlash(filepath.Clean(s)) }",
+      "expected": ["logs/a.txt", ".", "b.go", "../out", "a.tar.gz"]
+    },
+    {
+      "id": "local",
+      "goal": "Report whether s is lexically local.",
+      "hint": "The empty path is not local.",
+      "imports": ["path/filepath"],
+      "solution": "func solve(s string) bool { return filepath.IsLocal(s) }",
+      "expected": ["true", "false", "true", "false", "true"]
+    },
+    {
+      "id": "join",
+      "goal": "Reject nonlocal paths with blocked. Otherwise join under data and display forward slashes.",
+      "hint": "Check before joining.",
+      "imports": ["path/filepath"],
+      "solution": "func solve(s string) string {\n\tif !filepath.IsLocal(s) {\n\t\treturn \"blocked\"\n\t}\n\treturn filepath.ToSlash(filepath.Join(\"data\", s))\n}",
+      "expected": [
+        "data/logs/a.txt",
+        "blocked",
+        "data/b.go",
+        "blocked",
+        "data/a.tar.gz"
+      ]
+    }
+  ]
+}

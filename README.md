@@ -4,7 +4,9 @@ Learn Go in VS Code with 75 lessons and 15 projects. Write the code yourself, ge
 
 [Open the Go Tutor site](https://rupesh0402.github.io/Go-tutor/) · [Download the guide](https://rupesh0402.github.io/Go-tutor/#download) · [Cheatsheet](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#cheat-types) · [Interview practice](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#iv-evenodd) · [Bug hunts](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#bug-nilmap)
 
-**[Practise 1,000 problems](docs/CURRICULUM.md)** in VS Code. All 75 guided lessons show an input, expected result and explanation. Choose **Practise this lesson** or run **Go Drill Coach: Practise the Basics** from the Command Palette. Browse by lesson number or name. Each lesson offers two knowledge checks, five Go functions to write and five outputs to predict. Choose **Write in Go editor** and then **Run experiment** to test your function without changing the lesson file.
+**[Practise 1,324 problems](docs/CURRICULUM.md)** in VS Code. All 75 guided lessons show an input, expected result and explanation. Choose **Practise this lesson** or run **Go Drill Coach: Practise the Basics** from the Command Palette. Browse by lesson number or name. Each lesson offers two knowledge checks, five Go functions to write and five outputs to predict. Choose **Write in Go editor** and then **Run experiment** to test your function without changing the lesson file.
+
+Expand **Go by Example · 27 extra topics** for another 324 exercises, from arrays and iterators to TCP servers and shutdown signals. [Find a topic and its related lesson](docs/CURRICULUM.md#compare-with-go-by-example). Use Go 1.23 or later for the iterator pack. Optional practice shares your review list and never blocks a course pass.
 
 For **Log classification**, choose **Build up to audit**. The 100 foundation questions cover ten steps, from counters to returning two values. Choose **Write audit with prompts** to put the steps together.
 

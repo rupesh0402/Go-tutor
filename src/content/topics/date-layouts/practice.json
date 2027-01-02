@@ -1,0 +1,84 @@
+{
+  "lesson": "extra-date-layouts",
+  "extension": {
+    "index": 59,
+    "title": "Time layouts",
+    "anchor": "cache",
+    "concept": "Go describes a format with a reference date. 2006 denotes the year, 01 the month and 02 the day. Parse checks calendar validity.",
+    "quiz": {
+      "recall": "What four digits represent the year in a Go layout?",
+      "answer": "2006",
+      "edge": "Does Parse accept February 30 as a valid date?",
+      "result": "no"
+    }
+  },
+  "parameters": "s string",
+  "inputs": [
+    "\"2024-02-29\"",
+    "\"bad\"",
+    "\"2025-12-31\"",
+    "\"2023-02-29\"",
+    "\"2000-01-01\""
+  ],
+  "support": "",
+  "tasks": [
+    {
+      "id": "year",
+      "goal": "Extract the four-digit year. Return invalid for a bad date.",
+      "hint": "Format with the year token.",
+      "imports": ["time"],
+      "solution": "func solve(s string) string {\n\tx, e := time.Parse(time.DateOnly, s)\n\tif e != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn x.Format(\"2006\")\n}",
+      "expected": ["2024", "invalid", "2025", "invalid", "2000"]
+    },
+    {
+      "id": "month",
+      "goal": "Write the full English month. Return invalid for a bad date.",
+      "hint": "Use January as the layout.",
+      "imports": ["time"],
+      "solution": "func solve(s string) string {\n\tx, e := time.Parse(time.DateOnly, s)\n\tif e != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn x.Format(\"January\")\n}",
+      "expected": ["February", "invalid", "December", "invalid", "January"]
+    },
+    {
+      "id": "local",
+      "goal": "Reorder as DD/MM/YYYY. Return invalid for a bad date.",
+      "hint": "Keep leading zeros.",
+      "imports": ["time"],
+      "solution": "func solve(s string) string {\n\tx, e := time.Parse(time.DateOnly, s)\n\tif e != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn x.Format(\"02/01/2006\")\n}",
+      "expected": [
+        "29/02/2024",
+        "invalid",
+        "31/12/2025",
+        "invalid",
+        "01/01/2000"
+      ]
+    },
+    {
+      "id": "next",
+      "goal": "Return tomorrow in the original layout. Return invalid for a bad date.",
+      "hint": "AddDate handles month rollover.",
+      "imports": ["time"],
+      "solution": "func solve(s string) string {\n\tx, e := time.Parse(time.DateOnly, s)\n\tif e != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn x.AddDate(0, 0, 1).Format(time.DateOnly)\n}",
+      "expected": [
+        "2024-03-01",
+        "invalid",
+        "2026-01-01",
+        "invalid",
+        "2000-01-02"
+      ]
+    },
+    {
+      "id": "east",
+      "goal": "Convert UTC midnight to a fixed offset of +05:30 and print RFC3339. Return invalid for a bad date.",
+      "hint": "FixedZone takes seconds east of UTC.",
+      "imports": ["time"],
+      "solution": "func solve(s string) string {\n\tx, e := time.Parse(time.DateOnly, s)\n\tif e != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn x.In(time.FixedZone(\"east\", 19800)).Format(time.RFC3339)\n}",
+      "expected": [
+        "2024-02-29T05:30:00+05:30",
+        "invalid",
+        "2025-12-31T05:30:00+05:30",
+        "invalid",
+        "2000-01-01T05:30:00+05:30"
+      ]
+    }
+  ]
+}

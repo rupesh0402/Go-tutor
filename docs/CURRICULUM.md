@@ -1,14 +1,14 @@
-# Plan for 1,000 Go problems
+# Practise 1,324 Go problems
 
 ## Learning sequence
 
 1. Keep the 100 foundation questions and their separate 50-question test. Preserve question IDs and existing passes.
 2. Add a folder for each lesson under src/content/topics. Give each concept its own explanation, worked example, questions, input cases and reference solutions. Keep rendering, grading and progress shared.
 3. For each of the 75 lessons, teach the operation, check recall, practise five progressively harder Go tasks, trace each operation on another input and check a boundary case. Grade actual code with multiple cases in a temporary directory. Provide a way to revisit mistakes and continue without completing practice.
-4. Present a separate cumulative test covering all 75 lessons. Keep the test out of the 1,000 total. Preserve a learner’s place and report missed concepts.
+4. Present a separate cumulative test covering all 75 lessons. Keep the test out of the 1,324 total. Preserve a learner’s place and report missed concepts.
 5. Validate catalog coverage, question IDs, solutions, examples, scoring and resume. Check VS Code, the Docker image, the workbook and the packaged extension. Record evidence and remaining learner trials in DECISIONS.md.
 
-The 900 lesson questions comprise 375 writing tasks, 375 predictions and 150 knowledge checks. The original 100 basics exercises bring the total to 1,000. The numbered course assignments, project work and tests do not count towards this total. A score measures performance on these problems. Use an unfamiliar task a few days later to check whether a learner can transfer the skill.
+The 75 lessons and 27 optional packs supply 510 writing tasks, 510 predictions and 204 knowledge checks. Add 100 foundations questions to reach 1,324. Open **Go Drill Coach: Practise the Basics**, expand **Go by Example · 27 extra topics** or search all 102 topics by name. The related packs also appear below the active lesson. The numbered course assignments, project work and tests do not count towards this total. A score measures performance on these problems. Use an unfamiliar task a few days later to check whether a learner can transfer the skill.
 
 ## Lesson map
 
@@ -92,50 +92,60 @@ The 900 lesson questions comprise 375 writing tasks, 375 predictions and 150 kno
 
 ## Compare with Go by Example
 
-The [Go by Example index](https://gobyexample.com/) had 85 entries when checked on 2 January 2027. I found **58 with practice, 10 with partial coverage and 17 gaps**. The left column counts from the first example, excluding site navigation. The right column uses **Go Tutor lesson numbers**. Practice means a learner works with the operation. Partial means there is a related example, helper, project or reference but no focused progression. A gap needs teaching and exercises. This is a manual comparison of scope, independent of scores.
+The [Go by Example index](https://gobyexample.com/) had 85 entries when checked on 2 January 2027. The initial audit found 58 topics with practice, 10 with partial coverage and 17 gaps. The links below add hands-on work for those last 27. The left column counts entries from the first example. The right column uses **Go Tutor lesson numbers** and links directly to the optional pack where applicable. This is a manual comparison of scope. Each pack contains original exercises, and coverage does not establish mastery.
 
 | Index position | Skill | Coverage and where to look |
 | --- | --- | --- |
 | 1–7 | Print values, declare names and constants, loop and branch | Practice in 01–08 |
-| 8 | Use a fixed-length array | Partial. Compare the array visualizer with the slice tasks in 09–11. Add array copying and length as part of the type. |
+| 8 | Use a fixed-length array | [Fixed arrays](../src/content/topics/arrays/practice.json) · lesson 11 |
 | 9–12 | Build slices, count with maps, define functions and return several results | Practice in 02, 09–14 |
-| 13 | Define a function accepting any number of arguments | Partial. See the cheatsheet spread syntax. |
+| 13 | Define a function accepting any number of arguments | [Variadic functions](../src/content/topics/variadic/practice.json) · lesson 02 |
 | 14–21 | Capture a variable, recurse, iterate, follow pointers, handle Unicode and define types with behaviour | Practice in 09, 12–16, 23–24, 35 and 71 |
-| 22–23 | Model enumerated values and promote embedded fields or methods | Gap |
+| 22 | Define a sequence of named constants | [Enums with iota](../src/content/topics/enums/practice.json) · lesson 07 |
+| 23 | Promote fields and methods | [Struct embedding](../src/content/topics/embedding/practice.json) · lesson 16 |
 | 24 | Constrain type parameters | Practice in 27 and 44 |
-| 25 | Iterate over a function that yields values | Gap |
+| 25 | Iterate over a function that yields values | [Range over functions](../src/content/topics/iterators/practice.json) · lesson 44 |
 | 26–27 | Wrap, inspect and define errors | Practice in 26 and 67 |
 | 28–31 | Launch concurrent work, buffer messages and coordinate completion | Practice in 18, 28 and 30–32 |
-| 32 | Restrict a channel to one direction | Partial. The inbox helper in 18 provides a receive-only channel. |
+| 32 | Restrict a channel to one direction | [Channel directions](../src/content/topics/channel-directions/practice.json) · lesson 18 |
 | 33–37 | Select among operations, handle deadlines, avoid blocking and drain after close | Practice in 18, 29, 32–33, 52 and 69 |
-| 38 | Schedule a single wakeup | Partial. Inspect the retry timer in 33. |
-| 39 | Schedule repeated ticks and stop them | Gap |
+| 38 | Schedule a single wakeup | [One-shot timers](../src/content/topics/timers/practice.json) · lesson 33 |
+| 39 | Schedule repeated ticks and stop them | [Periodic tickers](../src/content/topics/tickers/practice.json) · lesson 63 |
 | 40–44 | Bound workers, wait for completion, limit requests and protect shared counters | Practice in 30–31, 63, 65 and 68 |
-| 45 | Give one goroutine ownership of state | Partial. The accumulator in 68 has one owner. Add a long-lived request loop. |
+| 45 | Give one goroutine ownership of state | [Stateful goroutines](../src/content/topics/state-owners/practice.json) · lesson 68 |
 | 46–47 | Order a slice directly or supply a comparison | Practice in 66 |
 | 48–52 | Handle failures with deferred calls and recovery, manipulate and format text | Practice in 01, 20, 35–36, 41 and 46 |
-| 53–54 | Render text from a template and match patterns with a regular expression | Gap |
+| 53 | Render text from a template | [Text templates](../src/content/topics/templates/practice.json) · lesson 36 |
+| 54 | Match a pattern | [Regular expressions](../src/content/topics/regex/practice.json) · lesson 46 |
 | 55 | Encode and decode JSON | Practice in 39 and 59–61 |
-| 56 | Exchange XML documents | Gap |
+| 56 | Exchange XML documents | [XML documents](../src/content/topics/xml/practice.json) · lesson 59 |
 | 57–58 | Calculate durations and work with Unix timestamps | Practice in 62–65 |
-| 59 | Parse and format dates using layouts | Gap |
-| 60 | Draw a pseudorandom value | Partial. The cheatsheet shows a bounded draw. |
+| 59 | Parse and format dates using layouts | [Time layouts](../src/content/topics/date-layouts/practice.json) · lesson 62 |
+| 60 | Draw a pseudorandom value | [Reproducible random numbers](../src/content/topics/random/practice.json) · lesson 08 |
 | 61–62 | Convert numeric text and inspect parts of a URL | Practice in 26 and 61 |
-| 63–64 | Compute a SHA-256 digest and encode bytes as Base64 | Gap |
+| 63 | Compute a SHA-256 checksum | [SHA-256 checksums](../src/content/topics/sha256/practice.json) · lesson 39 |
+| 64 | Encode and decode Base64 | [Base64 encoding](../src/content/topics/base64/practice.json) · lesson 59 |
 | 65–67 | Read files, persist data and process one line at a time | Practice in 34, 39 and the portfolio save/load project |
-| 68–69 | Join paths portably and traverse directories | Gap |
-| 70 | Manage temporary files and folders | Partial. Project tests use temporary directories as fixtures. |
-| 71 | Bundle assets using go:embed | Gap |
+| 68 | Build portable paths | [File paths](../src/content/topics/paths-files/practice.json) · lesson 39 |
+| 69 | Traverse a directory tree | [Directory traversal](../src/content/topics/directories/practice.json) · lesson 39 |
+| 70 | Manage temporary files and folders | [Temporary workspaces](../src/content/topics/temporary/practice.json) · lesson 36 |
+| 71 | Bundle assets using go:embed | [Embedded files](../src/content/topics/embed/practice.json) · lesson 39 |
 | 72–74 | Write tests and benchmarks, read arguments and parse flags | Practice in 17, 37–38 and 51 |
-| 75 | Dispatch CLI subcommands | Gap |
-| 76 | Configure a program through the environment | Partial. The service project reads a container setting. |
+| 75 | Dispatch CLI subcommands | [CLI subcommands](../src/content/topics/subcommands/practice.json) · lesson 37 |
+| 76 | Configure a program through the environment | [Environment variables](../src/content/topics/environment/practice.json) · lesson 17 |
 | 77–79 | Log structured fields, issue HTTP requests and serve handlers | Practice in 58–61 and 64–65 |
-| 80 | Listen for TCP connections directly | Gap |
+| 80 | Listen for TCP connections directly | [TCP servers](../src/content/topics/tcp/practice.json) · lesson 65 |
 | 81 | Propagate cancellation and request values | Practice in 29, 60 and 69 |
-| 82–83 | Start a child process or replace a running process | Gap. Running Go from the extension is outside the curriculum. |
-| 84–85 | Handle a shutdown signal and choose an exit status | Partial. Inspect the entry points in 65 and 37. |
+| 82 | Start a child process | [Starting child processes](../src/content/topics/child-processes/practice.json) · lesson 37 |
+| 83 | Replace a running process | [Replacing a process](../src/content/topics/process-replacement/practice.json) · lesson 37 |
+| 84 | Handle shutdown signals | [Shutdown signals](../src/content/topics/signals/practice.json) · lesson 65 |
+| 85 | Choose an exit status | [Exit status](../src/content/topics/exit-status/practice.json) · lesson 37 |
 
-Start the next expansion with array copies, variadic calls, enumerated values, embedding and iterators. Follow with clocks, files and data formats. Keep operating-system exercises local and optional. Test each new group with a beginner before claiming it teaches the skill.
+### Runtime notes
+
+Use Go 1.23 or later for range over functions. Examples with random numbers use a local seeded PCG generator. The embedded file grader creates the two named text fixtures next to main.go before compilation. TCP tasks bind only to IPv4 loopback on an OS-assigned port. A restricted environment that blocks listening may prevent these tasks from running.
+
+Process examples launch the temporary test executable with fixed child modes. Only a disposable child replaces its process image on Unix. The Windows fallback starts a new child and cannot demonstrate PID preservation. Signal tasks use channel injection and context cancellation. No operating system interrupt is sent to the learner's editor.
 
 ## Edit a practice set
 
@@ -144,5 +154,13 @@ Open the folder in [topics](../src/content/topics) named in the lesson map. For 
 - Preserve the lesson ID and each task ID. A progress key uses both plus the question kind.
 - To add a writing task, append a task object with a new lowercase ID, a concrete goal, an optional hint, the required imports, a complete solve function and five expected outputs as strings. Use the folder’s shared inputs and helper declarations. Give enough detail to solve the task without inspecting the reference code.
 - The first two inputs are examples. The third is for tracing. The fourth is reserved for the course test. The fifth is an additional grading case. Check the printed representation with fmt.Sprint. Choose cases that distinguish a plausible mistake from a correct solution.
-- Keep the lesson, sample, quiz, answer and instructor examples in lesson.json. Strings and log classification reuse their existing companion files for shared content. Edit the quiz to change just one recall question.
+- For an optional pack, edit the extension block in practice.json. Its anchor is the saved ID of the related lesson. The folder name supplies the stable extra ID after the extra- prefix. For a numbered lesson, keep the lesson, sample, quiz, answer and instructor examples in lesson.json. Strings and log classification reuse their existing companion files for shared content. Edit the quiz to change just one recall question.
 - Run `node --test tests/curriculum.test.js tests/basics.test.js`. Open the lesson in Guided mode and try both a mistaken solution and an alternative valid one. Review the worked answer only after attempting it.
+
+## Expansion plan
+
+1. Preserve the 75 numbered lessons and both existing assessments. Attach 27 optional packs to relevant lessons and make the whole library searchable.
+2. Teach fixed-size values, function calls, richer types and iteration. Then practise concurrency, text, time and files. Finish with command-line tools and operating-system behaviour.
+3. Give each pack its own folder, a short explanation, five writing tasks with examples and hints, five trace questions and two retrieval checks. Use stable IDs and share the existing review stack.
+4. Grade locally against deterministic inputs. Use temporary workspaces, loopback networking and disposable child processes. Never replace or stop the editor process.
+5. Check every case, the learner flow, saved scores, packaging and offline Docker grading. Keep learner observations separate from automated evidence.

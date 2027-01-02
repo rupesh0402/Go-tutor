@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const root = path.join(__dirname, 'topics')
 const entries = []
+const packs = []
 const targets = {}
 const answers = {}
 const demos = {}
@@ -10,6 +11,16 @@ const quiz = {}
 for (const folder of fs.readdirSync(root, { withFileTypes: true })) {
   if (!folder.isDirectory()) continue
   const dir = path.join(root, folder.name)
+  const practice = require(path.join(dir, 'practice.json'))
+  if (practice.extension) {
+    if (
+      practice.lesson !== 'extra-' + folder.name ||
+      fs.existsSync(path.join(dir, 'lesson.json'))
+    )
+      throw Error('Invalid extra pack ' + dir)
+    packs.push(practice)
+    continue
+  }
   const data = require(path.join(dir, 'lesson.json'))
   const { id, example: e } = data
   let exercise = data.exercise
@@ -53,7 +64,7 @@ for (const folder of fs.readdirSync(root, { withFileTypes: true })) {
     id,
     folder: folder.name,
     lesson,
-    practice: require(path.join(dir, 'practice.json')),
+    practice,
   })
 }
-module.exports = { entries, answers, targets, demos, quiz }
+module.exports = { packs, entries, answers, targets, demos, quiz }

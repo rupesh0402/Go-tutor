@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-signals",
+  "extension": {
+    "index": 84,
+    "title": "Shutdown signals",
+    "anchor": "server",
+    "concept": "signal.Notify forwards signals to a buffered channel. Stop unregisters it. NotifyContext combines signals with cancellation. Use simulated notifications or explicit cancellation here. Never send a signal to the editor.",
+    "quiz": {
+      "recall": "Which signal package function unregisters a channel?",
+      "answer": "Stop/signal.Stop",
+      "edge": "Does signal.Stop close the channel?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "buffer",
+      "goal": "Create a channel of os.Signal with n slots. Report its capacity.",
+      "hint": "Use make with the capacity argument.",
+      "imports": ["os"],
+      "solution": "func solve(n int) int { c := make(chan os.Signal, n); return cap(c) }",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "notify",
+      "goal": "Register for os.Interrupt. For positive n inject an interrupt value into the channel. Report whether an interrupt is waiting without blocking. Always unregister.",
+      "hint": "Use defer signal.Stop(c).",
+      "imports": ["os", "os/signal"],
+      "solution": "func solve(n int) bool {\n\tc := make(chan os.Signal, 1)\n\tsignal.Notify(c, os.Interrupt)\n\tdefer signal.Stop(c)\n\tif n > 0 {\n\t\tc <- os.Interrupt\n\t}\n\tselect {\n\tcase x := <-c:\n\t\treturn x == os.Interrupt\n\tdefault:\n\t\treturn false\n\t}\n}",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "drop",
+      "goal": "Model nonblocking delivery of n interrupts to one empty slot. Count dropped sends.",
+      "hint": "A default select case avoids blocking.",
+      "imports": ["os"],
+      "solution": "func solve(n int) int {\n\tc := make(chan os.Signal, 1)\n\ts := 0\n\tfor range n {\n\t\tselect {\n\t\tcase c <- os.Interrupt:\n\t\tdefault:\n\t\t\ts++\n\t\t}\n\t}\n\treturn s\n}",
+      "expected": ["1", "0", "2", "0", "3"]
+    },
+    {
+      "id": "context",
+      "goal": "Create an interrupt context. Stop immediately only when n is zero. Report whether Err is context.Canceled, then always clean up.",
+      "hint": "Defer cleanup, then explicitly stop for zero.",
+      "imports": ["context", "os", "os/signal"],
+      "solution": "func solve(n int) bool {\n\tx, stop := signal.NotifyContext(context.Background(), os.Interrupt)\n\tdefer stop()\n\tif n == 0 {\n\t\tstop()\n\t}\n\treturn x.Err() == context.Canceled\n}",
+      "expected": ["false", "true", "false", "false", "false"]
+    },
+    {
+      "id": "worker",
+      "goal": "Create an interrupt context. Start a worker returning n after cancellation, then stop and collect its reply.",
+      "hint": "Pass cancellation via Done and the result via a channel.",
+      "imports": ["context", "os", "os/signal"],
+      "solution": "func solve(n int) int {\n\tx, stop := signal.NotifyContext(context.Background(), os.Interrupt)\n\tc := make(chan int)\n\tgo func() { <-x.Done(); c <- n }()\n\tstop()\n\treturn <-c\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    }
+  ]
+}

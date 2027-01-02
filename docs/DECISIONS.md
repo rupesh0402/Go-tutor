@@ -1,5 +1,14 @@
 # Decision log
 
+## Extend practice to the remaining 27 Go by Example topics
+
+- **Start** — Run Go Drill Coach: Practise the Basics. Expand Go by Example or use the related packs below an active guided lesson. See [the coverage map](CURRICULUM.md#compare-with-go-by-example).
+- **Teach** — Keep 27 additional practice.json files under src/content/topics. Each contains an introduction, five Go tasks, five traces and two recall checks. Give each pack an anchor and independent progress keys. Preserve both assessment orders and the 75 numbered course passes.
+- **Isolate** — Use temporary embedded assets, seeded random draws, in-memory directories, loopback TCP and disposable child processes. Practise signal delivery with simulated values and real cancellation. Windows uses a child fallback for Unix process replacement. Require Go 1.23+ for range over functions.
+- **Verify** — Pass 39 focused tests including 2,550 Go cases and two documentation checks. Replace constant-output grading cases in 18 tasks. Require distinct grading outputs in all 135 new tasks. Verify lint, VS Code host, 102 packaged practice sets and an offline Docker submission from each extra pack.
+- **Stop** — Commit locally. Reserve the full check for push. Windows fallback and beginner outcomes remain unverified. Output checks cannot certify the technique a learner used.
+- **Next** — Observe a consenting beginner trying fixed arrays and channel directions. Check transfer on an unfamiliar input several days later.
+
 ## Organize all 75 lessons by concept and practise 1,000 problems
 
 - **Start** — Open [the curriculum map](CURRICULUM.md) or choose Practise this lesson in Guided mode. Use lesson 20 to try a full sequence from field counting to classification.

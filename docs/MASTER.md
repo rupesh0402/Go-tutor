@@ -404,3 +404,35 @@ Follow `startProject → create → readSources → grade`. A new attempt gets a
 | [src/lessons/learning/curriculum.js](../src/lessons/learning/curriculum.js) | Build recall, writing and trace questions and reserve inputs for the course test. |
 | [src/lessons/learning/writing.js](../src/lessons/learning/writing.js) | Prepare editable Go functions and grade submitted code in a temporary directory. |
 | [tests/curriculum.test.js](../tests/curriculum.test.js) | Check Go solutions and examples, validate the catalog and exercise scoring and resume. |
+
+## Additional practice packs
+
+| File | Responsibility |
+| --- | --- |
+| [src/content/topics/arrays/practice.json](../src/content/topics/arrays/practice.json) | Teach Fixed arrays through writing, tracing and recall alongside lesson 11. |
+| [src/content/topics/variadic/practice.json](../src/content/topics/variadic/practice.json) | Teach Variadic functions through writing, tracing and recall alongside lesson 02. |
+| [src/content/topics/enums/practice.json](../src/content/topics/enums/practice.json) | Teach Enums with iota through writing, tracing and recall alongside lesson 07. |
+| [src/content/topics/embedding/practice.json](../src/content/topics/embedding/practice.json) | Teach Struct embedding through writing, tracing and recall alongside lesson 16. |
+| [src/content/topics/iterators/practice.json](../src/content/topics/iterators/practice.json) | Teach Range over functions through writing, tracing and recall alongside lesson 44. |
+| [src/content/topics/channel-directions/practice.json](../src/content/topics/channel-directions/practice.json) | Teach Channel directions through writing, tracing and recall alongside lesson 18. |
+| [src/content/topics/timers/practice.json](../src/content/topics/timers/practice.json) | Teach One-shot timers through writing, tracing and recall alongside lesson 33. |
+| [src/content/topics/tickers/practice.json](../src/content/topics/tickers/practice.json) | Teach Periodic tickers through writing, tracing and recall alongside lesson 63. |
+| [src/content/topics/state-owners/practice.json](../src/content/topics/state-owners/practice.json) | Teach Stateful goroutines through writing, tracing and recall alongside lesson 68. |
+| [src/content/topics/templates/practice.json](../src/content/topics/templates/practice.json) | Teach Text templates through writing, tracing and recall alongside lesson 36. |
+| [src/content/topics/regex/practice.json](../src/content/topics/regex/practice.json) | Teach Regular expressions through writing, tracing and recall alongside lesson 46. |
+| [src/content/topics/xml/practice.json](../src/content/topics/xml/practice.json) | Teach XML documents through writing, tracing and recall alongside lesson 59. |
+| [src/content/topics/date-layouts/practice.json](../src/content/topics/date-layouts/practice.json) | Teach Time layouts through writing, tracing and recall alongside lesson 62. |
+| [src/content/topics/random/practice.json](../src/content/topics/random/practice.json) | Teach Reproducible random numbers through writing, tracing and recall alongside lesson 08. |
+| [src/content/topics/sha256/practice.json](../src/content/topics/sha256/practice.json) | Teach SHA-256 checksums through writing, tracing and recall alongside lesson 39. |
+| [src/content/topics/base64/practice.json](../src/content/topics/base64/practice.json) | Teach Base64 encoding through writing, tracing and recall alongside lesson 59. |
+| [src/content/topics/paths-files/practice.json](../src/content/topics/paths-files/practice.json) | Teach File paths through writing, tracing and recall alongside lesson 39. |
+| [src/content/topics/directories/practice.json](../src/content/topics/directories/practice.json) | Teach Directory traversal through writing, tracing and recall alongside lesson 39. |
+| [src/content/topics/temporary/practice.json](../src/content/topics/temporary/practice.json) | Teach Temporary workspaces through writing, tracing and recall alongside lesson 36. |
+| [src/content/topics/embed/practice.json](../src/content/topics/embed/practice.json) | Teach Embedded files through writing, tracing and recall alongside lesson 39. |
+| [src/content/topics/subcommands/practice.json](../src/content/topics/subcommands/practice.json) | Teach CLI subcommands through writing, tracing and recall alongside lesson 37. |
+| [src/content/topics/environment/practice.json](../src/content/topics/environment/practice.json) | Teach Environment variables through writing, tracing and recall alongside lesson 17. |
+| [src/content/topics/tcp/practice.json](../src/content/topics/tcp/practice.json) | Teach TCP servers through writing, tracing and recall alongside lesson 65. |
+| [src/content/topics/child-processes/practice.json](../src/content/topics/child-processes/practice.json) | Teach Starting child processes through writing, tracing and recall alongside lesson 37. |
+| [src/content/topics/process-replacement/practice.json](../src/content/topics/process-replacement/practice.json) | Teach Replacing a process through writing, tracing and recall alongside lesson 37. |
+| [src/content/topics/signals/practice.json](../src/content/topics/signals/practice.json) | Teach Shutdown signals through writing, tracing and recall alongside lesson 65. |
+| [src/content/topics/exit-status/practice.json](../src/content/topics/exit-status/practice.json) | Teach Exit status through writing, tracing and recall alongside lesson 37. |

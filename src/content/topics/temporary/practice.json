@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-temporary",
+  "extension": {
+    "index": 70,
+    "title": "Temporary workspaces",
+    "anchor": "stream",
+    "concept": "Create a private directory with MkdirTemp. Defer removal only for the path it returns. Close file handles before cleanup. Return -1 on errors.",
+    "quiz": {
+      "recall": "Which function creates a unique temporary file?",
+      "answer": "CreateTemp/os.CreateTemp",
+      "edge": "Should you remove the entire system temporary directory?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "empty",
+      "goal": "Create a private directory. Create one empty file inside only if n is positive. Return the entry count.",
+      "hint": "Close the file before reading the directory.",
+      "imports": ["os"],
+      "solution": "func solve(n int) int {\n\tdir, e := os.MkdirTemp(\"\", \"lesson-\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer os.RemoveAll(dir)\n\tif n > 0 {\n\t\tf, e := os.CreateTemp(dir, \"file\")\n\t\tif e != nil || f.Close() != nil {\n\t\t\treturn -1\n\t\t}\n\t}\n\ta, e := os.ReadDir(dir)\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn len(a)\n}",
+      "expected": ["1", "0", "1", "1", "1"]
+    },
+    {
+      "id": "unique",
+      "goal": "Create n temporary files in the directory and count distinct names.",
+      "hint": "Use CreateTemp for every file and close each handle.",
+      "imports": ["os"],
+      "solution": "func solve(n int) int {\n\tdir, e := os.MkdirTemp(\"\", \"lesson-\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer os.RemoveAll(dir)\n\ta := map[string]bool{}\n\tfor range n {\n\t\tf, e := os.CreateTemp(dir, \"part-\")\n\t\tif e != nil || f.Close() != nil {\n\t\t\treturn -1\n\t\t}\n\t\ta[f.Name()] = true\n\t}\n\treturn len(a)\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "write",
+      "goal": "Write n zero bytes to a temporary file. Return the count written.",
+      "hint": "Make a byte slice of length n.",
+      "imports": ["os"],
+      "solution": "func solve(n int) int {\n\tdir, e := os.MkdirTemp(\"\", \"lesson-\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer os.RemoveAll(dir)\n\tf, e := os.CreateTemp(dir, \"x\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tk, e := f.Write(make([]byte, n))\n\tif f.Close() != nil || e != nil {\n\t\treturn -1\n\t}\n\treturn k\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "nested",
+      "goal": "Create n child directories. Count entries that are directories.",
+      "hint": "Use MkdirTemp inside the private parent.",
+      "imports": ["os"],
+      "solution": "func solve(n int) int {\n\tdir, e := os.MkdirTemp(\"\", \"lesson-\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer os.RemoveAll(dir)\n\tfor range n {\n\t\tif _, e := os.MkdirTemp(dir, \"d\"); e != nil {\n\t\t\treturn -1\n\t\t}\n\t}\n\ta, e := os.ReadDir(dir)\n\tif e != nil {\n\t\treturn -1\n\t}\n\ts := 0\n\tfor _, v := range a {\n\t\tif v.IsDir() {\n\t\t\ts++\n\t\t}\n\t}\n\treturn s\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "rename",
+      "goal": "Write n+1 bytes to part, rename to ready in the same temporary directory and return the new file size.",
+      "hint": "Join both names to the same parent.",
+      "imports": ["os", "path/filepath"],
+      "solution": "func solve(n int) int {\n\tdir, e := os.MkdirTemp(\"\", \"lesson-\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tdefer os.RemoveAll(dir)\n\ta, b := filepath.Join(dir, \"part\"), filepath.Join(dir, \"ready\")\n\tif os.WriteFile(a, make([]byte, n+1), 0600) != nil || os.Rename(a, b) != nil {\n\t\treturn -1\n\t}\n\tx, e := os.Stat(b)\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn int(x.Size())\n}",
+      "expected": ["3", "1", "4", "2", "5"]
+    }
+  ]
+}

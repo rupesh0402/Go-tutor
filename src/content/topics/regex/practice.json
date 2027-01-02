@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-regex",
+  "extension": {
+    "index": 54,
+    "title": "Regular expressions",
+    "anchor": "refactor",
+    "concept": "Compile a pattern to search text. Anchors constrain the whole match. Use MustCompile for trusted constants and Compile for input that may be malformed.",
+    "quiz": {
+      "recall": "Which anchor marks the start of text?",
+      "answer": "^",
+      "edge": "Does a missing FindString match return an empty string?",
+      "result": "yes"
+    }
+  },
+  "parameters": "s string",
+  "inputs": ["\"a12b3\"", "\"\"", "\"9z88\"", "\"abc\"", "\"007\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "contains",
+      "goal": "Detect any ASCII digit.",
+      "hint": "MatchString searches anywhere.",
+      "imports": ["regexp"],
+      "solution": "func solve(s string) bool { return regexp.MustCompile(`[0-9]+`).MatchString(s) }",
+      "expected": ["true", "false", "true", "false", "true"]
+    },
+    {
+      "id": "first",
+      "goal": "Return the first consecutive run of digits or empty.",
+      "hint": "+ consumes one or more matches.",
+      "imports": ["regexp"],
+      "solution": "func solve(s string) string { return regexp.MustCompile(`[0-9]+`).FindString(s) }",
+      "expected": ["12", "", "9", "", "007"]
+    },
+    {
+      "id": "runs",
+      "goal": "Count separate runs of digits.",
+      "hint": "Use -1 to retrieve every match.",
+      "imports": ["regexp"],
+      "solution": "func solve(s string) int { return len(regexp.MustCompile(\"[0-9]+\").FindAllStringIndex(s, -1)) }",
+      "expected": ["2", "0", "2", "0", "1"]
+    },
+    {
+      "id": "mask",
+      "goal": "Replace each entire digit run with one #.",
+      "hint": "Use ReplaceAllString.",
+      "imports": ["regexp"],
+      "solution": "func solve(s string) string { return regexp.MustCompile(`[0-9]+`).ReplaceAllString(s, \"#\") }",
+      "expected": ["a#b#", "", "#z#", "abc", "#"]
+    },
+    {
+      "id": "whole",
+      "goal": "Require one or more digits and nothing else.",
+      "hint": "Anchor both ends.",
+      "imports": ["regexp"],
+      "solution": "func solve(s string) bool { return regexp.MustCompile(\"^[0-9]+$\").MatchString(s) }",
+      "expected": ["false", "false", "false", "false", "true"]
+    }
+  ]
+}

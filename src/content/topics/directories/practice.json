@@ -1,0 +1,66 @@
+{
+  "lesson": "extra-directories",
+  "extension": {
+    "index": 69,
+    "title": "Directory traversal",
+    "anchor": "config",
+    "concept": "An fs.FS provides a filesystem view. Use ReadDir for one level or WalkDir for a tree. The fixture lives in memory and always has a docs directory.",
+    "quiz": {
+      "recall": "Which function recursively visits entries?",
+      "answer": "WalkDir/fs.WalkDir",
+      "edge": "Does ReadDir descend into subdirectories?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func tree(n int) fstest.MapFS {\n\tm := fstest.MapFS{\"docs\": {Mode: fs.ModeDir | 0755}, \"top\": {Data: []byte(\"ok\")}}\n\tfor i := range n {\n\t\tm[\"docs/\"+string(rune(97+i))] = &fstest.MapFile{Data: []byte(\"x\")}\n\t}\n\treturn m\n}",
+  "tasks": [
+    {
+      "id": "root",
+      "goal": "List names in docs in directory order.",
+      "hint": "Use the directory name relative to the filesystem root.",
+      "imports": ["io/fs", "testing/fstest"],
+      "solution": "func solve(n int) []string {\n\ta, e := fs.ReadDir(tree(n), \"docs\")\n\tif e != nil {\n\t\treturn nil\n\t}\n\tvar v []string\n\tfor _, x := range a {\n\t\tv = append(v, x.Name())\n\t}\n\treturn v\n}",
+      "expected": ["[a b]", "[]", "[a b c]", "[a]", "[a b c d]"]
+    },
+    {
+      "id": "count",
+      "goal": "Count direct children of docs or return -1 on error.",
+      "hint": "ReadDir returns entries and an error.",
+      "imports": ["io/fs", "testing/fstest"],
+      "solution": "func solve(n int) int {\n\ta, e := fs.ReadDir(tree(n), \"docs\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn len(a)\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "exists",
+      "goal": "Does docs/c exist as a regular file?",
+      "hint": "Use Stat before inspecting Mode.",
+      "imports": ["io/fs", "testing/fstest"],
+      "solution": "func solve(n int) bool { x, e := fs.Stat(tree(n), \"docs/c\"); return e == nil && x.Mode().IsRegular() }",
+      "expected": ["false", "false", "true", "false", "true"]
+    },
+    {
+      "id": "glob",
+      "goal": "List paths matching docs/[ab].",
+      "hint": "Glob returns matching paths in sorted order.",
+      "imports": ["io/fs", "testing/fstest"],
+      "solution": "func solve(n int) []string {\n\ta, e := fs.Glob(tree(n), \"docs/[ab]\")\n\tif e != nil {\n\t\treturn nil\n\t}\n\treturn a\n}",
+      "expected": [
+        "[docs/a docs/b]",
+        "[]",
+        "[docs/a docs/b]",
+        "[docs/a]",
+        "[docs/a docs/b]"
+      ]
+    },
+    {
+      "id": "walk",
+      "goal": "Count files recursively, skipping directories. Return -1 on error.",
+      "hint": "Check callback errors before using the entry.",
+      "imports": ["io/fs", "testing/fstest"],
+      "solution": "func solve(n int) int {\n\ts := 0\n\te := fs.WalkDir(tree(n), \".\", func(_ string, x fs.DirEntry, e error) error {\n\t\tif e != nil {\n\t\t\treturn e\n\t\t}\n\t\tif !x.IsDir() {\n\t\t\ts++\n\t\t}\n\t\treturn nil\n\t})\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn s\n}",
+      "expected": ["3", "1", "4", "2", "5"]
+    }
+  ]
+}

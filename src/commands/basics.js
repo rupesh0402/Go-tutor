@@ -57,10 +57,11 @@ function session(progress, start) {
       finalCount: progress.final.length,
       finalTotal: course.final.length,
       finalScore: finished ? progress.final.filter(Boolean).length : undefined,
-      groups: course.groups.map((g, i) => ({
+      groups: course.library.map((g, i) => ({
         id: g.id,
         title: g.title,
         track: g.track,
+        anchor: g.anchor,
         solved: g.cards.filter((c) => solved.has(c.key)).length,
         total: g.cards.length,
         result: finished ? progress.final[i] : undefined,
@@ -118,7 +119,7 @@ function session(progress, start) {
         open(left.length ? left : all, 'Practice')
       }
       if (action === 'concept') {
-        const group = course.groups.find((g) => g.id === value)
+        const group = course.library.find((g) => g.id === value)
         if (group) {
           const pending = group.cards.filter(
             (c) => !progress.solved.includes(c.key),

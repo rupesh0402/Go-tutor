@@ -221,7 +221,11 @@ test('the webview handles typed answers, fill-in choices and review navigation',
   find('x++').onclick()
   find('Finish').onclick()
   assert.ok(find('2 of 100 solved · 0 to review'))
-  assert.ok(find('2 of 1000 solved across the course'))
+  assert.ok(find('2 of 1324 solved across the course'))
+  assert.ok(find('Go by Example · 27 extra topics'))
+  find('Fixed arrays').onclick()
+  assert.ok(find('Does array length affect its type?'))
+  find('All steps').onclick()
   find('20 · Log classification').onclick()
   elements.find((e) => e.tag === 'input').value = 'strings.Fields'
   elements.find((e) => e.tag === 'form').onsubmit({ preventDefault() {} })

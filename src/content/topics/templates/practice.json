@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-templates",
+  "extension": {
+    "index": 53,
+    "title": "Text templates",
+    "anchor": "stream",
+    "concept": "Parse template syntax once, then Execute into a writer. A dot names the current data. Use text/template for plain text only.",
+    "quiz": {
+      "recall": "What symbol selects the current value?",
+      "answer": ".",
+      "edge": "Does text/template automatically escape HTML?",
+      "result": "no"
+    }
+  },
+  "parameters": "s string",
+  "inputs": ["\"Go\"", "\"\"", "\"Ada\"", "\"A B\"", "\"\\u732b\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "dot",
+      "goal": "Wrap s in brackets using a template. Return error if parsing or execution fails.",
+      "hint": "Put the dot between double braces.",
+      "imports": ["text/template", "bytes"],
+      "solution": "func solve(s string) string {\n\tx, e := template.New(\"msg\").Parse(`[{{.}}]`)\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\tvar b bytes.Buffer\n\tif x.Execute(&b, s) != nil {\n\t\treturn \"error\"\n\t}\n\treturn b.String()\n}",
+      "expected": ["[Go]", "[]", "[Ada]", "[A B]", "[猫]"]
+    },
+    {
+      "id": "fallback",
+      "goal": "Greet with Hi followed by a space and s. Substitute guest for empty input. Return error if parsing or execution fails.",
+      "hint": "Use if, else and end.",
+      "imports": ["text/template", "bytes"],
+      "solution": "func solve(s string) string {\n\tx, e := template.New(\"msg\").Parse(`Hi {{if .}}{{.}}{{else}}guest{{end}}`)\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\tvar b bytes.Buffer\n\tif x.Execute(&b, s) != nil {\n\t\treturn \"error\"\n\t}\n\treturn b.String()\n}",
+      "expected": ["Hi Go", "Hi guest", "Hi Ada", "Hi A B", "Hi 猫"]
+    },
+    {
+      "id": "size",
+      "goal": "Render s followed by its byte length in parentheses. Return error if parsing or execution fails.",
+      "hint": "Templates have a len function.",
+      "imports": ["text/template", "bytes"],
+      "solution": "func solve(s string) string {\n\tx, e := template.New(\"msg\").Parse(`{{.}}({{len .}})`)\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\tvar b bytes.Buffer\n\tif x.Execute(&b, s) != nil {\n\t\treturn \"error\"\n\t}\n\treturn b.String()\n}",
+      "expected": ["Go(2)", "(0)", "Ada(3)", "A B(3)", "猫(3)"]
+    },
+    {
+      "id": "quote",
+      "goal": "Render the Go quoted string with printf. Return error if parsing or execution fails.",
+      "hint": "Use the %q format.",
+      "imports": ["text/template", "bytes"],
+      "solution": "func solve(s string) string {\n\tx, e := template.New(\"msg\").Parse(`{{printf \"%q\" .}}`)\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\tvar b bytes.Buffer\n\tif x.Execute(&b, s) != nil {\n\t\treturn \"error\"\n\t}\n\treturn b.String()\n}",
+      "expected": ["\"Go\"", "\"\"", "\"Ada\"", "\"A B\"", "\"猫\""]
+    },
+    {
+      "id": "custom",
+      "goal": "Register an upper function and pipe s through it. Return error if parsing or execution fails.",
+      "hint": "Call Funcs before Parse.",
+      "imports": ["text/template", "bytes", "strings"],
+      "solution": "func solve(s string) string {\n\tx, e := template.New(\"msg\").Funcs(template.FuncMap{\"upper\": strings.ToUpper}).Parse(`{{. | upper}}`)\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\tvar b bytes.Buffer\n\tif x.Execute(&b, s) != nil {\n\t\treturn \"error\"\n\t}\n\treturn b.String()\n}",
+      "expected": ["GO", "", "ADA", "A B", "猫"]
+    }
+  ]
+}

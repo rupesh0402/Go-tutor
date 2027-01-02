@@ -1,7 +1,7 @@
 // Build questions from the same concept files as the numbered course.
 // No answer, reference function or private case travels with a writing prompt.
 const lessons = require('../../lesson')
-const { entries, quiz, demos } = require('../../content/catalog')
+const { packs, entries, quiz, demos } = require('../../content/catalog')
 const display = (text) =>
   text === '' ? '(empty)' : text.trim() ? text : JSON.stringify(text)
 function validate(data, lesson) {
@@ -28,7 +28,7 @@ function validate(data, lesson) {
 }
 function build(l, data) {
   validate(data, l)
-  const q = quiz[l.id],
+  const q = data.extension?.quiz || quiz[l.id],
     demo = demos[l.id]
   const base = { lesson: l.id, title: l.name, rule: l.concept }
   function knowledge(id, question, answer) {
@@ -38,8 +38,8 @@ function build(l, data) {
       kind: 'Recall',
       question,
       answer,
-      why: demo[1],
-      tip: q.rubric,
+      why: demo?.[1] || l.concept,
+      tip: q.rubric || 'Recall the rule above. Give a short answer.',
     }
   }
   const cards = [knowledge('recall', q.recall, q.answer)]
@@ -57,7 +57,7 @@ function build(l, data) {
       question: t.goal,
       signature,
       helper: data.support,
-      tip: t.hint || demo[1],
+      tip: t.hint || demo?.[1] || l.concept,
       sample: [example(0), example(1)].join('\n'),
       task: t,
       data,
@@ -90,7 +90,30 @@ function build(l, data) {
 const groups = lessons.map((l) =>
   build(l, entries.find((e) => e.id === l.id).practice),
 )
-const practice = groups.flatMap((g) => g.cards)
+const extras = packs
+  .sort((a, b) => a.extension.index - b.extension.index)
+  .map((data) => {
+    const { index, title, anchor, concept, quiz } = data.extension
+    if (
+      !lessons.lookup(anchor) ||
+      !title ||
+      !concept ||
+      !quiz?.recall ||
+      !quiz.answer ||
+      !quiz.edge ||
+      !quiz.result
+    )
+      throw Error('Incomplete extension ' + data.lesson)
+    const lesson = {
+      id: data.lesson,
+      name: title,
+      concept,
+      track: 'Extensions',
+    }
+    return { ...build(lesson, data), index, anchor }
+  })
+const library = [...groups, ...extras]
+const practice = library.flatMap((g) => g.cards)
 const final = groups.map((g) => g.final)
 function correct(card, value) {
   if (card.kind === 'Recall') {
@@ -102,4 +125,13 @@ function correct(card, value) {
   }
   return card.answer.trim() === value.trim()
 }
-module.exports = { groups, practice, final, validate, build, correct }
+module.exports = {
+  extras,
+  library,
+  groups,
+  practice,
+  final,
+  validate,
+  build,
+  correct,
+}

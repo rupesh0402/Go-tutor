@@ -1,0 +1,72 @@
+{
+  "lesson": "extra-xml",
+  "extension": {
+    "index": 56,
+    "title": "XML documents",
+    "anchor": "jsonReply",
+    "concept": "encoding/xml maps exported fields to elements. Tags can rename fields or select attributes. Check unmarshal errors before trusting a value.",
+    "quiz": {
+      "recall": "Which function decodes XML bytes into a struct?",
+      "answer": "Unmarshal/xml.Unmarshal",
+      "edge": "Can Unmarshal populate unexported fields?",
+      "result": "no"
+    }
+  },
+  "parameters": "s string",
+  "inputs": ["\"Go\"", "\"\"", "\"A&B\"", "\"Ada\"", "\"x<y\""],
+  "support": "type Note struct {\n\tXMLName xml.Name `xml:\"note\"`\n\tText    string   `xml:\",chardata\"`\n}\ntype Item struct {\n\tCode string `xml:\"id,attr,omitempty\"`\n}",
+  "tasks": [
+    {
+      "id": "text",
+      "goal": "Marshal a Note containing s. Return XML or error.",
+      "hint": "XMLName controls the element name.",
+      "imports": ["encoding/xml"],
+      "solution": "func solve(s string) string {\n\tb, e := xml.Marshal(Note{Text: s})\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\treturn string(b)\n}",
+      "expected": [
+        "<note>Go</note>",
+        "<note></note>",
+        "<note>A&amp;B</note>",
+        "<note>Ada</note>",
+        "<note>x&lt;y</note>"
+      ]
+    },
+    {
+      "id": "attribute",
+      "goal": "Marshal Item with Code s or return error.",
+      "hint": "Empty codes omit the attribute.",
+      "imports": ["encoding/xml"],
+      "solution": "func solve(s string) string {\n\tb, e := xml.Marshal(Item{Code: s})\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\treturn string(b)\n}",
+      "expected": [
+        "<Item id=\"Go\"></Item>",
+        "<Item></Item>",
+        "<Item id=\"A&amp;B\"></Item>",
+        "<Item id=\"Ada\"></Item>",
+        "<Item id=\"x&lt;y\"></Item>"
+      ]
+    },
+    {
+      "id": "parse",
+      "goal": "Is raw s valid inside a note element without escaping?",
+      "hint": "Decode the complete element into a Note.",
+      "imports": ["encoding/xml"],
+      "solution": "func solve(s string) bool { var x Note; return xml.Unmarshal([]byte(\"<note>\"+s+\"</note>\"), &x) == nil }",
+      "expected": ["true", "true", "false", "true", "false"]
+    },
+    {
+      "id": "escape",
+      "goal": "Return escaped XML character data only.",
+      "hint": "EscapeText writes to a buffer.",
+      "imports": ["encoding/xml", "bytes"],
+      "solution": "func solve(s string) string {\n\tvar b bytes.Buffer\n\tif xml.EscapeText(&b, []byte(s)) != nil {\n\t\treturn \"error\"\n\t}\n\treturn b.String()\n}",
+      "expected": ["Go", "", "A&amp;B", "Ada", "x&lt;y"]
+    },
+    {
+      "id": "roundtrip",
+      "goal": "Marshal and decode a Note. Return the recovered text or error.",
+      "hint": "Pass a pointer to Unmarshal.",
+      "imports": ["encoding/xml"],
+      "solution": "func solve(s string) string {\n\tb, e := xml.Marshal(Note{Text: s})\n\tvar x Note\n\tif e != nil || xml.Unmarshal(b, &x) != nil {\n\t\treturn \"error\"\n\t}\n\treturn x.Text\n}",
+      "expected": ["Go", "", "A&B", "Ada", "x<y"]
+    }
+  ]
+}

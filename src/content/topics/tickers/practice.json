@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-tickers",
+  "extension": {
+    "index": 39,
+    "title": "Periodic tickers",
+    "anchor": "limiter",
+    "concept": "A ticker emits repeatedly at a positive interval. Stop releases it without closing C. Count received events rather than assuming every interval reaches a slow reader.",
+    "quiz": {
+      "recall": "Which method releases a ticker?",
+      "answer": "Stop",
+      "edge": "Does Stop close C?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "",
+  "tasks": [
+    {
+      "id": "valid",
+      "goal": "Report whether n milliseconds is a valid ticker period.",
+      "hint": "NewTicker panics on a nonpositive duration.",
+      "imports": [],
+      "solution": "func solve(n int) bool { return n > 0 }",
+      "expected": ["true", "false", "true", "true", "true"]
+    },
+    {
+      "id": "once",
+      "goal": "For positive n wait for one tick at n milliseconds and return 1. Otherwise return 0.",
+      "hint": "Defer Stop immediately after construction.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int {\n\tif n <= 0 {\n\t\treturn 0\n\t}\n\tx := time.NewTicker(time.Duration(n) * time.Millisecond)\n\tdefer x.Stop()\n\t<-x.C\n\treturn 1\n}",
+      "expected": ["1", "0", "1", "1", "1"]
+    },
+    {
+      "id": "count",
+      "goal": "Receive exactly n ticks at one millisecond and return the count.",
+      "hint": "Use a bounded loop.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int {\n\tx := time.NewTicker(time.Millisecond)\n\tdefer x.Stop()\n\ts := 0\n\tfor range n {\n\t\t<-x.C\n\t\ts++\n\t}\n\treturn s\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "change",
+      "goal": "Start at an hour, reset to one millisecond and record the first n tick numbers starting at 1.",
+      "hint": "Reset changes the period of the existing ticker.",
+      "imports": ["time"],
+      "solution": "func solve(n int) []int {\n\tx := time.NewTicker(time.Hour)\n\tdefer x.Stop()\n\tx.Reset(time.Millisecond)\n\tvar a []int\n\tfor i := range n {\n\t\t<-x.C\n\t\ta = append(a, i+1)\n\t}\n\treturn a\n}",
+      "expected": ["[1 2]", "[]", "[1 2 3]", "[1]", "[1 2 3 4]"]
+    },
+    {
+      "id": "cancel",
+      "goal": "Select between a closed done channel and an hour ticker. Return n on cancellation or -1 on a tick.",
+      "hint": "Closing done wakes a receiver.",
+      "imports": ["time"],
+      "solution": "func solve(n int) int {\n\tx := time.NewTicker(time.Hour)\n\tdefer x.Stop()\n\tdone := make(chan bool)\n\tclose(done)\n\tselect {\n\tcase <-done:\n\t\treturn n\n\tcase <-x.C:\n\t\treturn -1\n\t}\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    }
+  ]
+}

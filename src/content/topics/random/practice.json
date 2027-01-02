@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-random",
+  "extension": {
+    "index": 60,
+    "title": "Reproducible random numbers",
+    "anchor": "sum",
+    "concept": "A local math/rand/v2 generator with fixed seeds makes practice repeatable. IntN excludes its upper bound and needs a positive limit. Use crypto/rand for secrets.",
+    "quiz": {
+      "recall": "Is the upper bound of IntN included?",
+      "answer": "no",
+      "edge": "Can IntN accept zero?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func dice() *rand.Rand { return rand.New(rand.NewPCG(7, 11)) }",
+  "tasks": [
+    {
+      "id": "safe",
+      "goal": "Return -1 if n is invalid. Otherwise draw from [0,n) and return 1 for in-range or 0 for out-of-range.",
+      "hint": "Validate before calling IntN.",
+      "imports": ["math/rand/v2"],
+      "solution": "func solve(n int) int {\n\tif n <= 0 {\n\t\treturn -1\n\t}\n\tx := dice().IntN(n)\n\tif x >= 0 && x < n {\n\t\treturn 1\n\t}\n\treturn 0\n}",
+      "expected": ["1", "-1", "1", "1", "1"]
+    },
+    {
+      "id": "draw",
+      "goal": "Draw n decimal digits with one fresh dice generator.",
+      "hint": "Keep the generator outside the loop.",
+      "imports": ["math/rand/v2"],
+      "solution": "func solve(n int) []int {\n\tr := dice()\n\tvar a []int\n\tfor range n {\n\t\ta = append(a, r.IntN(10))\n\t}\n\treturn a\n}",
+      "expected": ["[2 3]", "[]", "[2 3 5]", "[2]", "[2 3 5 1]"]
+    },
+    {
+      "id": "replay",
+      "goal": "Count matching pairs among n successive draws of IntN(10) from two freshly seeded generators.",
+      "hint": "Advance each generator once per step.",
+      "imports": ["math/rand/v2"],
+      "solution": "func solve(n int) int {\n\ta, b := dice(), dice()\n\ts := 0\n\tfor range n {\n\t\tif a.IntN(10) == b.IntN(10) {\n\t\t\ts++\n\t\t}\n\t}\n\treturn s\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "permute",
+      "goal": "Return the permutation of 0 through n-1 produced by dice().",
+      "hint": "Perm samples without replacement.",
+      "imports": ["math/rand/v2"],
+      "solution": "func solve(n int) []int { return dice().Perm(n) }",
+      "expected": ["[1 0]", "[]", "[2 1 0]", "[0]", "[3 0 1 2]"]
+    },
+    {
+      "id": "shuffle",
+      "goal": "Shuffle the numbers 1 through n with dice(). Return the result.",
+      "hint": "Give Shuffle a swap callback.",
+      "imports": ["math/rand/v2"],
+      "solution": "func solve(n int) []int {\n\ta := make([]int, n)\n\tfor i := range a {\n\t\ta[i] = i + 1\n\t}\n\tdice().Shuffle(n, func(i, j int) { a[i], a[j] = a[j], a[i] })\n\treturn a\n}",
+      "expected": ["[2 1]", "[]", "[3 2 1]", "[1]", "[4 1 2 3]"]
+    }
+  ]
+}

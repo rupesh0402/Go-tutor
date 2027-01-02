@@ -1,0 +1,61 @@
+{
+  "lesson": "extra-embed",
+  "extension": {
+    "index": 71,
+    "title": "Embedded files",
+    "anchor": "config",
+    "concept": "Place //go:embed above a package variable. The compiler bundles matched files. This exercise supplies assets/a.txt containing Go and assets/b.txt containing Tutor, without newlines.",
+    "quiz": {
+      "recall": "Which package supplies FS for bundled assets?",
+      "answer": "embed",
+      "edge": "Do bundled bytes change when a source file changes after compilation?",
+      "result": "no"
+    }
+  },
+  "parameters": "s string",
+  "inputs": ["\"a.txt\"", "\"missing\"", "\"b.txt\"", "\"../a.txt\"", "\"a\""],
+  "support": "//go:embed assets/*.txt\nvar files embed.FS",
+  "tasks": [
+    {
+      "id": "count",
+      "goal": "Count exact filename matches for s in assets or return -1 on error.",
+      "hint": "Use files.ReadDir.",
+      "imports": ["embed"],
+      "solution": "func solve(s string) int {\n\ta, e := files.ReadDir(\"assets\")\n\tif e != nil {\n\t\treturn -1\n\t}\n\tk := 0\n\tfor _, x := range a {\n\t\tif x.Name() == s {\n\t\t\tk++\n\t\t}\n\t}\n\treturn k\n}",
+      "expected": ["1", "0", "1", "0", "0"]
+    },
+    {
+      "id": "read",
+      "goal": "Read assets/ plus s. Return missing on error.",
+      "hint": "ReadFile returns bytes and an error.",
+      "imports": ["embed"],
+      "solution": "func solve(s string) string {\n\tb, e := files.ReadFile(\"assets/\" + s)\n\tif e != nil {\n\t\treturn \"missing\"\n\t}\n\treturn string(b)\n}",
+      "expected": ["Go", "missing", "Tutor", "missing", "missing"]
+    },
+    {
+      "id": "size",
+      "goal": "Report the file size under assets or -1.",
+      "hint": "fs.Stat accepts an embed.FS.",
+      "imports": ["embed", "io/fs"],
+      "solution": "func solve(s string) int64 {\n\ta, e := fs.Stat(files, \"assets/\"+s)\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn a.Size()\n}",
+      "expected": ["2", "-1", "5", "-1", "-1"]
+    },
+    {
+      "id": "prefix",
+      "goal": "List bundled names beginning with s.",
+      "hint": "Filter the directory entries by name.",
+      "imports": ["embed", "strings"],
+      "solution": "func solve(s string) []string {\n\ta, e := files.ReadDir(\"assets\")\n\tif e != nil {\n\t\treturn nil\n\t}\n\tvar v []string\n\tfor _, x := range a {\n\t\tif strings.HasPrefix(x.Name(), s) {\n\t\t\tv = append(v, x.Name())\n\t\t}\n\t}\n\treturn v\n}",
+      "expected": ["[a.txt]", "[]", "[b.txt]", "[]", "[a.txt]"]
+    },
+    {
+      "id": "sub",
+      "goal": "Use fs.Sub rooted at assets. Add .txt if absent. Return the contents or blocked.",
+      "hint": "Read relative to the new root. Parent segments are invalid.",
+      "imports": ["embed", "io/fs", "strings"],
+      "solution": "func solve(s string) string {\n\ta, e := fs.Sub(files, \"assets\")\n\tif e != nil {\n\t\treturn \"blocked\"\n\t}\n\tif !strings.HasSuffix(s, \".txt\") {\n\t\ts += \".txt\"\n\t}\n\tb, e := fs.ReadFile(a, s)\n\tif e != nil {\n\t\treturn \"blocked\"\n\t}\n\treturn string(b)\n}",
+      "expected": ["Go", "blocked", "Tutor", "blocked", "Go"]
+    }
+  ],
+  "assets": { "a.txt": "Go", "b.txt": "Tutor" }
+}

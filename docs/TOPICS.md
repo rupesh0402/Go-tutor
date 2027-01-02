@@ -1,5 +1,7 @@
 # Add a topic
 
+Each of the 27 optional [extra packs](CURRICULUM.md#compare-with-go-by-example) has a practice.json file containing its introduction, anchor, quiz and tasks. See [fixed arrays](../src/content/topics/arrays/practice.json) for a complete example. Keep these packs outside the numbered assessment.
+
 Each of the 75 numbered lessons has a folder with lesson.json and practice.json. Follow the [lesson map and editing instructions](CURRICULUM.md) to add a question or change one example. Keep existing IDs so learners can resume.
 
 ## Add a guided introduction and debrief to an existing concept

@@ -1,0 +1,66 @@
+{
+  "lesson": "extra-process-replacement",
+  "extension": {
+    "index": 83,
+    "title": "Replacing a process",
+    "anchor": "flags",
+    "concept": "On Unix syscall.Exec replaces the calling process. A successful call never returns. Only the disposable --stage child may replace itself here. Windows uses a child fallback for the same output.",
+    "quiz": {
+      "recall": "Does a successful Unix Exec return?",
+      "answer": "no",
+      "edge": "Does Unix Exec create a new PID?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func init() {\n\tif len(os.Args) != 3 {\n\t\treturn\n\t}\n\tswitch os.Args[1] {\n\tcase \"--done\":\n\t\tos.Stdout.WriteString(os.Args[2])\n\t\tos.Exit(0)\n\tcase \"--stage\":\n\t\tpath := os.Args[0]\n\t\targs := []string{path, \"--done\", os.Args[2]}\n\t\tif runtime.GOOS == \"windows\" {\n\t\t\tc := exec.Command(path, args[1:]...)\n\t\t\tc.Stdout = os.Stdout\n\t\t\tif c.Run() == nil {\n\t\t\t\tos.Exit(0)\n\t\t\t}\n\t\t} else {\n\t\t\tsyscall.Exec(path, args, os.Environ())\n\t\t}\n\t\tos.Exit(1)\n\t}\n}",
+  "tasks": [
+    {
+      "id": "vector",
+      "goal": "Build the two arguments after the executable for stage n.",
+      "hint": "Use --stage followed by decimal n.",
+      "imports": ["os", "os/exec", "strconv", "runtime", "syscall"],
+      "solution": "func solve(n int) []string { return []string{\"--stage\", strconv.Itoa(n)} }",
+      "expected": [
+        "[--stage 2]",
+        "[--stage 0]",
+        "[--stage 3]",
+        "[--stage 1]",
+        "[--stage 4]"
+      ]
+    },
+    {
+      "id": "env",
+      "goal": "Build a replacement environment with one string STEP=n.",
+      "hint": "Exec accepts a list of KEY=value entries.",
+      "imports": ["os", "os/exec", "strconv", "runtime", "syscall"],
+      "solution": "func solve(n int) []string { return []string{\"STEP=\" + strconv.Itoa(n)} }",
+      "expected": ["[STEP=2]", "[STEP=0]", "[STEP=3]", "[STEP=1]", "[STEP=4]"]
+    },
+    {
+      "id": "path",
+      "goal": "Build a stage command using os.Args[0]. Return its final argument.",
+      "hint": "Pass --stage and the decimal value as separate arguments.",
+      "imports": ["os", "os/exec", "strconv", "runtime", "syscall"],
+      "solution": "func solve(n int) string {\n\tc := exec.Command(os.Args[0], \"--stage\", strconv.Itoa(n))\n\treturn c.Args[len(c.Args)-1]\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "handoff",
+      "goal": "Run the provided --stage child with n. Return stdout or error. Never call Exec in solve.",
+      "hint": "Capture Output from the disposable stage.",
+      "imports": ["os", "os/exec", "strconv", "runtime", "syscall"],
+      "solution": "func solve(n int) string {\n\tb, e := exec.Command(os.Args[0], \"--stage\", strconv.Itoa(n)).Output()\n\tif e != nil {\n\t\treturn \"error\"\n\t}\n\treturn string(b)\n}",
+      "expected": ["2", "0", "3", "1", "4"]
+    },
+    {
+      "id": "status",
+      "goal": "Send n+1 through the provided stage child and parse the replacement output or return -1. Never call Exec in solve.",
+      "hint": "A returned error from Output indicates stage failure.",
+      "imports": ["os", "os/exec", "strconv", "runtime", "syscall"],
+      "solution": "func solve(n int) int {\n\tb, e := exec.Command(os.Args[0], \"--stage\", strconv.Itoa(n+1)).Output()\n\tif e != nil {\n\t\treturn -1\n\t}\n\tv, e := strconv.Atoi(string(b))\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn v\n}",
+      "expected": ["3", "1", "4", "2", "5"]
+    }
+  ]
+}

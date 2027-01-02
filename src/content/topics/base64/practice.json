@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-base64",
+  "extension": {
+    "index": 64,
+    "title": "Base64 encoding",
+    "anchor": "jsonReply",
+    "concept": "Base64 converts bytes to printable characters. Standard encoding pads with =. Raw URL encoding changes the alphabet and omits padding. Anyone can decode it.",
+    "quiz": {
+      "recall": "Which symbol pads standard Base64?",
+      "answer": "=",
+      "edge": "Does Base64 encrypt a message?",
+      "result": "no"
+    }
+  },
+  "parameters": "s string",
+  "inputs": ["\"Go\"", "\"\"", "\"YWJj\"", "\"???\"", "\"\\u732b\""],
+  "support": "",
+  "tasks": [
+    {
+      "id": "size",
+      "goal": "Compute the padded encoded length in bytes.",
+      "hint": "Use EncodedLen with the input byte count.",
+      "imports": ["encoding/base64"],
+      "solution": "func solve(s string) int { return base64.StdEncoding.EncodedLen(len(s)) }",
+      "expected": ["4", "0", "8", "4", "4"]
+    },
+    {
+      "id": "encode",
+      "goal": "Encode s with standard padding.",
+      "hint": "Convert the string to bytes.",
+      "imports": ["encoding/base64"],
+      "solution": "func solve(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }",
+      "expected": ["R28=", "", "WVdKag==", "Pz8/", "54yr"]
+    },
+    {
+      "id": "url",
+      "goal": "Encode s for a URL without padding.",
+      "hint": "Choose RawURLEncoding.",
+      "imports": ["encoding/base64"],
+      "solution": "func solve(s string) string { return base64.RawURLEncoding.EncodeToString([]byte(s)) }",
+      "expected": ["R28", "", "WVdKag", "Pz8_", "54yr"]
+    },
+    {
+      "id": "decode",
+      "goal": "Decode s as standard Base64. Return invalid on error.",
+      "hint": "Ignore partial output on failure.",
+      "imports": ["encoding/base64"],
+      "solution": "func solve(s string) string {\n\tb, e := base64.StdEncoding.DecodeString(s)\n\tif e != nil {\n\t\treturn \"invalid\"\n\t}\n\treturn string(b)\n}",
+      "expected": ["invalid", "", "abc", "invalid", "invalid"]
+    },
+    {
+      "id": "roundtrip",
+      "goal": "Encode without padding then decode using the same alphabet. Return the recovered byte count or -1.",
+      "hint": "Use RawStdEncoding in both directions.",
+      "imports": ["encoding/base64"],
+      "solution": "func solve(s string) int {\n\tx := base64.RawStdEncoding\n\tb, e := x.DecodeString(x.EncodeToString([]byte(s)))\n\tif e != nil {\n\t\treturn -1\n\t}\n\treturn len(b)\n}",
+      "expected": ["2", "0", "4", "3", "3"]
+    }
+  ]
+}

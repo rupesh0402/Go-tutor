@@ -1,0 +1,60 @@
+{
+  "lesson": "extra-iterators",
+  "extension": {
+    "index": 25,
+    "title": "Range over functions",
+    "anchor": "transform",
+    "concept": "Go 1.23+ can range over a function that receives yield. Calling yield supplies the next value. Stop as soon as it returns false.",
+    "quiz": {
+      "recall": "What boolean tells an iterator to stop?",
+      "answer": "false",
+      "edge": "Can an iterator yield again after the loop breaks?",
+      "result": "no"
+    }
+  },
+  "parameters": "n int",
+  "inputs": ["2", "0", "3", "1", "4"],
+  "support": "func steps(n int) func(func(int) bool) {\n\treturn func(yield func(int) bool) {\n\t\tfor i := 1; i <= n; i++ {\n\t\t\tif !yield(i) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}",
+  "tasks": [
+    {
+      "id": "collect",
+      "goal": "Collect steps(n) into a slice.",
+      "hint": "Range directly over the returned function.",
+      "imports": [],
+      "solution": "func solve(n int) []int {\n\tvar a []int\n\tfor v := range steps(n) {\n\t\ta = append(a, v)\n\t}\n\treturn a\n}",
+      "expected": ["[1 2]", "[]", "[1 2 3]", "[1]", "[1 2 3 4]"]
+    },
+    {
+      "id": "evens",
+      "goal": "Sum only even steps.",
+      "hint": "Skip odd values using the remainder.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\ts := 0\n\tfor v := range steps(n) {\n\t\tif v%2 == 0 {\n\t\t\ts += v\n\t\t}\n\t}\n\treturn s\n}",
+      "expected": ["2", "0", "2", "0", "6"]
+    },
+    {
+      "id": "break",
+      "goal": "Return the sum of at most the first two steps.",
+      "hint": "Break once you see 2.",
+      "imports": [],
+      "solution": "func solve(n int) int {\n\ts := 0\n\tfor v := range steps(n) {\n\t\ts += v\n\t\tif v == 2 {\n\t\t\tbreak\n\t\t}\n\t}\n\treturn s\n}",
+      "expected": ["3", "0", "3", "1", "3"]
+    },
+    {
+      "id": "stop",
+      "goal": "Call steps(n) with a callback. Count visits through the first multiple of three inclusive.",
+      "hint": "Return false on the first multiple of three.",
+      "imports": [],
+      "solution": "func solve(n int) int { i := 0; steps(n)(func(v int) bool { i++; return v%3 != 0 }); return i }",
+      "expected": ["2", "0", "3", "1", "3"]
+    },
+    {
+      "id": "produce",
+      "goal": "Write a local iterator yielding squares from 1 through n squared. Collect its values.",
+      "hint": "Check the return of yield inside your loop.",
+      "imports": ["slices"],
+      "solution": "func solve(n int) []int {\n\tsq := func(yield func(int) bool) {\n\t\tfor i := 1; i <= n; i++ {\n\t\t\tif !yield(i * i) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n\treturn slices.Collect(sq)\n}",
+      "expected": ["[1 4]", "[]", "[1 4 9]", "[1]", "[1 4 9 16]"]
+    }
+  ]
+}

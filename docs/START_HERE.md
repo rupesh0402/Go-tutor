@@ -4,7 +4,7 @@ Go Tutor is a VS Code extension. It creates Go practice folders, examines a buff
 
 ## 1. Get a clean baseline
 
-Use Git, Node.js 24.5 or newer for development, npm, Go 1.22 or newer, Bash, a POSIX shell, zip and unzip. CI requests the latest patches of Node 26 and Go 1.27. Run `npm ci` for lint and the VS Code host runner. The standard checks use built-in Node modules and the Go standard library. The core suite needs no install, API key or Docker daemon. To use an installed editor with `node scripts/ci-host.js`, set `VSCODE_EXECUTABLE_PATH` to the editor executable. Otherwise the runner downloads stable VS Code.
+Use Git, Node.js 24.5 or newer for development, npm, Go 1.23 or newer for the iterator exercises and curriculum checks, Bash, a POSIX shell, zip and unzip. CI requests the latest patches of Node 26 and Go 1.27. Run `npm ci` for lint and the VS Code host runner. The standard checks use built-in Node modules and the Go standard library. The core suite needs no install, API key or Docker daemon. To use an installed editor with `node scripts/ci-host.js`, set `VSCODE_EXECUTABLE_PATH` to the editor executable. Otherwise the runner downloads stable VS Code.
 
 ```sh
 git clone https://github.com/rupesh0402/Go-tutor.git
