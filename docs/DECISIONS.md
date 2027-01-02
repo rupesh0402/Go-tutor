@@ -6,9 +6,10 @@
 - **Show** — Display progress for 75 lessons, 1,324 practice problems, 102 concepts, foundation and course assessments, and 15 projects. Refresh the overview after practice answers without replacing Guided pass counts.
 - **Fix** — Give 23 formerly constant-output exercises distinguishing grader cases. Validate serialized experiment patterns as strings and compile them before testing, so Node 26 does not receive an empty expected-error object.
 - **Diagnose** — Checks run #45 failed in the two experiment tests under Node 26. Pages run #12 was skipped by the deliberate successful-Checks gate; it was not a Pages build failure. Keep that gate.
-- **Verify** — `npm run check` passes on Node 26.15.1 and Go 1.27.5. The Node 26 experiment regression test passes 10/10. `npm outdated --json` is empty; Yaegi 0.16.3 and the pinned GitHub Actions are current.
-- **Stop** — The desktop app and Docker Desktop are current, but the installed desktop extension is still 0.8.0 and Docker is stopped. Do not clear VS Code storage or Docker volumes; learner history was not inspected.
-- **Next** — Install the built extension while preserving global storage. Start Docker only to inspect existing volume metadata, then rebuild/recreate the tutor without removing volumes. Push the verified code and confirm Checks and Pages.
+- **Update** — Pin local development to Node 26.15.1. The desktop app is VS Code 1.151.1 with Go Drill Coach 1.3.0. Rebuild only the Compose tutor service on current code-server 4.151.0 and Go 1.27.5; retain its named practice and state volumes. Keep code-server's bundled Node 24.22.3 for its own runtime.
+- **Verify** — `npm run check`, `npm run test:host`, and `npm run build:vsix` pass. The overview reports 1,324 practice problems, 102 topics, 50 foundation questions, 75 course questions and 15 projects in Docker. VS Code workspace-state fingerprints and the Docker checkpoint are unchanged; both existing practice files remain identical and startup added only the missing `go.mod`. `npm outdated --json` is empty, Yaegi 0.16.3 and pinned GitHub Actions/Gitleaks are current. Checks #46 and Pages #13 succeed for the pushed commit.
+- **Stop** — Preserve VS Code workspace storage and Docker volumes; no learner history was read or reset.
+- **Next** — Validate the overview and revised exercises with consenting beginners. Automated checks cannot replace transfer or delayed-recall observations.
 
 ## Extend practice to the remaining 27 Go by Example topics
 
