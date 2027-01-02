@@ -5,13 +5,15 @@ mkdir -p dist
 out="$PWD/dist/go-coach.vsix"
 stage=$(mktemp -d)
 dest="$stage/extension"
-mkdir -p "$dest/src/projects/wordfreq" "$dest/src/lessons" "$dest/src/commands" "$dest/src/content"
+mkdir -p "$dest/scripts" "$dest/src/app" "$dest/src/projects/wordfreq" "$dest/src/lessons" "$dest/src/commands" "$dest/src/content"
+cp scripts/practice.js "$dest/scripts/"
 cp package.json README.md "$dest/"
 cp LICENSE "$dest/LICENSE.txt"
 cp src/*.js src/inspect.go src/instructor.svg "$dest/src/"
 cp src/projects/*.js "$dest/src/projects/"
 cp src/projects/wordfreq/*.go src/projects/wordfreq/PROJECT.md "$dest/src/projects/wordfreq/"
 cp src/lessons/*.js "$dest/src/lessons/"
+cp src/app/*.js "$dest/src/app/"
 cp src/commands/*.js "$dest/src/commands/"
 cp src/content/*.js "$dest/src/content/"
 version=$(node -p 'require("./package.json").version')
@@ -23,6 +25,8 @@ version=$(node -p 'require("./package.json").version')
     const pkg = require("./package.json")
     fs.accessSync(pkg.main)
     for (const view of pkg.contributes.viewsContainers.activitybar) fs.accessSync(view.icon)
+    require("./src/app/checks")
+    require("./scripts/practice")
     require("./src/engine")
     require("./src/projects/commands")
   '

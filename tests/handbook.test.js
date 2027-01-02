@@ -98,7 +98,7 @@ test('a map write still needs initialization after adding return, but assignment
   const valid = code.replace('for _,', 'm=map[string]int{}; for _,')
   assert.match(guidance('count', valid, await inspect(valid)), /Ready to run/)
 })
-test('open the requested lesson, search for an operation, navigate and return', () => {
+function openGuide({ localStorage, editor } = {}) {
   const make = () => ({
     children: [],
     append(child) {
@@ -121,13 +121,18 @@ test('open the requested lesson, search for an operation, navigate and return', 
       .split('</script>')[0],
   ).runInNewContext({
     document,
-    window: { scrollTo() {} },
+    localStorage,
+    window: { scrollTo() {}, acquireVsCodeApi: () => editor },
     location: { hash: '#count' },
   })
   const visible = () =>
     find('reading')
       .children.map((c) => c.textContent || '')
       .join('\n')
+  return { find, visible }
+}
+test('open the requested lesson, search for an operation, navigate and return', () => {
+  const { find, visible } = openGuide()
   assert.match(visible(), /13 · Maps/)
   assert.match(visible(), /stock := make/)
   find('search').value = 'append'
@@ -149,4 +154,58 @@ test('open the requested lesson, search for an operation, navigate and return', 
     assert.ok(visible().includes(button.textContent))
     assert.doesNotMatch(visible(), /undefined|\[object Object\]/)
   }
+})
+
+test('guide counts saved questions, links to reviews and keeps marks across reloads', () => {
+  const saved = Object.fromEntries(
+    questions.slice(0, 5).map(({ id }) => [id, { solved: true }]),
+  )
+  saved.obsolete = { solved: true, later: true }
+  saved['bug-nilmap'] = { later: true }
+  let json = JSON.stringify(saved)
+  const localStorage = {
+    getItem(key) {
+      assert.equal(key, 'go-guide-progress')
+      return json
+    },
+    setItem(key, value) {
+      assert.equal(key, 'go-guide-progress')
+      json = value
+    },
+  }
+  const { find, visible } = openGuide({ localStorage })
+  assert.equal(find('solved').textContent, '5 of 25 solved')
+  assert.equal(find('review-count').textContent, 'Review later (1)')
+  find('review-list').children[0].onclick()
+  assert.match(visible(), /npm run practice -- bug-nilmap/)
+  const [solved, later] = find('reading')
+    .children.filter((c) => c.className === 'mark')
+    .map((m) => m.children[0])
+  assert.equal(later.checked, true)
+  solved.checked = true
+  solved.onchange()
+  assert.equal(find('solved').textContent, '6 of 25 solved')
+  later.checked = false
+  later.onchange()
+  assert.equal(find('review-count').textContent, 'Review later (0)')
+  const reloaded = openGuide({ localStorage }).find
+  assert.equal(reloaded('solved').textContent, '6 of 25 solved')
+  assert.equal(reloaded('review-count').textContent, 'Review later (0)')
+})
+test('guide sends the selected practice ID in VS Code and works without storage', () => {
+  const messages = []
+  const { find } = openGuide({
+    editor: { postMessage: (message) => messages.push(message) },
+  })
+  find('interview').onclick()
+  const page = find('reading').children
+  page.find((el) => el.textContent === 'Practice this').onclick()
+  assert.equal(messages[0].type, 'practice')
+  assert.equal(messages[0].id, 'iv-evenodd')
+  const box = page.find((el) => el.className === 'mark').children[0]
+  box.checked = true
+  box.onchange()
+  find('first').onclick()
+  assert.equal(find('solved').textContent, '1 of 25 solved')
+  assert.equal(find('storage-note').hidden, false)
 })

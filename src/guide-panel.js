@@ -39,6 +39,10 @@ module.exports = function registerGuide({
           retainContextWhenHidden: true,
         },
       )
+      handbook.webview.onDidReceiveMessage((message) => {
+        if (message?.type === 'practice' && typeof message.id === 'string')
+          return vscode.commands.executeCommand('goDrill.practice', message.id)
+      })
       handbook.onDidDispose(() => {
         handbook = undefined
       })

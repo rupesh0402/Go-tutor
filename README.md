@@ -2,11 +2,13 @@
 
 Learn Go in VS Code with 75 lessons and 15 projects. Write the code yourself, get local hints and check your work with Go. No chatbot or API key required.
 
+[Open the Go Tutor site](https://rupesh0402.github.io/Go-tutor/) · [Cheatsheet](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#cheat-types) · [Interview practice](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#iv-evenodd) · [Bug hunts](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#bug-nilmap)
+
 ## Quick start
 
-**New to programming?** Open [Go from zero](Go-Guide.html) in a browser. Start with your first file, then learn how to name variables, write functions and store values. In Guided lessons and practice projects, **Read first · Beginner guide** opens the pages for your task beside the editor.
+**New to programming?** Open [Go from zero](https://rupesh0402.github.io/Go-tutor/Go-Guide.html#start) in a browser. Start with your first file, then learn how to name variables, write functions and store values. In Guided lessons and practice projects, **Read first · Beginner guide** opens the pages for your task beside the editor.
 
-**Try it without installing anything.** [Download Go-Tutor.html](https://github.com/rupesh0402/Go-tutor/raw/refs/heads/main/Go-Tutor.html) or open [the local copy](Go-Tutor.html) in a browser. Explore all 75 lessons and run 47 examples offline. Use VS Code for graded exercises and saved progress.
+**Try it without installing anything.** Open [Go-Tutor.html](https://rupesh0402.github.io/Go-tutor/Go-Tutor.html) in a browser or [download it from the site](https://rupesh0402.github.io/Go-tutor/#download) for offline use. Explore all 75 lessons and run 47 examples offline. Use VS Code for graded exercises and saved progress.
 
 **Install the tutor.** [Download and unzip the project](https://github.com/rupesh0402/Go-tutor/archive/refs/heads/main.zip) or clone it. Open a terminal in the project folder.
 
@@ -27,6 +29,23 @@ In the setup menu, choose **1** and review the installation plan. Only run code 
 Open **Get unstuck** for a first step. In lessons 1–18, **Try a starter** opens a separate runnable file. Change one line and check the sample output. Use **Return to lesson** to write the solution yourself. Open **Visualize execution** for a step-by-step example. To reopen a lesson, press **F1** and choose **Go Drill Coach: Continue Course**.
 
 [Installation options](docs/GUIDE.md#start-with-the-setup-menu) · [Docker](docs/GUIDE.md#one-command-desktop-workspace) · [Existing VS Code](docs/GUIDE.md#use-an-existing-desktop-vs-code-installation) · [Learner guide](docs/GUIDE.md#live-instructor) · [Course outline](docs/GUIDE.md#continuous-course) · [Projects](docs/GUIDE.md#optional-projects)
+
+## Practice one question
+
+Look up a Go pattern in the **Cheatsheet**, try one of 19 **Interview practice** questions or repair one of six **Spot the bug** programs. Mark a question **Solved** or **Review later**. The guide shows your count and links back to saved questions in the same browser.
+
+In VS Code or the Docker tutor, choose **Practice this** on a question or press **F1** and select **Go Drill Coach: Practice This**. Edit `main.go`, save it and run `go test` in the terminal that opens. Choosing the question again reopens your work.
+
+From a clone with Node.js and Go installed, run `npm run practice` to list IDs. For example, to repair a map that panics, run these commands in the repository root.
+
+```sh
+npm run practice -- bug-nilmap
+cd practice-bug-nilmap
+# Edit main.go and save your fix.
+go test
+```
+
+The equivalent command is `node scripts/practice.js bug-nilmap`. Each exercise gets its own folder. The CLI leaves existing attempts untouched.
 
 ## Choose a study session
 

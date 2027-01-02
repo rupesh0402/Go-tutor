@@ -21,6 +21,10 @@
   "contributes": {
     "commands": [
       {
+        "command": "goDrill.practice",
+        "title": "Go Drill Coach: Practice This"
+      },
+      {
         "command": "goDrill.rehearse",
         "title": "Go Drill Coach: Try a Starter"
       },
@@ -226,6 +230,7 @@
     "url": "https://github.com/rupesh0402/Go-tutor.git"
   },
   "scripts": {
+    "practice": "node scripts/practice.js",
     "test": "node --test tests/*.test.js",
     "test:host": "sh scripts/test-host.sh",
     "build:vsix": "sh scripts/build.sh",

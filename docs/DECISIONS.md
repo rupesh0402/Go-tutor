@@ -1,5 +1,14 @@
 # Decision log
 
+## Split extension state, surface practice and gate Pages
+
+- **Start** — Run `npm run practice` or choose **Practice this** in the VS Code guide. Mark a question for review, reload the guide and reopen it from **Review later**.
+- **Separate** — Keep mutable session state in `src/app/state.js` and wire six modules from `src/extension.js`. Share `src/practice.js` across the CLI and editor. Keep the guide’s 25 self-marked exercises separate from graded lessons.
+- **Publish** — Require successful Checks on the current main push in `.github/workflows/pages.yml`. Build `dist/Go-Tutor.html` from that SHA and keep only `Go-Guide.html` in Git. Update the site download and README together.
+- **Verify** — Pass lint, 443 tests, the isolated VS Code host, the VSIX CLI, 47 offline examples, 18 starter pairs and a repaired bug hunt in an isolated Docker image. Check workflow guards and page links locally.
+- **Stop** — Leave changes local. Preserve learner files and installed tutors.
+- **Next** — After publication, confirm the successful Checks run triggers Pages and check the hosted download. GitHub deployment remains unverified.
+
 ## Add gradable practice and split the extension
 
 - Move reading content to `src/content/`; move four command groups to `src/commands/`.

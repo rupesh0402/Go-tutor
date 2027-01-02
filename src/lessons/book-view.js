@@ -2,6 +2,8 @@
 function read(entries, initial) {
   const byId = (id) => document.getElementById(id)
   const all = Object.values(entries)
+  const exercises = all.filter((item) => item.hint)
+  const editor = window.acquireVsCodeApi?.()
   const initialHash = location.hash.slice(1)
   const home = Object.hasOwn(entries, initialHash) ? initialHash : initial
   const main = byId('reading')
@@ -33,24 +35,51 @@ function read(entries, initial) {
   }
   function saved() {
     try {
-      return JSON.parse(localStorage.getItem('go-guide-progress')) || {}
+      const data = JSON.parse(localStorage.getItem('go-guide-progress'))
+      if (data && typeof data === 'object' && !Array.isArray(data)) return data
     } catch {
-      return {}
+      // Keep the guide usable if storage is blocked or corrupt.
     }
+    return {}
+  }
+  let progress = saved()
+  window.addEventListener?.('storage', (event) => {
+    if (event.key && event.key !== 'go-guide-progress') return
+    progress = saved()
+    showProgress()
+    for (const box of main.querySelectorAll('input[type="checkbox"]'))
+      box.checked = Boolean(progress[current.id]?.[box.name])
+  })
+  function showProgress() {
+    const solved = exercises.filter((p) => progress[p.id]?.solved)
+    const later = exercises.filter((p) => progress[p.id]?.later)
+    byId('solved').textContent =
+      solved.length + ' of ' + exercises.length + ' solved'
+    byId('review-count').textContent = 'Review later (' + later.length + ')'
+    const list = byId('review-list')
+    list.replaceChildren()
+    if (!later.length)
+      add(
+        list,
+        'p',
+        'Mark an interview question or bug hunt for review to find it here.',
+      )
+    for (const item of later) link(list, item.title, item.id)
   }
   function mark(parent, id, key, label) {
     const row = add(parent, 'label', null, 'mark')
     const box = add(row, 'input')
     box.type = 'checkbox'
-    box.checked = Boolean(saved()[id]?.[key])
+    box.name = key
+    box.checked = Boolean(progress[id]?.[key])
     add(row, 'span', label)
     box.onchange = () => {
-      const all = saved()
-      all[id] = { ...all[id], [key]: box.checked }
+      progress[id] = { ...progress[id], [key]: box.checked }
+      showProgress()
       try {
-        localStorage.setItem('go-guide-progress', JSON.stringify(all))
+        localStorage.setItem('go-guide-progress', JSON.stringify(progress))
       } catch {
-        // Storage can be blocked. The page still works without it.
+        byId('storage-note').hidden = false
       }
     }
   }
@@ -115,6 +144,7 @@ function read(entries, initial) {
     byId('back').disabled = !history.length
     byId('home').hidden = id === home && topic === (topics?.[0] || id)
     byId('index').open = false
+    byId('review').open = false
     main.replaceChildren()
     const group = all.filter((p) => p.group === item.group)
     const position = group.indexOf(item)
@@ -150,7 +180,30 @@ function read(entries, initial) {
       add(main, 'p', item.task, 'plan')
       if (item.level) add(main, 'p', 'Level: ' + item.level)
       if (item.starter) code(main, item.starter.trim())
-      add(main, 'p', 'Check your answer: node scripts/practice.js ' + item.id)
+      if (editor) {
+        const button = add(main, 'button', 'Practice this')
+        button.onclick = () =>
+          editor.postMessage({ type: 'practice', id: item.id })
+        add(
+          main,
+          'p',
+          'Edit main.go, save it and run go test in the practice terminal.',
+        )
+      } else {
+        add(
+          main,
+          'p',
+          'From the Go Tutor repository, create a practice folder.',
+        )
+        code(main, 'npm run practice -- ' + item.id)
+        add(
+          main,
+          'p',
+          'Edit practice-' +
+            item.id +
+            '/main.go and run go test in that folder.',
+        )
+      }
       mark(main, item.id, 'solved', 'Solved')
       mark(main, item.id, 'later', 'Review later')
       add(main, 'p', 'Write your own answer first, then compare.')
@@ -237,6 +290,7 @@ function read(entries, initial) {
       byId('search').focus()
     }
   }
+  showProgress()
   go(home)
 }
 function page(token, source, target) {
@@ -261,7 +315,9 @@ button:disabled{opacity:.55;cursor:default}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 #search{width:100%;cursor:text;font-weight:400;margin:.6rem 0}
 #results{max-height:48vh;overflow:auto}#results button{display:block;width:100%;border:0}
-#index{width:100%}main{outline:none;padding-bottom:3rem}
+#progress{display:flex;gap:.4rem 1rem;flex-wrap:wrap;align-items:baseline;width:100%;background:var(--tint);padding:.55rem .8rem;border-radius:.45rem}
+#solved{font-weight:600}#review[open]{flex-basis:100%}#review-list{margin-top:.4rem;max-height:35vh;overflow:auto}
+#review-list p{margin:0}#index{width:100%}main{outline:none;padding-bottom:3rem}
 small,strong,dt{color:var(--accent)}small{font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 h1,h2,h3{line-height:1.22;letter-spacing:-.02em}
 h1{font-size:clamp(1.6rem,5vw,2.2rem);margin:.4rem 0 1rem}
@@ -281,6 +337,9 @@ main>button{margin:.2rem .3rem .2rem 0}
 </style></head><body>
 <header><strong>Go from zero</strong>
 <button id="back">Back</button><button id="home">Return to opening page</button><button id="first">Start at page one</button><button id="cheats">Cheatsheet</button><button id="interview">Interview practice</button><button id="bugs">Spot the bug</button>
+<div id="progress"><span id="solved" role="status"></span>
+<details id="review"><summary id="review-count"></summary><nav id="review-list" aria-label="Review later"></nav></details>
+<span id="storage-note" hidden>Progress is available only until you close or reload this page.</span></div>
 <details id="index"><summary>Find a topic, lesson or project</summary>
 <input id="search" type="search" aria-label="Search the guide" placeholder="Try append, maps or a project name">
 <div id="results"></div></details></header>

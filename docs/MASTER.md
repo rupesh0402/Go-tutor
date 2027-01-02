@@ -4,10 +4,10 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 
 ## Follow a lesson
 
-1. Find a command ID in `package.json`. Search for its suffix in `src/extension.js`, for example `command('debugging'`.
+1. Find a command ID in `package.json`. Search for its suffix in `src/app/` and `src/commands/`, for example `command('debugging'`.
 2. Follow `startTrack → begin → course.create → openSaved`. Debugging asks for a diagnosis before generating files. Cancelling leaves the previous checkpoint in place.
 3. Edit the generated Go file. The parser reads the buffer. The instructor keeps the task above live feedback and groups optional tools under expandable sections. Run confirmed scratch experiments separately from submissions and automatic validation.
-4. Follow `goDrill.check → runChecks → engine.check`. Run and automatic checks test a temporary copy. A pass belongs to the session, document and version in memory. Show the matching `coaching.reference` in `src/instructor.js` on a passing exercise and keep the example for the next ordinary lesson in `src/extension.js`. Terminal tests use the learner's saved files. Terminal commands do not award passes.
+4. Follow `goDrill.check → runChecks → engine.check`. Run and automatic checks test a temporary copy. A pass belongs to the session, document and version in memory. Show the matching `coaching.reference` in `src/instructor.js` on a passing exercise and keep the example for the next ordinary lesson in `src/app/navigation.js`. Terminal tests use the learner's saved files. Terminal commands do not award passes.
 5. Choose a learning path to apply `journey.nextOnPath` during advancement. Follow failures through `adaptive.miss` and `coaching.detail`. Three failed manual runs unlock a worked answer. Follow `goDrill.submit` through the version guard and save, then `adaptive.schedule → advance → course.next`.
 6. Choose Mastery to run placement and retrieval checks. Route independent coding checks through `begin` and `submit`, then restore the previous checkpoint.
 7. Resume from VS Code workspace state or the dedicated Docker checkpoint. Keep IDs stable across releases. Never commit generated practice folders, credentials or learner history.
@@ -57,13 +57,12 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [tests/portfolio.test.js](../tests/portfolio.test.js) | Verify chapter continuity and test each repair against its defect. |
 | [src/lessons/profiles.js](../src/lessons/profiles.js) | Switch learner histories, validate portable data and support clean starts. |
 | [tests/profiles.test.js](../tests/profiles.test.js) | Test profile restoration, data minimization and malformed backups. |
-| [Go-Tutor.html](../Go-Tutor.html) | Distribute the generated standalone study pack with interpreter and notices. |
 | [playground/go.mod](../playground/go.mod) | Pin Yaegi for optional browser builds. |
 | [playground/go.sum](../playground/go.sum) | Verify the pinned interpreter download. |
 | [playground/main.go](../playground/main.go) | Restrict WebAssembly interpreter imports and return captured output. |
 | [playground/template.html](../playground/template.html) | Render offline lessons, quizzes, code review, saved topics, glossary and editor. |
 | [playground/worker.js](../playground/worker.js) | Run one disposable WebAssembly interpreter per submission. |
-| [scripts/offline.js](../scripts/offline.js) | Build and pack the browser handout. |
+| [scripts/offline.js](../scripts/offline.js) | Build the standalone browser handout at `dist/Go-Tutor.html`. |
 | [scripts/check-offline.js](../scripts/check-offline.js) | Verify the bundled worker against real course examples. |
 | [src/lessons/terminal.js](../src/lessons/terminal.js) | Explain simple Go command failures in tutor-created terminals with shell integration. |
 | [docs/PILOT.md](../docs/PILOT.md) | Guide real-learner testing and release verification. |
@@ -74,7 +73,7 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [package-lock.json](../package-lock.json) | Pin development tools. |
 | [scripts/ci-host.js](../scripts/ci-host.js) | Download VS Code and run editor tests in CI. |
 | [site/index.html](../site/index.html) | Landing page for the published site. |
-| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Publish the landing page, guide and offline tutor to GitHub Pages. |
+| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Build the offline tutor and deploy all three pages from a successful Checks push on main. |
 | [src/content/bugs.js](../src/content/bugs.js) | Broken programs to repair, with tested fixes. |
 | [src/commands/reference.js](../src/commands/reference.js) | Compare answers, browse exercises, open labs and explain errors. |
 | [src/commands/progress.js](../src/commands/progress.js) | Print the progress report. |
@@ -82,7 +81,15 @@ Start at the repository root. Follow [Start here](START_HERE.md) for a first cha
 | [src/commands/mentor.js](../src/commands/mentor.js) | Prepare or ask mentor prompts. |
 | [scripts/practice.js](../scripts/practice.js) | Create a folder to solve and test a question. |
 | [tests/practice.test.js](../tests/practice.test.js) | Check every starter fails and every solution passes. |
-| [src/extension.js](../src/extension.js) | Activate VS Code, bind commands, manage sessions, run checks, submit verified passes and offer mentor prompt copying. |
+| [src/extension.js](../src/extension.js) | Activate the extension and connect editor, course and assessment services. |
+| [src/app/state.js](../src/app/state.js) | Initialize shared state and workspace storage per activation. Check active sessions and pass validity. |
+| [src/app/editor.js](../src/app/editor.js) | Render feedback, manage hints and register mentor commands. |
+| [src/app/navigation.js](../src/app/navigation.js) | Open, start, resume and advance lessons. Register reference and terminal tools. |
+| [src/app/checks.js](../src/app/checks.js) | Run checks, handle failures and submit verified passes. |
+| [src/app/assessments.js](../src/app/assessments.js) | Coordinate mastery, predictions, interviews, profile switching and resets. |
+| [src/app/events.js](../src/app/events.js) | Restore the startup view, watch editor events and schedule automatic checks. |
+| [src/practice.js](../src/practice.js) | Generate standalone Go exercises and tests for interview questions and bug hunts. |
+| [src/commands/practice.js](../src/commands/practice.js) | Pick or reopen a question and open its practice terminal. |
 | [src/instructor.js](../src/instructor.js) | Keep the question in view, introduce Run and Submit once, show feedback and group optional tools. |
 | [src/instructor.svg](../src/instructor.svg) | Draw the activity bar icon. |
 | [src/lesson.js](../src/lesson.js) | Register lesson IDs, validate order, group tracks and number all 75 exercises from Hello, Go!. |

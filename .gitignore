@@ -14,6 +14,7 @@ coverage.*
 go-tutor.json
 
 dist/
+/Go-Tutor.html
 
 # Learner work generated in the Codespaces checkout
 /go-*-??????/

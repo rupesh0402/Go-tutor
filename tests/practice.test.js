@@ -22,3 +22,45 @@ for (const q of all)
       fs.rmSync(root, { recursive: true, force: true })
     }
   })
+
+test('Practice This requires trust and a known ID and reopens drafts without running code', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'practice-command-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  let practice, opened, terminal
+  const ws = {
+    isTrusted: false,
+    workspaceFolders: [{ uri: { scheme: 'file', fsPath: root } }],
+  }
+  const ui = {
+    showInformationMessage() {},
+    showQuickPick: (items) => items[0],
+    showTextDocument: (file) => {
+      opened = file
+    },
+    createTerminal: (options) => {
+      terminal = options
+      return { show() {} }
+    },
+  }
+  require('../src/commands/practice')({
+    vscode: { Uri: { file: (file) => file }, ViewColumn: { One: 1 } },
+    ws,
+    ui,
+    command(name, handler) {
+      assert.equal(name, 'practice')
+      practice = handler
+    },
+  })
+  await practice('bug-nilmap')
+  ws.isTrusted = true
+  await practice('../invalid')
+  assert.deepEqual(fs.readdirSync(root), [])
+  await practice()
+  assert.equal(opened, path.join(root, 'practice-iv-evenodd', 'main.go'))
+  await practice('bug-nilmap')
+  assert.equal(terminal.cwd, path.join(root, 'practice-bug-nilmap'))
+  assert.equal(opened, path.join(terminal.cwd, 'main.go'))
+  fs.writeFileSync(opened, '// draft')
+  await practice('bug-nilmap')
+  assert.equal(fs.readFileSync(opened, 'utf8'), '// draft')
+})

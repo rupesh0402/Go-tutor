@@ -24,6 +24,13 @@ exports.run = async () => {
     assert.equal(vscode.window.activeTextEditor.document, original)
     assert.equal(original.getText(), text)
     await vscode.window.tabGroups.close(guideTab(), true)
+    await vscode.commands.executeCommand('goDrill.practice', 'bug-nilmap')
+    const practice = vscode.window.activeTextEditor.document
+    assert.match(practice.uri.path, /practice-bug-nilmap\/main\.go$/)
+    assert.match(practice.getText(), /var m map/)
+    assert.equal(api.active(), false)
+    await vscode.commands.executeCommand('goDrill.return')
+    assert.equal(vscode.window.activeTextEditor.document, original)
     await vscode.commands.executeCommand('goDrill.rehearse')
     await expectButtons('Run experiment', 'Return to lesson')
     assert.match(vscode.window.activeTextEditor.document.getText(), /TODO/)

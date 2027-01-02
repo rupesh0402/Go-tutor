@@ -14,7 +14,7 @@ Each of the 75 lessons, 15 projects, 18 Ledger chapters and three tickets has a 
 
 ## Try Go before installing anything
 
-[Download the offline Go Tutor](https://github.com/rupesh0402/Go-tutor/raw/refs/heads/main/Go-Tutor.html) and open the downloaded **Go-Tutor.html** in a modern browser. If you already cloned the repository, double-click that file. It works without a server or account. Change Print to Println, predict the difference and press **Run example**.
+[Download the offline Go Tutor](https://rupesh0402.github.io/Go-tutor/#download) and open the downloaded **Go-Tutor.html** in a modern browser. It works without a server or account. Change Print to Println, predict the difference and press **Run example**.
 
 Search all 75 lessons, step through diagrams and use the glossary. The first introduction is available in English, Hindi and Spanish. The local [Yaegi](https://github.com/traefik/yaegi) interpreter runs 47 examples including all first 18. It supports a subset of Go, fmt and strings. Examples requiring unsupported semantics or packages are marked **Full Go required**. Use trusted snippets only. Browser drafts last until you close or reload the page. Use the desktop or Docker tutor for graded submissions and projects.
 
@@ -22,7 +22,7 @@ In lessons 1–18, **Try a starter** switches to a separate editable draft. Sele
 
 Use **Check your understanding** to try a recall question and an edge case in each lesson. Type a short answer and press Enter. **Save for review** adds the lesson to a list you can filter. **Predict output & find bugs** offers 36 output predictions and eight broken functions. Choose the input that exposes a bug to see the correction. These examples use precomputed answers verified with Go. Scores and marks last for the current tab only.
 
-To regenerate the single-file handout, run `npm run build:offline` and `npm run test:offline`. The optional build fetches the pinned interpreter on first use. Copy `dist/Go-Tutor.html` to the repository root when refreshing the downloadable version. The extension and its core tests require no interpreter download.
+To regenerate the single-file handout, run `npm run build:offline` and `npm run test:offline`. The optional build fetches the pinned interpreter on first use. Open `dist/Go-Tutor.html` locally. GitHub Pages builds the download after checks pass on `main`. The extension and its core tests require no interpreter download.
 
 ## Portable workbook
 
@@ -134,6 +134,10 @@ Select **Choose path** to start as a new programmer, a returning developer or a 
 After teach-back, Mastery schedules recall at intervals of 1, 3, 7, 14 and 30 days. A miss restarts the sequence and requires another independent coding pass. The dashboard labels a skill retained only after a successful delayed check.
 
 ## Practice between lessons
+
+In the beginner guide, open **Interview practice** or **Spot the bug**. Choose **Practice this** to open a standalone exercise, or press **F1** and choose **Go Drill Coach: Practice This** to pick one. Save `main.go` and run `go test` in the new terminal. Reopening the same exercise preserves your draft. Mark **Solved** or **Review later** in the guide to update your browser’s list. These marks are separate from course grades.
+
+In a clone, `npm run practice` lists the available IDs. To create the same exercise inside the Docker tutor, open its integrated terminal in `/home/coder/practice` and run `node /opt/coach/localcoach.go-drill-coach/scripts/practice.js bug-nilmap`. Edit `practice-bug-nilmap/main.go` and run `go test` inside `practice-bug-nilmap`.
 
 Open **Review & course** from a Guided lesson or search for the command name with **F1**.
 

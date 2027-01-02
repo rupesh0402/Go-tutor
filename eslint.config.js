@@ -8,6 +8,7 @@ module.exports = [
     files: ['**/*.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } },
     rules: {
+      'max-lines': ['error', 1000],
       'no-empty': ['error', { allowEmptyCatch: true }],
       'no-unused-vars': ['error', { ignoreRestSiblings: true }],
     },

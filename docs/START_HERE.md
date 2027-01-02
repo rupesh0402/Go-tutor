@@ -21,7 +21,7 @@ Already in a checkout? Skip cloning. Inspect `git diff` and `git diff --cached` 
 
 ## 2. Trace one action
 
-Search for `goDrill.browse` in [package.json](../package.json), then `command('browse'` in [extension.js](../src/extension.js). Follow the ID from [lesson.js](../src/lesson.js) to [course.js](../src/course.js), which creates a fresh module. [inspect.go](../src/inspect.go) parses source without running it. [engine.js](../src/engine.js) grades a temporary copy. [instructor.js](../src/instructor.js) renders the result.
+Search for `goDrill.browse` in [package.json](../package.json), then `command('browse'` in [reference.js](../src/commands/reference.js). Follow the ID from [lesson.js](../src/lesson.js) to [course.js](../src/course.js), which creates a fresh module. [inspect.go](../src/inspect.go) parses source without running it. [engine.js](../src/engine.js) grades a temporary copy. [instructor.js](../src/instructor.js) renders the result.
 
 ```sh
 node -e "console.table(require('./src/lesson').slice(0, 6).map(({id,title}) => ({id,title})))"
@@ -44,7 +44,7 @@ Try improving a hint for a missing return. Read [the diagnostic rules](../src/le
 
 ## Check the offline reader
 
-Use `npm run build:offline` and `npm run test:offline` to rebuild and verify the optional handout. Its first build needs the pinned Go interpreter module. The ordinary extension build has no dependency on this download. Refresh `Go-Tutor.html` from the verified dist output after changing the reader, examples or glossary.
+Use `npm run build:offline` and `npm run test:offline` to rebuild and verify the optional handout. Its first build needs the pinned Go interpreter module. The ordinary extension build has no dependency on this download. Open `dist/Go-Tutor.html` to preview it. Keep this generated handout out of Git. Pages builds it from the checked commit. Run `npm run build:guide` and include the updated `Go-Guide.html` when changing the guide.
 
 ## 4. Try your change in an editor
 
